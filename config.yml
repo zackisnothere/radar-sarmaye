@@ -1,0 +1,32 @@
+# رادار سرمایه - تنظیمات
+# نمادها: نوع (crypto = CoinGecko id، yahoo = نماد یاهو)
+assets:
+  BTC:   {name: "بیت‌کوین",  type: crypto, id: bitcoin,  chart: "BINANCE:BTCUSDT"}
+  ETH:   {name: "اتریوم",    type: crypto, id: ethereum, chart: "BINANCE:ETHUSDT"}
+  SOL:   {name: "سولانا",    type: crypto, id: solana,   chart: "BINANCE:SOLUSDT"}
+  GOLD:  {name: "طلا (اونس)", type: yahoo, id: "GC=F",   chart: "TVC:GOLD"}
+  SILVER: {name: "نقره",     type: yahoo,  id: "SI=F",   chart: "TVC:SILVER"}
+  BRENT: {name: "نفت برنت",  type: yahoo,  id: "BZ=F",   chart: "TVC:UKOIL"}
+  WTI:   {name: "نفت WTI",   type: yahoo,  id: "CL=F",   chart: "TVC:USOIL"}
+  SPX:   {name: "S&P 500",   type: yahoo,  id: "^GSPC",  chart: "SP:SPX"}
+  NDX:   {name: "نزدک ۱۰۰",  type: yahoo,  id: "^NDX",   chart: "NASDAQ:NDX"}
+  DXY:   {name: "شاخص دلار", type: yahoo,  id: "DX-Y.NYB", chart: "TVC:DXY"}
+  US10Y: {name: "بازده اوراق ۱۰ساله", type: yahoo, id: "^TNX", chart: "TVC:US10Y"}
+
+# آلارم حرکت شدید: اگه تغییر ۲۴ ساعته از این درصد بیشتر شد خبر بده
+move_alert_pct:
+  crypto: 5
+  yahoo: 2.5
+
+# آلارم ترس و طمع کریپتو
+fear_greed:
+  extreme_fear: 20
+  extreme_greed: 80
+
+# فیدهای مطالب جدید (کتابخونه)
+feeds:
+  - {name: "آسواث داموداران", url: "https://aswathdamodaran.blogspot.com/feeds/posts/default?alt=rss"}
+  - {name: "A Wealth of Common Sense", url: "https://awealthofcommonsense.com/feed/"}
+  - {name: "Of Dollars and Data", url: "https://ofdollarsanddata.com/feed/"}
+  - {name: "CoinDesk", url: "https://www.coindesk.com/arc/outboundfeeds/rss/"}
+  - {name: "Cointelegraph", url: "https://cointelegraph.com/rss"}

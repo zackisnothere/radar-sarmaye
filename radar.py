@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""رادار سرمایه - نسخه ۱
+اجرا:  python radar.py check   (قیمت‌ها، آلارم‌ها، دستورات ربات)
+       python radar.py digest  (خلاصه صبح)
+متغیرهای محیطی: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+"""
+import json, os, re, sys, time, html
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+import requests, yaml
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CFG = yaml.safe_load(open(os.path.join(ROOT, "config.yml"), encoding="utf-8"))
+STATE_PATH = os.path.join(ROOT, "state.json")
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID", ""))
+API = f"https://api.telegram.org/bot{TOKEN}"
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+TEHRAN = timezone(timedelta(hours=3, minutes=30))
+FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+
+# ---------------- ابزارها ----------------
+def fa(x):
+    return str(x).translate(FA_DIGITS)
+
+
+def fmt_price(p):
+    if p is None:
+        return "ناموجود"
+    if p >= 1000:
+        s = f"{p:,.0f}"
+    elif p >= 1:
+        s = f"{p:,.2f}"
+    else:
+        s = f"{p:.4f}"
+    return fa(s).replace(",", "٬")
+
+
+def fmt_pct(c):
+    if c is None:
+        return "ناموجود"
+    arrow = "🟢 ▲" if c >= 0 else "🔴 ▼"
+    return f"{arrow} {fa(f'{abs(c):.2f}')}٪"
+
+
+def load_state():
+    try:
+        return json.load(open(STATE_PATH, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(s):
+    json.dump(s, open(STATE_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def tg(method, **params):
+    if not TOKEN:
+        print("[no token]", method, params.get("text", "")[:200])
+        return {}
+    try:
+        r = requests.post(f"{API}/{method}", json=params, timeout=20)
+        return r.json()
+    except Exception as e:
+        print("telegram error", e)
+        return {}
+
+
+def send(text, buttons=None):
+    p = dict(chat_id=CHAT_ID, text=text, parse_mode="HTML", disable_web_page_preview=True)
+    if buttons:
+        p["reply_markup"] = {"inline_keyboard": buttons}
+    return tg("sendMessage", **p)
+
+
+def chart_btn(sym):
+    a = CFG["assets"].get(sym, {})
+    tv = a.get("chart")
+    if not tv:
+        return None
+    return [[{"text": "📈 نمودار", "url": f"https://www.tradingview.com/chart/?symbol={tv}"}]]
+
+
+# ---------------- منابع داده ----------------
+def get_prices():
+    """{sym: {price, chg24}}  - داده ناموجود = None (هیچ‌وقت صفر نمی‌شه)"""
+    out, health = {}, {}
+    assets = CFG["assets"]
+    ids = {a["id"]: s for s, a in assets.items() if a["type"] == "crypto"}
+    try:
+        r = requests.get("https://api.coingecko.com/api/v3/simple/price",
+                         params={"ids": ",".join(ids), "vs_currencies": "usd", "include_24hr_change": "true"},
+                         timeout=20).json()
+        for cid, sym in ids.items():
+            if cid in r:
+                out[sym] = {"price": r[cid]["usd"], "chg": r[cid].get("usd_24h_change")}
+        health["CoinGecko"] = True
+    except Exception as e:
+        health["CoinGecko"] = False
+        print("coingecko", e)
+    yok = True
+    for sym, a in assets.items():
+        if a["type"] != "yahoo":
+            continue
+        try:
+            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{a['id']}",
+                             params={"range": "5d", "interval": "1d"}, headers=UA, timeout=20).json()
+            m = r["chart"]["result"][0]["meta"]
+            p, prev = m.get("regularMarketPrice"), m.get("chartPreviousClose")
+            closes = [c for c in r["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c]
+            if len(closes) >= 2:
+                prev = closes[-2]
+            out[sym] = {"price": p, "chg": (p / prev - 1) * 100 if p and prev else None}
+        except Exception as e:
+            yok = False
+            print("yahoo", sym, e)
+    health["Yahoo"] = yok
+    return out, health
+
+
+def get_fng():
+    try:
+        d = requests.get("https://api.alternative.me/fng/?limit=2", timeout=15).json()["data"]
+        return int(d[0]["value"]), int(d[1]["value"])
+    except Exception:
+        return None, None
+
+
+FNG_FA = [(25, "ترس شدید"), (45, "ترس"), (55, "خنثی"), (75, "طمع"), (101, "طمع شدید")]
+
+
+def fng_label(v):
+    if v is None:
+        return "ناموجود"
+    for lim, lab in FNG_FA:
+        if v < lim:
+            return lab
+
+
+def get_cluster_buys(limit=5):
+    """خریدهای خوشه‌ای مدیران از openinsider"""
+    try:
+        h = requests.get("http://openinsider.com/latest-cluster-buys", headers=UA, timeout=25).text
+        tbl = h[h.find('class="tinytable"'):]
+        tbl = tbl[:tbl.find("</table>")]
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", tbl, re.S)[1:]
+        res = []
+        for row in rows:
+            cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+            if len(cells) < 13:
+                continue
+            res.append({"date": cells[2][:10], "ticker": cells[3].split(">")[-1].strip(), "company": cells[4], "insiders": cells[6],
+                        "price": cells[8], "value": cells[12]})
+            if len(res) >= limit:
+                break
+        return res
+    except Exception as e:
+        print("openinsider", e)
+        return None
+
+
+def get_feed_items(url):
+    try:
+        x = requests.get(url, headers=UA, timeout=20).content
+        root = ET.fromstring(x)
+        items = []
+        for it in root.iter():
+            tag = it.tag.split("}")[-1]
+            if tag in ("item", "entry"):
+                title = link = None
+                for ch in it:
+                    t = ch.tag.split("}")[-1]
+                    if t == "title":
+                        title = (ch.text or "").strip()
+                    elif t == "link":
+                        link = ch.get("href") or (ch.text or "").strip()
+                        if ch.get("rel") not in (None, "alternate"):
+                            link = link if t == "link" and ch.get("rel") == "alternate" else link
+                    elif t == "guid" and not link:
+                        link = (ch.text or "").strip()
+                if title and link:
+                    items.append((title, link))
+        return items[:5]
+    except Exception as e:
+        print("feed", url, e)
+        return None
+
+
+# ---------------- دستورات ربات ----------------
+HELP = (
+    "<b>رادار سرمایه</b> 📡\n\n"
+    "/prices — قیمت همه دارایی‌ها\n"
+    "/p BTC — قیمت یک دارایی\n"
+    "/add BTC above 70000 — آلارم بالای قیمت\n"
+    "/add GOLD below 3000 — آلارم زیر قیمت\n"
+    "/alerts — لیست آلارم‌ها\n"
+    "/del 2 — حذف آلارم شماره ۲\n"
+    "/digest — خلاصه همین الان\n"
+    "/insiders — آخرین خرید خوشه‌ای مدیران\n\n"
+    "نمادها: " + "، ".join(CFG["assets"].keys()) +
+    "\n\n⚠️ این‌ها سیگنال‌اند، نه توصیه خرید و فروش."
+)
+
+
+def handle_commands(state, prices):
+    off = state.get("tg_offset", 0)
+    r = tg("getUpdates", offset=off, timeout=0)
+    for u in r.get("result", []):
+        state["tg_offset"] = u["update_id"] + 1
+        m = u.get("message") or {}
+        if str(m.get("chat", {}).get("id")) != CHAT_ID:
+            continue  # فقط صاحب ربات
+        t = (m.get("text") or "").strip()
+        parts = t.split()
+        cmd = parts[0].split("@")[0].lower() if parts else ""
+        alerts = state.setdefault("alerts", [])
+        if cmd in ("/start", "/help"):
+            send(HELP)
+        elif cmd == "/prices":
+            send(prices_text(prices))
+        elif cmd == "/p" and len(parts) > 1:
+            s = parts[1].upper()
+            if s in prices:
+                a = CFG["assets"][s]
+                send(f"<b>{a['name']}</b> ({s})\n{fmt_price(prices[s]['price'])} دلار  {fmt_pct(prices[s]['chg'])}",
+                     chart_btn(s))
+            else:
+                send("این نماد رو نمی‌شناسم. /help رو ببین.")
+        elif cmd == "/add" and len(parts) == 4:
+            s, d = parts[1].upper(), parts[2].lower()
+            try:
+                lvl = float(parts[3].replace(",", ""))
+            except ValueError:
+                lvl = None
+            if s in CFG["assets"] and d in ("above", "below") and lvl:
+                alerts.append({"sym": s, "dir": d, "level": lvl})
+                send(f"✅ آلارم ثبت شد: {CFG['assets'][s]['name']} {'بالای' if d == 'above' else 'زیر'} {fmt_price(lvl)}")
+            else:
+                send("فرمت: /add BTC above 70000")
+        elif cmd == "/alerts":
+            if not alerts:
+                send("هیچ آلارمی نداری. با /add بساز.")
+            else:
+                send("\n".join(f"{fa(i+1)}. {CFG['assets'][a['sym']]['name']} {'بالای' if a['dir']=='above' else 'زیر'} {fmt_price(a['level'])}"
+                               for i, a in enumerate(alerts)))
+        elif cmd == "/del" and len(parts) == 2 and parts[1].isdigit():
+            i = int(parts[1]) - 1
+            if 0 <= i < len(alerts):
+                alerts.pop(i)
+                send("🗑 حذف شد.")
+        elif cmd == "/digest":
+            send_digest(state, prices)
+        elif cmd == "/insiders":
+            send(insiders_text())
+        elif t:
+            send("دستور رو نشناختم. /help")
+
+
+# ---------------- آلارم‌ها ----------------
+def check_alerts(state, prices):
+    alerts = state.setdefault("alerts", [])
+    keep = []
+    for a in alerts:
+        p = prices.get(a["sym"], {}).get("price")
+        if p is None:
+            keep.append(a)
+            continue
+        hit = (a["dir"] == "above" and p >= a["level"]) or (a["dir"] == "below" and p <= a["level"])
+        if hit:
+            name = CFG["assets"][a["sym"]]["name"]
+            send(f"🔔 <b>آلارم قیمت — {name}</b>\nقیمت {fmt_price(p)} دلار شد و از سطح "
+                 f"{fmt_price(a['level'])} {'بالا رفت' if a['dir']=='above' else 'پایین اومد'}.", chart_btn(a["sym"]))
+        else:
+            keep.append(a)
+    state["alerts"] = keep
+
+    # حرکت شدید ۲۴ ساعته (هر نماد روزی حداکثر یک بار برای هر جهت - جلوگیری از اسپم)
+    today = datetime.now(TEHRAN).strftime("%Y-%m-%d")
+    sent = state.setdefault("move_sent", {})
+    for s, v in prices.items():
+        c = v.get("chg")
+        if c is None:
+            continue
+        lim = CFG["move_alert_pct"][CFG["assets"][s]["type"]]
+        if abs(c) >= lim:
+            key = f"{s}:{'up' if c > 0 else 'down'}"
+            if sent.get(key) != today:
+                sent[key] = today
+                send(f"⚡️ <b>حرکت شدید — {CFG['assets'][s]['name']}</b>\n{fmt_price(v['price'])} دلار  {fmt_pct(c)} در ۲۴ ساعت",
+                     chart_btn(s))
+
+    # ترس و طمع
+    v, _ = get_fng()
+    if v is not None:
+        zone = "fear" if v <= CFG["fear_greed"]["extreme_fear"] else "greed" if v >= CFG["fear_greed"]["extreme_greed"] else "mid"
+        if zone != state.get("fng_zone") and zone != "mid":
+            send(f"🧭 <b>ترس و طمع کریپتو: {fa(v)} ({fng_label(v)})</b>\n"
+                 + ("بازار در ترس شدیده؛ تاریخاً گاهی محدوده جمع‌آوری بوده." if zone == "fear"
+                    else "بازار در طمع شدیده؛ ریسک اصلاح بالاتره."))
+        state["fng_zone"] = zone
+
+
+# ---------------- خلاصه‌ها ----------------
+def prices_text(prices):
+    lines = ["<b>📊 بازارها</b>"]
+    for s, a in CFG["assets"].items():
+        v = prices.get(s, {})
+        lines.append(f"{a['name']}: {fmt_price(v.get('price'))}  {fmt_pct(v.get('chg'))}")
+    return "\n".join(lines)
+
+
+def insiders_text():
+    rows = get_cluster_buys()
+    if rows is None:
+        return "👔 خرید مدیران: ناموجود (منبع در دسترس نبود)"
+    if not rows:
+        return "👔 خرید خوشه‌ای جدیدی ثبت نشده."
+    out = ["<b>👔 آخرین خریدهای خوشه‌ای مدیران (فرم ۴)</b>"]
+    for r in rows:
+        out.append(f"• <b>{r['ticker']}</b> — {fa(r['insiders'])} مدیر، {r['value']} ({r['date']})")
+    out.append('<a href="http://openinsider.com/latest-cluster-buys">منبع: OpenInsider</a>')
+    return "\n".join(out)
+
+
+def send_digest(state, prices):
+    now = datetime.now(TEHRAN)
+    v, prev = get_fng()
+    parts = [f"☀️ <b>خلاصه صبح</b> — {fa(now.strftime('%Y/%m/%d'))}", "", prices_text(prices), "",
+             f"🧭 ترس و طمع کریپتو: {fa(v) if v is not None else 'ناموجود'} ({fng_label(v)})"
+             + (f" — دیروز {fa(prev)}" if prev is not None else ""), "", insiders_text()]
+    # مطالب جدید
+    seen = set(state.get("feed_seen", []))
+    new = []
+    for f in CFG.get("feeds", []):
+        items = get_feed_items(f["url"])
+        if not items:
+            continue
+        for title, link in items:
+            if link not in seen:
+                seen.add(link)
+                new.append(f'• <a href="{link}">{html.escape(title)}</a> — {f["name"]}')
+    state["feed_seen"] = list(seen)[-500:]
+    if new:
+        parts += ["", "<b>📚 مطالب تازه</b>"] + new[:8]
+    alerts = state.get("alerts", [])
+    parts += ["", f"🔔 آلارم‌های فعال: {fa(len(alerts))}", "⚠️ سیگنال‌اند، نه توصیه خرید و فروش."]
+    send("\n".join(parts))
+
+
+def health_check(state, health):
+    bad = [k for k, ok in health.items() if not ok]
+    prev = set(state.get("bad_sources", []))
+    newly = [b for b in bad if b not in prev]
+    if newly:
+        send("⚠️ این منابع الان جواب ندادن: " + "، ".join(newly) + "\nداده‌شون «ناموجود» نشون داده می‌شه.")
+    state["bad_sources"] = bad
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "check"
+    state = load_state()
+    prices, health = get_prices()
+    handle_commands(state, prices)
+    if mode == "digest":
+        send_digest(state, prices)
+    else:
+        check_alerts(state, prices)
+        health_check(state, health)
+    state["last_run"] = datetime.now(TEHRAN).isoformat(timespec="minutes")
+    state["last_prices"] = prices
+    save_state(state)
+    v, _ = get_fng()
+    pub = {"updated": state["last_run"], "prices": prices, "fng_crypto": v,
+           "assets": CFG["assets"], "alerts": state.get("alerts", []), "health": health}
+    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
+    json.dump(pub, open(os.path.join(ROOT, "docs", "data.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    main()
