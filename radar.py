@@ -463,6 +463,15 @@ def scorecard(state):
             "recent": state.get("signals_log", [])[-15:][::-1]}
 
 
+def combine_regime(r):
+    c, s_ = r.get("crypto") or {}, r.get("stocks") or {}
+    main = s_ if s_.get("code") not in (None, "unknown") else c
+    if not main:
+        return {"label": "نامشخص", "code": "unknown"}
+    note = f"سهام: {s_.get('label','نامشخص')} · کریپتو: {c.get('label','نامشخص')}. {main.get('note','')}"
+    return {"label": main.get("label"), "code": main.get("code"), "note": note}
+
+
 def digest_line(assets, fng, iran):
     movers = sorted([(abs(v["chg"]), k) for k, v in assets.items() if v.get("chg") is not None], reverse=True)[:3]
     parts = ["بیشترین حرکت‌ها: " + "، ".join(f"{assets[k]['name']} {fmt_pct(assets[k]['chg']).split(' ',1)[1]}" for _, k in movers)]
@@ -505,7 +514,8 @@ def build_data(state, prices, health):
     data = {
         "updated": now.isoformat(timespec="minutes"), "jalali": fa(jalali(now)),
         "markets_open": markets_open(now),
-        "regime": an.get("regime"),
+        "regime": combine_regime(an.get("regime") or {}),
+        "regimes": an.get("regime"),
         "fng": {"crypto": fng, "crypto_label": fng_label(fng), "crypto_prev": prev,
                 "stocks": an.get("fng_stocks"), "stocks_label": fng_label(an.get("fng_stocks")),
                 "stocks_note": "تخمینی از شاخص VIX", "vix": an.get("vix")},
@@ -514,7 +524,9 @@ def build_data(state, prices, health):
         "calendar": engine.calendar(now), "scorecard": scorecard(state), "health": health,
         "alerts": state.get("alerts", []),
         "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش.",
-        "digest": digest_line(assets, fng, iran),
+        "digest": {"title": "خلاصه‌ی بازار", "time": now.isoformat(timespec="minutes"),
+                   "bias": "محتاط" if (fng or 50) < 30 else "خوش‌بین" if (fng or 50) > 70 else "خنثی",
+                   "lines": digest_line(assets, fng, iran).split(" · ")},
     }
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     json.dump(data, open(os.path.join(ROOT, "docs", "data.json"), "w", encoding="utf-8"), ensure_ascii=False)
