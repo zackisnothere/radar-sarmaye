@@ -1,1 +1,69 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رادار سرمایه</title></head><body style="background:#0b0b12;color:#fff;font-family:sans-serif;text-align:center;padding-top:40vh">رادار سرمایه — در حال ساخت</body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0B0A10">
+<meta name="color-scheme" content="dark">
+<title>رادار سرمایه</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=2">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="preview" hidden>پیش‌نمایش مرورگر · داده‌ها و ذخیره‌سازی محلی</div>
+  <header id="hdr">
+    <div class="sweep" id="sweep" aria-hidden="true"></div>
+    <div class="hdr-row">
+      <button class="brand" id="brandBtn" aria-label="به‌روزرسانی">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span class="brand-txt">
+          <span class="brand-name">رادار سرمایه</span>
+          <span class="brand-date" id="jdate">—</span>
+        </span>
+      </button>
+      <div class="tclock"><b class="num" id="tclock">—</b><span>تهران</span></div>
+    </div>
+    <div class="clock" id="clock" role="status" aria-label="وضعیت بازارها"></div>
+    <div class="ptr" id="ptr"><span id="ptrLabel">برای به‌روزرسانی بکشید</span></div>
+  </header>
+
+  <main id="scroller">
+    <section class="view" id="view-today" data-tab="today"></section>
+    <section class="view" id="view-radar" data-tab="radar" hidden></section>
+    <section class="view" id="view-whales" data-tab="whales" hidden></section>
+    <section class="view" id="view-folio" data-tab="folio" hidden></section>
+    <section class="view" id="view-cal" data-tab="cal" hidden></section>
+    <section class="view" id="view-ask" data-tab="ask" hidden></section>
+  </main>
+
+  <nav id="tabbar" role="tablist">
+    <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+    <button class="tab on" data-tab="today" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>امروز</span></button>
+    <button class="tab" data-tab="radar" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" class="fill"/></svg><span>رادار</span></button>
+    <button class="tab" data-tab="whales" role="tab"><svg viewBox="0 0 24 24"><path d="M3 13c0 4 4 6 8 6h3c4 0 7-3 7-7 0-1-.4-2-1-2-1.5 0-2 2-4 2h-5C7 12 6 9 6 8"/><path d="M6 8c-1-2-3-2-3-2s0 3 1 4M6 8c1-2 3-2 3-2s0 3-1 4"/><circle cx="16" cy="14" r=".6" class="fill"/></svg><span>نهنگ‌ها</span></button>
+    <button class="tab" data-tab="folio" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18"/></svg><span>سبد من</span></button>
+    <button class="tab" data-tab="cal" role="tab"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.2" class="fill"/></svg><span>تقویم</span></button>
+    <button class="tab" data-tab="ask" role="tab"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.8 8.2a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4"/><circle cx="12" cy="13.6" r=".5" class="fill"/></svg><span>بپرس</span></button>
+  </nav>
+
+  <div id="hub" class="hub" hidden aria-modal="true" role="dialog"></div>
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<div id="lock" hidden>
+  <div class="lock-card">
+    <div class="lock-radar" aria-hidden="true"><i></i></div>
+    <h1>این اپ شخصی است</h1>
+    <p>رادار سرمایه فقط برای صاحبش باز می‌شود. اگر فکر می‌کنید اشتباهی رخ داده، از همان حساب تلگرامی وارد شوید که ربات را ساخته است.</p>
+  </div>
+</div>
+<script src="app.js?v=2"></script>
+</body>
+</html>

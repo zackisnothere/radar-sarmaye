@@ -1,0 +1,1638 @@
+{
+ "updated": "2026-11-28T18:50+03:30",
+ "jalali": "۱۴۰۵/۰۹/۰۷",
+ "sample": true,
+ "markets_open": {
+  "tse": false,
+  "nyse": true,
+  "gold": true,
+  "crypto": true
+ },
+ "regime": {
+  "label": "پرتلاطم",
+  "code": "volatile",
+  "note": "طلا و نقره قوی، کریپتو زیر فشار؛ دلار و بازده اوراق بالا. اندازه‌ی معاملات را کوچک نگه دار."
+ },
+ "fng": {
+  "crypto": 10,
+  "crypto_label": "ترس شدید",
+  "crypto_prev": 12,
+  "stocks": 38,
+  "stocks_label": "ترس",
+  "stocks_prev": 33
+ },
+ "assets": {
+  "BTC": {
+   "name": "بیت‌کوین",
+   "market": "crypto",
+   "chart": "BINANCE:BTCUSDT",
+   "price": 59337,
+   "chg": -0.52,
+   "spark": [
+    71966.0,
+    72936.0,
+    76883.0,
+    74642.0,
+    75224.0,
+    75586.0,
+    73433.0,
+    74332.0,
+    73766.0,
+    74112.0,
+    72453.0,
+    69762.0,
+    65086.0,
+    60842.0,
+    61539.0,
+    62261.0,
+    63751.0,
+    59651.0,
+    59680.0,
+    60147.0,
+    60310.0,
+    62137.0,
+    62686.0,
+    64750.0,
+    63878.0,
+    61415.0,
+    60369.0,
+    59529.0,
+    59647.0,
+    59337
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": -7,
+    "label": "نگه‌دار",
+    "state": "neutral",
+    "confidence": "بالا",
+    "aligned": "۴ از ۶",
+    "lenses": {
+     "trend": {
+      "v": -0.6,
+      "note": "زیر میانگین ۵۰ و ۲۰۰ روزه"
+     },
+     "momentum": {
+      "v": -0.3,
+      "note": "RSI ۴۱"
+     },
+     "valuation": {
+      "v": 0.4,
+      "note": "MVRV نزدیک کف تاریخی"
+     },
+     "flow": {
+      "v": -0.4,
+      "note": "خروج از ETFها"
+     },
+     "sentiment": {
+      "v": 0.8,
+      "note": "ترس شدید (معکوس)"
+     },
+     "macro": {
+      "v": -0.3,
+      "note": "دلار قوی"
+     }
+    },
+    "plan": null
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.54,
+    "strategy_ret": 1.12,
+    "bh_ret": 0.95,
+    "max_dd": -0.38,
+    "passed": true
+   },
+   "explain": "خروج چهارم پیاپی از ETFها و انتقال ۴٬۲۰۰ BTC به صرافی فشار فروش ساخت؛ ترس شدید هم‌زمان معمولاً به کف‌سازی نزدیک است.",
+   "bull": [
+    {
+     "text": "MVRV نزدیک کف تاریخی؛ ارزش‌گذاری ارزان",
+     "source": "Glassnode"
+    },
+    {
+     "text": "ترس شدید (۱۰) از نظر تاریخی نقطه‌ی ورود بوده",
+     "source": "Alternative.me"
+    }
+   ],
+   "bear": [
+    {
+     "text": "خروج ۷۱۶ میلیون دلاری از ETFها در ۴ روز",
+     "source": "Farside"
+    },
+    {
+     "text": "زیر میانگین ۲۰۰ روزه",
+     "source": "TradingView"
+    }
+   ],
+   "whale": -35,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "ETH": {
+   "name": "اتریوم",
+   "market": "crypto",
+   "chart": "BINANCE:ETHUSDT",
+   "price": 1648.65,
+   "chg": -0.85,
+   "spark": [
+    2144.0,
+    2068.0,
+    2109.0,
+    1968.0,
+    1963.0,
+    1980.0,
+    2092.0,
+    2164.0,
+    2212.0,
+    2277.0,
+    2109.0,
+    2086.0,
+    2116.0,
+    2021.0,
+    1995.0,
+    1951.0,
+    1758.0,
+    1847.0,
+    1837.0,
+    1699.0,
+    1718.0,
+    1723.0,
+    1647.0,
+    1724.0,
+    1670.0,
+    1584.0,
+    1540.0,
+    1545.0,
+    1663.0,
+    1649.0
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": -22,
+    "label": "فروش",
+    "state": "aligned_down",
+    "confidence": "متوسط",
+    "aligned": "۴ از ۵",
+    "lenses": {
+     "trend": {
+      "v": -0.7,
+      "note": "زیر میانگین ۲۰۰ روزه"
+     },
+     "momentum": {
+      "v": -0.4,
+      "note": "RSI ۳۸"
+     },
+     "valuation": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "flow": {
+      "v": -0.5,
+      "note": "خروج از ETFها"
+     },
+     "sentiment": {
+      "v": 0.8,
+      "note": "ترس شدید (معکوس)"
+     },
+     "macro": {
+      "v": -0.3,
+      "note": "دلار قوی"
+     }
+    },
+    "plan": {
+     "stop": 1748.0,
+     "target": 1451.0,
+     "size_pct": 4
+    }
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.51,
+    "strategy_ret": 0.35,
+    "bh_ret": 0.41,
+    "max_dd": -0.52,
+    "passed": false
+   },
+   "explain": null,
+   "bull": [],
+   "bear": [],
+   "whale": -28,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "SOL": {
+   "name": "سولانا",
+   "market": "crypto",
+   "chart": "BINANCE:SOLUSDT",
+   "price": 70.66,
+   "chg": -1.06,
+   "spark": [
+    114.42,
+    112.11,
+    99.82,
+    103.45,
+    98.81,
+    87.1,
+    88.76,
+    92.54,
+    98.13,
+    88.69,
+    90.47,
+    92.15,
+    94.37,
+    101.69,
+    103.11,
+    103.47,
+    103.33,
+    108.56,
+    113.31,
+    105.2,
+    99.89,
+    100.85,
+    85.87,
+    76.04,
+    77.7,
+    83.09,
+    83.35,
+    75.84,
+    71.42,
+    70.66
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": -22,
+    "label": "فروش",
+    "state": "aligned_down",
+    "confidence": "متوسط",
+    "aligned": "۴ از ۵",
+    "lenses": {
+     "trend": {
+      "v": -0.8,
+      "note": "روند نزولی ۳ ماهه"
+     },
+     "momentum": {
+      "v": -0.5,
+      "note": "RSI ۳۵"
+     },
+     "valuation": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "flow": {
+      "v": -0.2,
+      "note": "جریان خنثی صرافی‌ها"
+     },
+     "sentiment": {
+      "v": 0.7,
+      "note": "ترس شدید (معکوس)"
+     },
+     "macro": {
+      "v": -0.3,
+      "note": "دلار قوی"
+     }
+    },
+    "plan": {
+     "stop": 74.9,
+     "target": 62.18,
+     "size_pct": 4
+    }
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.52,
+    "strategy_ret": 0.88,
+    "bh_ret": 1.4,
+    "max_dd": -0.61,
+    "passed": false
+   },
+   "explain": null,
+   "bull": [],
+   "bear": [],
+   "whale": -10,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "GOLD": {
+   "name": "طلا (اونس)",
+   "market": "gold",
+   "chart": "TVC:GOLD",
+   "price": 3668.5,
+   "chg": 3.75,
+   "spark": [
+    3053.0,
+    3087.0,
+    3105.0,
+    3122.0,
+    3148.0,
+    3193.0,
+    3249.0,
+    3286.0,
+    3268.0,
+    3232.0,
+    3294.0,
+    3266.0,
+    3334.0,
+    3336.0,
+    3343.0,
+    3351.0,
+    3309.0,
+    3305.0,
+    3376.0,
+    3428.0,
+    3405.0,
+    3420.0,
+    3476.0,
+    3473.0,
+    3459.0,
+    3521.0,
+    3540.0,
+    3582.0,
+    3536.0,
+    3668.0
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 47,
+    "label": "خرید",
+    "state": "aligned_up",
+    "confidence": "بالا",
+    "aligned": "۶ از ۶",
+    "lenses": {
+     "trend": {
+      "v": 0.8,
+      "note": "بالای میانگین ۵۰ و ۲۰۰ روزه"
+     },
+     "momentum": {
+      "v": 0.6,
+      "note": "RSI ۶۶"
+     },
+     "valuation": {
+      "v": 0.3,
+      "note": "نسبت به نرخ واقعی منصفانه"
+     },
+     "flow": {
+      "v": 0.5,
+      "note": "خرید بانک‌های مرکزی"
+     },
+     "sentiment": {
+      "v": 0.4,
+      "note": "تقاضای پناهگاه امن"
+     },
+     "macro": {
+      "v": 0.2,
+      "note": "انتظار کاهش نرخ"
+     }
+    },
+    "plan": {
+     "stop": 3375.0,
+     "target": 4219.0,
+     "size_pct": 4
+    }
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.58,
+    "strategy_ret": 0.74,
+    "bh_ret": 0.92,
+    "max_dd": -0.11,
+    "passed": false
+   },
+   "explain": "ورود ۱۲ تن به ETFها، خرید بانک‌های مرکزی و انتظار کاهش نرخ بهره طلا را ۳٫۸٪ بالا برد.",
+   "bull": [
+    {
+     "text": "خرید پیوسته‌ی بانک‌های مرکزی",
+     "source": "World Gold Council"
+    },
+    {
+     "text": "ورود به ETFهای طلا",
+     "source": "WGC Goldhub"
+    }
+   ],
+   "bear": [
+    {
+     "text": "RSI بالای ۶۵؛ احتمال اصلاح کوتاه",
+     "source": "TradingView"
+    },
+    {
+     "text": "خرید سنگین سفته‌بازان در COT",
+     "source": "CFTC"
+    }
+   ],
+   "whale": 55,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "SILVER": {
+   "name": "نقره",
+   "market": "gold",
+   "chart": "TVC:SILVER",
+   "price": 43.7,
+   "chg": 9.11,
+   "spark": [
+    35.09,
+    36.08,
+    35.91,
+    33.97,
+    34.13,
+    34.16,
+    34.29,
+    34.08,
+    34.55,
+    36.6,
+    36.4,
+    36.85,
+    37.6,
+    37.47,
+    37.89,
+    38.45,
+    38.89,
+    38.16,
+    36.23,
+    37.92,
+    38.47,
+    38.41,
+    39.42,
+    39.65,
+    39.56,
+    39.43,
+    39.94,
+    41.95,
+    40.05,
+    43.7
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 50,
+    "label": "خرید",
+    "state": "aligned_up",
+    "confidence": "بالا",
+    "aligned": "۶ از ۶",
+    "lenses": {
+     "trend": {
+      "v": 0.9,
+      "note": "شکست سقف ۱۲ ماهه"
+     },
+     "momentum": {
+      "v": 0.7,
+      "note": "RSI ۷۲ ـ نزدیک اشباع"
+     },
+     "valuation": {
+      "v": 0.5,
+      "note": "نسبت طلا/نقره بالا"
+     },
+     "flow": {
+      "v": 0.4,
+      "note": "ورود به ETFهای نقره"
+     },
+     "sentiment": {
+      "v": 0.3,
+      "note": "خوش‌بینی صنعتی"
+     },
+     "macro": {
+      "v": 0.2,
+      "note": "انتظار کاهش نرخ"
+     }
+    },
+    "plan": {
+     "stop": 40.2,
+     "target": 50.26,
+     "size_pct": 6
+    }
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.55,
+    "strategy_ret": 1.05,
+    "bh_ret": 0.88,
+    "max_dd": -0.19,
+    "passed": true
+   },
+   "explain": "شکست سقف ۱۲ ماهه با حجم بالا؛ نسبت بالای طلا به نقره خریداران را جذب کرد.",
+   "bull": [
+    {
+     "text": "نسبت طلا/نقره هنوز بالای میانگین",
+     "source": "Macrotrends"
+    },
+    {
+     "text": "کسری عرضه‌ی صنعتی",
+     "source": "Silver Institute"
+    }
+   ],
+   "bear": [
+    {
+     "text": "RSI ۷۲؛ اشباع خرید",
+     "source": "TradingView"
+    }
+   ],
+   "whale": 40,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "BRENT": {
+   "name": "نفت برنت",
+   "market": "oil",
+   "chart": "TVC:UKOIL",
+   "price": 90.84,
+   "chg": -3.98,
+   "spark": [
+    79.33,
+    80.58,
+    81.18,
+    82.57,
+    83.03,
+    82.84,
+    84.6,
+    82.92,
+    87.72,
+    87.47,
+    89.56,
+    92.58,
+    92.69,
+    93.23,
+    95.0,
+    95.65,
+    95.65,
+    98.22,
+    98.86,
+    96.21,
+    97.81,
+    95.27,
+    97.63,
+    92.69,
+    94.99,
+    96.46,
+    96.09,
+    95.7,
+    94.61,
+    90.84
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 0,
+    "label": "نگه‌دار",
+    "state": "neutral",
+    "confidence": "متوسط",
+    "aligned": "۳ از ۵",
+    "lenses": {
+     "trend": {
+      "v": 0.3,
+      "note": "بالای میانگین ۵۰ روزه"
+     },
+     "momentum": {
+      "v": -0.4,
+      "note": "افت ۴٪ امروز"
+     },
+     "valuation": {
+      "v": 0.2,
+      "note": "زیر میانگین ۵ ساله"
+     },
+     "flow": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "sentiment": {
+      "v": -0.2,
+      "note": "نگرانی تقاضا"
+     },
+     "macro": {
+      "v": 0.1,
+      "note": "ریسک ژئوپلیتیک"
+     }
+    },
+    "plan": null
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.53,
+    "strategy_ret": 0.31,
+    "bh_ret": 0.22,
+    "max_dd": -0.24,
+    "passed": true
+   },
+   "explain": "نشانه‌ی افزایش تولید اوپک‌پلاس در نشست آینده قیمت را ۴٪ پایین آورد.",
+   "bull": [
+    {
+     "text": "ذخایر زیر میانگین ۵ ساله",
+     "source": "EIA"
+    },
+    {
+     "text": "ریسک ژئوپلیتیک تنگه‌ی هرمز",
+     "source": "Reuters"
+    }
+   ],
+   "bear": [
+    {
+     "text": "احتمال افزایش سهمیه‌ی اوپک‌پلاس",
+     "source": "Reuters"
+    },
+    {
+     "text": "نگرانی از تقاضای چین",
+     "source": "IEA"
+    }
+   ],
+   "whale": -5,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "WTI": {
+   "name": "نفت WTI",
+   "market": "oil",
+   "chart": "TVC:USOIL",
+   "price": 83.08,
+   "chg": -0.72,
+   "spark": [
+    68.57,
+    68.86,
+    70.4,
+    69.49,
+    69.38,
+    71.54,
+    73.81,
+    75.63,
+    74.24,
+    76.61,
+    77.4,
+    78.17,
+    77.38,
+    77.39,
+    79.72,
+    76.74,
+    76.62,
+    78.28,
+    80.88,
+    79.6,
+    82.29,
+    83.72,
+    81.98,
+    82.14,
+    80.77,
+    83.31,
+    84.72,
+    87.03,
+    83.68,
+    83.08
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": -2,
+    "label": "نگه‌دار",
+    "state": "neutral",
+    "confidence": "بالا",
+    "aligned": "۳ از ۶",
+    "lenses": {
+     "trend": {
+      "v": 0.2,
+      "note": "نزدیک میانگین ۵۰ روزه"
+     },
+     "momentum": {
+      "v": -0.1,
+      "note": "RSI ۴۹"
+     },
+     "valuation": {
+      "v": 0.1,
+      "note": "منصفانه"
+     },
+     "flow": {
+      "v": -0.3,
+      "note": "افزایش ذخایر EIA"
+     },
+     "sentiment": {
+      "v": -0.1,
+      "note": "خنثی"
+     },
+     "macro": {
+      "v": 0.1,
+      "note": "ریسک ژئوپلیتیک"
+     }
+    },
+    "plan": null
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.51,
+    "strategy_ret": 0.12,
+    "bh_ret": 0.18,
+    "max_dd": -0.27,
+    "passed": false
+   },
+   "explain": null,
+   "bull": [],
+   "bear": [],
+   "whale": -20,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "SPX": {
+   "name": "S&P 500",
+   "market": "index",
+   "chart": "SP:SPX",
+   "price": 7297.49,
+   "chg": 1.6,
+   "spark": [
+    6712.0,
+    6786.0,
+    6832.0,
+    6848.0,
+    6972.0,
+    7001.0,
+    6977.0,
+    6989.0,
+    6991.0,
+    7005.0,
+    6941.0,
+    7022.0,
+    6912.0,
+    6858.0,
+    6756.0,
+    6823.0,
+    6795.0,
+    6907.0,
+    7014.0,
+    7094.0,
+    7104.0,
+    7203.0,
+    7222.0,
+    7291.0,
+    7305.0,
+    7279.0,
+    7315.0,
+    7383.0,
+    7183.0,
+    7297.0
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 13,
+    "label": "نگه‌دار",
+    "state": "neutral",
+    "confidence": "بالا",
+    "aligned": "۴ از ۶",
+    "lenses": {
+     "trend": {
+      "v": 0.7,
+      "note": "بالای میانگین ۵۰ و ۲۰۰ روزه"
+     },
+     "momentum": {
+      "v": 0.4,
+      "note": "RSI ۶۲"
+     },
+     "valuation": {
+      "v": -0.6,
+      "note": "P/E آینده‌نگر ۲۳ ـ گران"
+     },
+     "flow": {
+      "v": 0.3,
+      "note": "خرید مدیران"
+     },
+     "sentiment": {
+      "v": 0.2,
+      "note": "خوش‌بینی متوسط"
+     },
+     "macro": {
+      "v": -0.2,
+      "note": "بازده اوراق بالا"
+     }
+    },
+    "plan": null
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.57,
+    "strategy_ret": 0.71,
+    "bh_ret": 0.78,
+    "max_dd": -0.14,
+    "passed": false
+   },
+   "explain": "داده‌های اشتغال قوی و فصل گزارش‌های خوب شاخص را ۱٫۶٪ بالا برد.",
+   "bull": [
+    {
+     "text": "رشد سود شرکت‌ها",
+     "source": "FactSet"
+    },
+    {
+     "text": "خرید مدیران در هفته‌ی گذشته",
+     "source": "OpenInsider"
+    }
+   ],
+   "bear": [
+    {
+     "text": "P/E آینده‌نگر ۲۳؛ گران",
+     "source": "Multpl"
+    },
+    {
+     "text": "بازده اوراق ۱۰ ساله نزدیک ۵٪",
+     "source": "FRED"
+    }
+   ],
+   "whale": 22,
+   "links": {
+    "fundamentals": "https://stockanalysis.com/etf/spy/"
+   }
+  },
+  "NDX": {
+   "name": "نزدک ۱۰۰",
+   "market": "index",
+   "chart": "NASDAQ:NDX",
+   "price": 26726.39,
+   "chg": 2.61,
+   "spark": [
+    28794.0,
+    29149.0,
+    29077.0,
+    29265.0,
+    29046.0,
+    28356.0,
+    28347.0,
+    28679.0,
+    28096.0,
+    27964.0,
+    28158.0,
+    27445.0,
+    27647.0,
+    27339.0,
+    27382.0,
+    26961.0,
+    26793.0,
+    26583.0,
+    26482.0,
+    26855.0,
+    26730.0,
+    26308.0,
+    26015.0,
+    26145.0,
+    26476.0,
+    26558.0,
+    26890.0,
+    27296.0,
+    26047.0,
+    26726.0
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 13,
+    "label": "نگه‌دار",
+    "state": "neutral",
+    "confidence": "بالا",
+    "aligned": "۴ از ۶",
+    "lenses": {
+     "trend": {
+      "v": 0.8,
+      "note": "روند صعودی قوی"
+     },
+     "momentum": {
+      "v": 0.5,
+      "note": "RSI ۶۵"
+     },
+     "valuation": {
+      "v": -0.7,
+      "note": "P/E بالای ۳۰"
+     },
+     "flow": {
+      "v": 0.2,
+      "note": "ورود به ETFها"
+     },
+     "sentiment": {
+      "v": 0.3,
+      "note": "خوش‌بینی"
+     },
+     "macro": {
+      "v": -0.3,
+      "note": "بازده اوراق بالا"
+     }
+    },
+    "plan": null
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.56,
+    "strategy_ret": 0.96,
+    "bh_ret": 0.89,
+    "max_dd": -0.18,
+    "passed": true
+   },
+   "explain": null,
+   "bull": [],
+   "bear": [],
+   "whale": 18,
+   "links": {
+    "fundamentals": "https://stockanalysis.com/etf/qqq/"
+   }
+  },
+  "DXY": {
+   "name": "شاخص دلار",
+   "market": "fx",
+   "chart": "TVC:DXY",
+   "price": 104.01,
+   "chg": 0.33,
+   "spark": [
+    99.29,
+    99.05,
+    98.81,
+    98.95,
+    99.4,
+    99.36,
+    99.06,
+    99.08,
+    99.16,
+    99.59,
+    99.81,
+    99.87,
+    99.61,
+    100.07,
+    100.39,
+    100.45,
+    101.3,
+    101.68,
+    101.41,
+    102.49,
+    102.79,
+    102.17,
+    103.06,
+    102.97,
+    102.95,
+    103.6,
+    104.07,
+    103.31,
+    103.67,
+    104.01
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 22,
+    "label": "خرید",
+    "state": "aligned_up",
+    "confidence": "پایین",
+    "aligned": "۳ از ۴",
+    "lenses": {
+     "trend": {
+      "v": 0.3,
+      "note": "بالای میانگین ۵۰ روزه"
+     },
+     "momentum": {
+      "v": 0.2,
+      "note": "RSI ۵۶"
+     },
+     "valuation": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "flow": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "sentiment": {
+      "v": 0.0,
+      "note": "خنثی"
+     },
+     "macro": {
+      "v": 0.4,
+      "note": "اختلاف نرخ بهره"
+     }
+    },
+    "plan": {
+     "stop": 95.69,
+     "target": 119.61,
+     "size_pct": 4
+    }
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.52,
+    "strategy_ret": 0.06,
+    "bh_ret": 0.03,
+    "max_dd": -0.07,
+    "passed": true
+   },
+   "explain": null,
+   "bull": [],
+   "bear": [],
+   "whale": null,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "US10Y": {
+   "name": "بازده اوراق ۱۰ ساله",
+   "market": "fx",
+   "chart": "TVC:US10Y",
+   "price": 4.936,
+   "chg": 1.82,
+   "spark": [
+    4.295,
+    4.165,
+    4.189,
+    4.143,
+    4.201,
+    4.325,
+    4.397,
+    4.518,
+    4.436,
+    4.366,
+    4.442,
+    4.593,
+    4.535,
+    4.517,
+    4.538,
+    4.567,
+    4.531,
+    4.444,
+    4.574,
+    4.674,
+    4.634,
+    4.666,
+    4.747,
+    4.619,
+    4.664,
+    4.669,
+    4.708,
+    4.836,
+    4.85,
+    4.936
+   ],
+   "asof": "2026-11-28T18:50+03:30",
+   "score": {
+    "value": 37,
+    "label": "خرید",
+    "state": "aligned_up",
+    "confidence": "پایین",
+    "aligned": "۳ از ۳",
+    "lenses": {
+     "trend": {
+      "v": 0.5,
+      "note": "روند صعودی بازده"
+     },
+     "momentum": {
+      "v": 0.3,
+      "note": "RSI ۶۰"
+     },
+     "valuation": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "flow": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "sentiment": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "macro": {
+      "v": 0.3,
+      "note": "تورم چسبنده"
+     }
+    },
+    "plan": {
+     "stop": 4.54,
+     "target": 5.68,
+     "size_pct": 4
+    }
+   },
+   "backtest": {
+    "years": 5,
+    "hit_rate": 0.55,
+    "strategy_ret": 0.38,
+    "bh_ret": 0.31,
+    "max_dd": -0.12,
+    "passed": true
+   },
+   "explain": null,
+   "bull": [],
+   "bear": [],
+   "whale": null,
+   "links": {
+    "fundamentals": "https://www.macrotrends.net/"
+   }
+  },
+  "USDIRT": {
+   "name": "دلار آزاد (تومان)",
+   "market": "iran",
+   "chart": "FX_IDC:USDIRR",
+   "price": 298205,
+   "chg": 1.81,
+   "spark": [
+    281445.0,
+    275173.0,
+    273291.0,
+    276406.0,
+    274940.0,
+    276203.0,
+    272071.0,
+    270532.0,
+    272822.0,
+    273397.0,
+    275678.0,
+    279686.0,
+    281983.0,
+    279562.0,
+    280305.0,
+    281920.0,
+    283046.0,
+    284622.0,
+    285449.0,
+    286590.0,
+    285942.0,
+    284724.0,
+    286003.0,
+    289404.0,
+    289624.0,
+    291388.0,
+    294413.0,
+    296699.0,
+    292903.0,
+    298205
+   ],
+   "asof": "2026-11-28T18:23+03:30",
+   "score": {
+    "value": null,
+    "label": null,
+    "state": "insufficient",
+    "confidence": "پایین",
+    "aligned": "۰ از ۰",
+    "lenses": {
+     "trend": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "momentum": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "valuation": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "flow": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "sentiment": {
+      "v": null,
+      "note": "داده ندارد"
+     },
+     "macro": {
+      "v": null,
+      "note": "داده ندارد"
+     }
+    },
+    "plan": null
+   },
+   "backtest": null,
+   "explain": "انتظار تورمی و تقاضای فصلی دلار آزاد را ۱٫۸٪ بالا برد؛ تتر هم‌جهت است.",
+   "bull": [],
+   "bear": [],
+   "whale": null,
+   "links": {}
+  }
+ },
+ "insiders": [
+  {
+   "date": "2026-11-25",
+   "ticker": "TMS",
+   "company": "Transmedics Group",
+   "insiders": "3",
+   "price": "$4.32",
+   "value": "+$1,180,461"
+  },
+  {
+   "date": "2026-11-24",
+   "ticker": "KRG",
+   "company": "Kite Realty Group",
+   "insiders": "4",
+   "price": "$21.05",
+   "value": "+$842,300"
+  },
+  {
+   "date": "2026-11-21",
+   "ticker": "OXY",
+   "company": "Occidental Petroleum",
+   "insiders": "2",
+   "price": "$48.90",
+   "value": "+$2,460,000"
+  },
+  {
+   "date": "2026-11-20",
+   "ticker": "HUM",
+   "company": "Humana Inc",
+   "insiders": "5",
+   "price": "$238.10",
+   "value": "+$3,915,775"
+  },
+  {
+   "date": "2026-11-18",
+   "ticker": "FIVN",
+   "company": "Five9 Inc",
+   "insiders": "3",
+   "price": "$27.44",
+   "value": "+$611,020"
+  }
+ ],
+ "news": [
+  {
+   "title": "نقره با رشد ۹٪ به بالاترین سطح ۱۲ ماهه رسید",
+   "link": "https://www.kitco.com/",
+   "source": "Kitco",
+   "time": "2026-11-28T17:40+03:30"
+  },
+  {
+   "title": "Bitcoin ETFs see fourth straight day of outflows",
+   "link": "https://www.coindesk.com/",
+   "source": "CoinDesk",
+   "time": "2026-11-28T16:05+03:30"
+  },
+  {
+   "title": "Brent slides 4% as OPEC+ signals output rise",
+   "link": "https://www.reuters.com/",
+   "source": "Reuters",
+   "time": "2026-11-28T14:20+03:30"
+  }
+ ],
+ "library": [
+  {
+   "title": "Berkshire Hathaway — Thanksgiving Letter",
+   "source": "Buffett",
+   "link": "https://www.berkshirehathaway.com/letters/letters.html",
+   "summary": "بافت: سهام را مثل مالکیت بخشی از یک کسب‌وکار ببین، نه یک بلیت بخت‌آزمایی."
+  },
+  {
+   "title": "Memo: The Calculus of Value",
+   "source": "Howard Marks",
+   "link": "https://www.oaktreecapital.com/insights/memos",
+   "summary": "مارکس: وقتی همه خوش‌بین‌اند، ریسک بیشترین است؛ قیمت ورود مهم‌تر از داستان است."
+  },
+  {
+   "title": "How Countries Go Broke — Debt Cycle Update",
+   "source": "Ray Dalio",
+   "link": "https://www.linkedin.com/in/raydalio/recent-activity/articles/",
+   "summary": "دالیو: بدهی بالا و نرخ بهره‌ی بالا یعنی پول کاغذی ضعیف‌تر؛ طلا را در سبد نگه دار."
+  },
+  {
+   "title": "Equity Risk Premiums (ERP): 2026 Edition",
+   "source": "Damodaran",
+   "link": "https://aswathdamodaran.blogspot.com/",
+   "summary": "دامودران: صرف ریسک سهام آمریکا پایین است؛ بازده آتی احتمالاً کمتر از گذشته."
+  },
+  {
+   "title": "The Art of Spending Money",
+   "source": "Morgan Housel",
+   "link": "https://collabfund.com/blog/",
+   "summary": "هاوسل: ثروت واقعی پولی است که خرج نکرده‌ای؛ صبر سود مرکب می‌سازد."
+  }
+ ],
+ "calendar": [
+  {
+   "date": "2026-12-01",
+   "title": "آزادسازی توکن SUI (۱٫۹٪ عرضه)",
+   "market": "crypto",
+   "kind": "unlock"
+  },
+  {
+   "date": "2026-12-01",
+   "title": "گزارش ذخایر نفت API",
+   "market": "oil",
+   "kind": "oil"
+  },
+  {
+   "date": "2026-12-02",
+   "title": "گزارش ذخایر نفت EIA",
+   "market": "oil",
+   "kind": "oil"
+  },
+  {
+   "date": "2026-12-04",
+   "title": "گزارش اشتغال آمریکا (NFP)",
+   "market": "index",
+   "kind": "macro"
+  },
+  {
+   "date": "2026-12-04",
+   "title": "شمار دکل‌های Baker Hughes",
+   "market": "oil",
+   "kind": "oil"
+  },
+  {
+   "date": "2026-12-04",
+   "title": "گزارش COT (طلا و نفت)",
+   "market": "gold",
+   "kind": "cot"
+  },
+  {
+   "date": "2026-12-06",
+   "title": "نشست اوپک‌پلاس",
+   "market": "oil",
+   "kind": "oil"
+  },
+  {
+   "date": "2026-12-09",
+   "title": "تصمیم نرخ بهره فدرال رزرو (FOMC)",
+   "market": "fx",
+   "kind": "macro"
+  },
+  {
+   "date": "2026-12-10",
+   "title": "تورم مصرف‌کننده آمریکا (CPI)",
+   "market": "fx",
+   "kind": "macro"
+  },
+  {
+   "date": "2026-12-10",
+   "title": "گزارش فصلی Broadcom (AVGO)",
+   "market": "index",
+   "kind": "earnings"
+  },
+  {
+   "date": "2026-12-12",
+   "title": "آزادسازی توکن APT",
+   "market": "crypto",
+   "kind": "unlock"
+  },
+  {
+   "date": "2026-12-17",
+   "title": "گزارش فصلی Micron (MU)",
+   "market": "index",
+   "kind": "earnings"
+  }
+ ],
+ "scorecard": {
+  "signals": 12,
+  "hits": 7,
+  "avg_ret": 1.8,
+  "recent": [
+   {
+    "date": "2026-11-24",
+    "sym": "GOLD",
+    "label": "خرید",
+    "ret_5d": 3.1
+   },
+   {
+    "date": "2026-11-22",
+    "sym": "BTC",
+    "label": "فروش",
+    "ret_5d": 2.4
+   },
+   {
+    "date": "2026-11-19",
+    "sym": "SPX",
+    "label": "خرید",
+    "ret_5d": -0.6
+   },
+   {
+    "date": "2026-11-17",
+    "sym": "BRENT",
+    "label": "خرید",
+    "ret_5d": -1.9
+   }
+  ],
+  "misses": [
+   {
+    "date": "2026-11-19",
+    "sym": "SPX",
+    "label": "خرید",
+    "ret_5d": -0.6,
+    "why": "گزارش تورم داغ‌تر از انتظار"
+   },
+   {
+    "date": "2026-11-17",
+    "sym": "BRENT",
+    "label": "خرید",
+    "ret_5d": -1.9,
+    "why": "سیگنال افزایش تولید اوپک‌پلاس"
+   }
+  ]
+ },
+ "health": {
+  "CoinGecko": true,
+  "Yahoo": true,
+  "OpenInsider": true,
+  "Bonbast": false
+ },
+ "iran": {
+  "usd": 298205,
+  "usd_chg": 1.81,
+  "coin_emami": 260875000,
+  "coin_chg": 1.25,
+  "gold18": 26387400,
+  "gold18_chg": 2.29,
+  "usdt": 298509,
+  "usdt_chg": 1.24,
+  "coin_bubble_pct": 2.0,
+  "source": "tgju",
+  "asof": "2026-11-28T18:23+03:30"
+ },
+ "digest": {
+  "title": "خلاصه‌ی صبح",
+  "time": "2026-11-28T08:00+03:30",
+  "bias": "محتاط",
+  "lines": [
+   "فلزات پیشتاز: نقره +۹٪ و طلا +۳٫۸٪؛ هر دو با همسویی کامل لنزها.",
+   "کریپتو زیر فشار: ترس شدید (۱۰) و خروج چهارم پیاپی از ETFهای بیت‌کوین.",
+   "نفت برنت −۴٪ پس از نشانه‌ی افزایش تولید اوپک‌پلاس؛ EIA چهارشنبه.",
+   "دلار آزاد ۲۹۸ هزار تومان (+۱٫۸٪)؛ حباب سکه پایین (۲٪)."
+  ]
+ },
+ "signals": [
+  {
+   "time": "2026-11-28T17:10+03:30",
+   "source": "SEC",
+   "sym": "OXY",
+   "title": "خرید خوشه‌ای ۲ مدیر اکسیدنتال (فرم ۴)",
+   "dir": "up",
+   "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4"
+  },
+  {
+   "time": "2026-11-28T15:30+03:30",
+   "source": "آن‌چین",
+   "sym": "BTC",
+   "title": "انتقال ۴٬۲۰۰ بیت‌کوین از کیف قدیمی به صرافی",
+   "dir": "down",
+   "link": "https://whale-alert.io/"
+  },
+  {
+   "time": "2026-11-28T12:00+03:30",
+   "source": "کنگره",
+   "sym": "NVDA",
+   "title": "خرید ۱۰۰ تا ۲۵۰ هزار دلاری یک نماینده",
+   "dir": "up",
+   "link": "https://www.capitoltrades.com/trades"
+  },
+  {
+   "time": "2026-11-27T19:30+03:30",
+   "source": "EIA",
+   "sym": "WTI",
+   "title": "افزایش غیرمنتظره‌ی ذخایر نفت خام: +۲٫۱ میلیون بشکه",
+   "dir": "down",
+   "link": "https://www.eia.gov/petroleum/supply/weekly/"
+  },
+  {
+   "time": "2026-11-27T10:00+03:30",
+   "source": "ETF",
+   "sym": "GOLD",
+   "title": "ورود ۱۲ تن به ETFهای طلا در هفته‌ی گذشته",
+   "dir": "up",
+   "link": "https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows"
+  }
+ ],
+ "congress": [
+  {
+   "date": "2026-11-21",
+   "member": "Nancy Pelosi",
+   "party": "D",
+   "ticker": "NVDA",
+   "type": "خرید",
+   "amount": "$100K–$250K"
+  },
+  {
+   "date": "2026-11-19",
+   "member": "Dan Crenshaw",
+   "party": "R",
+   "ticker": "XOM",
+   "type": "خرید",
+   "amount": "$15K–$50K"
+  },
+  {
+   "date": "2026-11-18",
+   "member": "Ro Khanna",
+   "party": "D",
+   "ticker": "AAPL",
+   "type": "فروش",
+   "amount": "$1K–$15K"
+  },
+  {
+   "date": "2026-11-14",
+   "member": "Tommy Tuberville",
+   "party": "R",
+   "ticker": "GLD",
+   "type": "خرید",
+   "amount": "$50K–$100K"
+  }
+ ],
+ "funds": [
+  {
+   "manager": "Warren Buffett",
+   "fund": "Berkshire Hathaway",
+   "quarter": "Q3 2026",
+   "move": "افزایش",
+   "ticker": "OXY",
+   "note": "۴٪ افزایش سهم"
+  },
+  {
+   "manager": "Bill Ackman",
+   "fund": "Pershing Square",
+   "quarter": "Q3 2026",
+   "move": "خرید جدید",
+   "ticker": "GOOGL",
+   "note": "۹٪ سبد"
+  },
+  {
+   "manager": "Michael Burry",
+   "fund": "Scion",
+   "quarter": "Q3 2026",
+   "move": "فروش کامل",
+   "ticker": "BABA",
+   "note": "خروج کامل"
+  },
+  {
+   "manager": "Seth Klarman",
+   "fund": "Baupost",
+   "quarter": "Q3 2026",
+   "move": "کاهش",
+   "ticker": "GOOG",
+   "note": "−۲۰٪"
+  }
+ ],
+ "crypto_flows": {
+  "asof": "2026-11-27",
+  "etf": [
+   {
+    "date": "2026-11-27",
+    "asset": "BTC",
+    "net_musd": -212.4
+   },
+   {
+    "date": "2026-11-26",
+    "asset": "BTC",
+    "net_musd": -98.1
+   },
+   {
+    "date": "2026-11-25",
+    "asset": "BTC",
+    "net_musd": -344.0
+   },
+   {
+    "date": "2026-11-24",
+    "asset": "BTC",
+    "net_musd": -61.7
+   },
+   {
+    "date": "2026-11-27",
+    "asset": "ETH",
+    "net_musd": -41.2
+   },
+   {
+    "date": "2026-11-26",
+    "asset": "ETH",
+    "net_musd": 12.5
+   }
+  ],
+  "whales": [
+   {
+    "time": "2026-11-28T15:30+03:30",
+    "asset": "BTC",
+    "amount": "4,200 BTC",
+    "usd": "$249M",
+    "from": "کیف ناشناس",
+    "to": "Coinbase",
+    "dir": "down"
+   },
+   {
+    "time": "2026-11-28T11:05+03:30",
+    "asset": "USDT",
+    "amount": "500M USDT",
+    "usd": "$500M",
+    "from": "Tether Treasury",
+    "to": "Binance",
+    "dir": "up"
+   },
+   {
+    "time": "2026-11-27T22:40+03:30",
+    "asset": "ETH",
+    "amount": "38,000 ETH",
+    "usd": "$63M",
+    "from": "Binance",
+    "to": "کیف ناشناس",
+    "dir": "up"
+   }
+  ]
+ },
+ "unlocks": [
+  {
+   "date": "2026-12-01",
+   "token": "SUI",
+   "amount": "64M SUI",
+   "pct_supply": 1.9,
+   "usd": "$118M"
+  },
+  {
+   "date": "2026-12-12",
+   "token": "APT",
+   "amount": "11.3M APT",
+   "pct_supply": 1.1,
+   "usd": "$54M"
+  },
+  {
+   "date": "2026-12-15",
+   "token": "ARB",
+   "amount": "92.6M ARB",
+   "pct_supply": 2.1,
+   "usd": "$31M"
+  }
+ ],
+ "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش."
+}

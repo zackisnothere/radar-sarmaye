@@ -1,0 +1,883 @@
+/* رادار سرمایه — Telegram Mini App front-end (static). Data contract: DATA_SCHEMA.md */
+(() => {
+'use strict';
+const TG = window.Telegram && window.Telegram.WebApp;
+const OWNER = 5736326972;
+const BOT = 'Erwinharksellbuybot';
+const inTG = !!(TG && TG.initData);
+const ver = v => !!(inTG && TG.isVersionAtLeast && TG.isVersionAtLeast(v));
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const hash = Object.fromEntries(location.hash.replace(/^#/, '').split('&').filter(Boolean).map(p => p.split('=').map(decodeURIComponent)));
+
+/* ---------------- haptics ---------------- */
+const H = {
+  sel() { if (inTG) try { TG.HapticFeedback.selectionChanged(); } catch (e) {} },
+  imp(s = 'light') { if (inTG) try { TG.HapticFeedback.impactOccurred(s); } catch (e) {} },
+  note(t) { if (inTG) try { TG.HapticFeedback.notificationOccurred(t); } catch (e) {} },
+};
+
+/* ---------------- formatting ---------------- */
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const fa = s => String(s).replace(/\d/g, d => FA[d]);
+const NA = '<span class="dim">ناموجود</span>';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isNum = x => typeof x === 'number' && isFinite(x);
+function nfmt(x, dec = 0) {
+  if (!isNum(x)) return null;
+  const s = Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return (x < 0 ? '−' : '') + fa(s.replace(/,/g, '٬').replace(/\./g, '٫'));
+}
+const pdec = p => (Math.abs(p) >= 1000 ? 0 : Math.abs(p) >= 10 ? 2 : 3);
+const price = p => (isNum(p) ? nfmt(p, pdec(p)) : null);
+const priceH = p => price(p) || NA;
+function pct(c, dec = 2) {
+  if (!isNum(c)) return NA;
+  const s = (c > 0 ? '+' : c < 0 ? '−' : '') + fa(Math.abs(c).toFixed(dec)).replace('.', '٫') + '٪';
+  return `<span dir="ltr" class="num ${c > 0 ? 'up' : c < 0 ? 'down' : 'mut'}">${s}</span>`;
+}
+const signed = (v, dec = 0) => isNum(v) ? (v > 0 ? '+' : '') + nfmt(v, dec) : null;
+function toman(x) {
+  if (!isNum(x)) return NA;
+  if (Math.abs(x) >= 1e9) return nfmt(x / 1e9, 2) + ' میلیارد';
+  if (Math.abs(x) >= 1e7) return nfmt(x / 1e6, 1) + ' میلیون';
+  return nfmt(Math.round(x));
+}
+const usd = (x, dec = 0) => isNum(x) ? `<span dir="ltr" class="num">$${nfmt(x, dec)}</span>` : NA;
+const faS = s => fa(String(s == null ? '' : s)).replace(/,/g, '٬').replace(/(\d)\.(?=[۰-۹])/g, '$1٫');
+const tk = s => `<bdi class="tk">${esc(s)}</bdi>`;
+const deFa = s => String(s || '').replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,\s]/g, '').replace('٫', '.');
+const numIn = s => { const v = parseFloat(deFa(s)); return isFinite(v) ? v : null; };
+
+/* time */
+function parseT(s) {
+  if (!s) return null;
+  let d = new Date(s);
+  if (!isNaN(d)) return d;
+  const m = String(s).match(/(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (m) {
+    let h = +m[2]; if (m[4]) { if (/pm/i.test(m[4]) && h < 12) h += 12; if (/am/i.test(m[4]) && h === 12) h = 0; }
+    d = new Date(`${m[1]}T${String(h).padStart(2, '0')}:${m[3]}:00+03:30`);
+    if (!isNaN(d)) return d;
+  }
+  return null;
+}
+function rel(s) {
+  const d = parseT(s); if (!d) return null;
+  const m = Math.round((Date.now() - d) / 60000);
+  if (m < 0) { const dd = Math.ceil(-m / 1440); return dd <= 1 ? 'فردا' : fa(dd) + ' روز دیگر'; }
+  if (m < 1) return 'لحظاتی پیش';
+  if (m < 60) return fa(m) + ' دقیقه پیش';
+  const h = Math.round(m / 60); if (h < 24) return fa(h) + ' ساعت پیش';
+  return fa(Math.round(h / 24)) + ' روز پیش';
+}
+function ageMin(s) { const d = parseT(s); return d ? (Date.now() - d) / 60000 : Infinity; }
+function age(s, staleMin = 30) {
+  const r = rel(s); if (!r) return '<span class="age stale">زمان نامعلوم</span>';
+  return `<span class="age ${ageMin(s) > staleMin ? 'stale' : ''}" data-ts="${esc(s)}" data-st="${staleMin}">${r}</span>`;
+}
+const JDF = (o) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', Object.assign({ timeZone: 'Asia/Tehran' }, o));
+const jdate = (s, o) => { const d = parseT(s.length === 10 ? s + 'T12:00+03:30' : s); return d ? JDF(o).format(d) : fa(s); };
+
+/* ---------------- storage ---------------- */
+const Store = {
+  cloud: ver('6.9') && TG.CloudStorage,
+  get(k) {
+    return new Promise(res => {
+      const local = localStorage.getItem('cs_' + k);
+      if (!this.cloud) return res(local);
+      try { TG.CloudStorage.getItem(k, (e, v) => res(e ? local : (v === '' || v == null ? local : v))); } catch (e) { res(local); }
+    });
+  },
+  set(k, v) {
+    try { localStorage.setItem('cs_' + k, v); } catch (e) {}
+    if (this.cloud) try { TG.CloudStorage.setItem(k, v, () => {}); } catch (e) {}
+  },
+  async getJSON(k, def) {
+    const n = parseInt(await this.get(k + '_n'), 10);
+    let s = null;
+    if (n > 0) { s = ''; for (let i = 0; i < n; i++) s += (await this.get(k + '_' + i)) || ''; }
+    if (!s) return def;
+    try { return JSON.parse(s); } catch (e) { return def; }
+  },
+  setJSON(k, o) {
+    const s = JSON.stringify(o), parts = s.match(/[\s\S]{1,3500}/g) || [''];
+    parts.forEach((p, i) => this.set(k + '_' + i, p));
+    this.set(k + '_n', String(parts.length));
+  },
+};
+const Cache = {
+  key: 'radar_cache_v1',
+  read() {
+    try { const v = localStorage.getItem(this.key); if (v) return Promise.resolve(JSON.parse(v)); } catch (e) {}
+    if (ver('9.0') && TG.DeviceStorage) return new Promise(res => { try { TG.DeviceStorage.getItem(this.key, (e, v) => { try { res(v ? JSON.parse(v) : null); } catch (x) { res(null); } }); } catch (e) { res(null); } });
+    return Promise.resolve(null);
+  },
+  write(d) {
+    const s = JSON.stringify(d);
+    try { localStorage.setItem(this.key, s); } catch (e) {}
+    if (ver('9.0') && TG.DeviceStorage) try { TG.DeviceStorage.setItem(this.key, s, () => {}); } catch (e) {}
+  },
+};
+
+/* ---------------- state ---------------- */
+const S = {
+  data: null, tab: 'today', filter: 'all', calFilter: 'all', hub: null, range: 30,
+  holdings: [], journal: [], paper: { cash: 10000, trades: [] }, rate: null, review: '',
+  prevPx: {}, checks: 0, earnedSeen: {},
+};
+const LENS = { trend: 'روند', momentum: 'مومنتوم', valuation: 'ارزش‌گذاری', flow: 'جریان پول', sentiment: 'احساسات', macro: 'کلان' };
+const MKT = { crypto: 'کریپتو', gold: 'فلزات', oil: 'نفت', stock: 'سهام', index: 'سهام', fx: 'ارز', iran: 'ایران' };
+const FILTERS = [['all', 'همه'], ['stock', 'سهام'], ['crypto', 'کریپتو'], ['gold', 'طلا'], ['oil', 'نفت'], ['fx', 'ارز و اوراق'], ['iran', 'ایران']];
+const PAL = ['#9945FF', '#14F195', '#E8B54A', '#5AA9FF', '#FF5C7A', '#B98CFF', '#7FE7C4', '#A6A1B8'];
+const monthKey = () => new Date().toISOString().slice(0, 7).replace('-', '');
+
+/* ---------------- data loading ---------------- */
+const isSchema = d => d && d.assets && Object.values(d.assets).some(a => a && a.score);
+async function fetchJSON(u) { try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+async function loadData() {
+  const live = await fetchJSON('./data.json');
+  if (isSchema(live)) { live._src = 'live'; return live; }
+  const sample = await fetchJSON('./sample.json');
+  if (!sample) return null;
+  sample._src = 'sample';
+  if (live && live.prices) {
+    const ts = live.updated || sample.updated;
+    let n = 0;
+    for (const [k, p] of Object.entries(live.prices)) {
+      const a = sample.assets[k];
+      if (!a || !p || !isNum(p.price)) continue;
+      a.price = p.price; a.chg = isNum(p.chg) ? p.chg : null; a.asof = ts;
+      if (a.spark && a.spark.length > 1) { a.spark[a.spark.length - 1] = p.price; if (isNum(p.chg)) a.spark[a.spark.length - 2] = p.price / (1 + p.chg / 100); }
+      n++;
+    }
+    if (n) { sample._src = 'mixed'; sample.updated = ts; }
+    if (isNum(live.fng_crypto)) sample.fng.crypto = live.fng_crypto;
+    if (live.health) sample.health = Object.assign({}, sample.health, live.health);
+  }
+  return sample;
+}
+function provPill(d = S.data) {
+  const s = d && d._src;
+  if (s === 'live') return '<span class="prov live"><i></i>زنده</span>';
+  if (s === 'mixed') return '<span class="prov late"><i></i>قیمت زنده · تحلیل نمونه</span>';
+  return '<span class="prov sim"><i></i>شبیه‌سازی</span>';
+}
+
+/* ---------------- svg helpers ---------------- */
+let gid = 0;
+function sparkSVG(arr, w, h, opt = {}) {
+  const a = (arr || []).filter(isNum);
+  if (a.length < 2) return `<svg class="${opt.cls || ''}" viewBox="0 0 ${w} ${h}"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#2B2638" stroke-dasharray="3 3"/></svg>`;
+  const mn = Math.min(...a), mx = Math.max(...a), rg = mx - mn || 1, pad = opt.pad || 2;
+  const pts = a.map((v, i) => [i / (a.length - 1) * w, pad + (1 - (v - mn) / rg) * (h - pad * 2)]);
+  const up = a[a.length - 1] >= a[0];
+  const col = opt.color || (up ? '#14F195' : '#FF5C7A');
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  const id = 'g' + (++gid);
+  const last = pts[pts.length - 1];
+  return `<svg class="${opt.cls || ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".16"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${id})"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="${opt.sw || 1.5}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    ${opt.dot ? `<circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${col}"/><circle cx="${last[0]}" cy="${last[1]}" r="7" fill="${col}" opacity=".18"/>` : ''}
+  </svg>`;
+}
+const polar = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+function arc(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function fngSVG(v) {
+  const segs = [['#FF5C7A', 0, 25], ['#E8925A', 25, 45], ['#8A85A0', 45, 55], ['#7FE7C4', 55, 75], ['#14F195', 75, 100]];
+  const a = x => 180 + x / 100 * 180;
+  let s = '<svg viewBox="0 0 120 70" style="direction:ltr">';
+  segs.forEach(([c, f, t]) => { s += `<path d="${arc(60, 62, 48, a(f) + 1.5, a(t) - 1.5)}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" opacity="${isNum(v) && v >= f && v <= t ? 1 : .28}"/>`; });
+  if (isNum(v)) { const [x, y] = polar(60, 62, 48, a(v)); s += `<circle cx="${x}" cy="${y}" r="6" fill="#0B0A10" stroke="#F5F3FA" stroke-width="2.5"/>`; }
+  return s + '</svg>';
+}
+const fngCls = v => !isNum(v) ? 'mut' : v < 25 ? 'down' : v < 45 ? 'warn' : v <= 55 ? 'mut' : 'up';
+function gaugeSVG(v) {
+  const C = [110, 100], R = 84, A0 = 160, SPAN = 220;
+  const cols = ['#FF5C7A', 'rgba(255,92,122,.55)', '#4A4560', 'rgba(20,241,149,.55)', '#14F195'];
+  let s = `<svg viewBox="0 0 220 160" aria-hidden="true" direction="ltr" style="direction:ltr">`;
+  cols.forEach((c, i) => { const a0 = A0 + i * SPAN / 5 + 2, a1 = A0 + (i + 1) * SPAN / 5 - 2; s += `<path d="${arc(C[0], C[1], R, a0, a1)}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`; });
+  [-100, 0, 100].forEach(t => { const [x, y] = polar(C[0], C[1], R + 16, A0 + (t + 100) / 200 * SPAN); s += `<text x="${x}" y="${y + 4}" fill="#8A85A0" font-size="10" text-anchor="middle" font-family="Vazirmatn">${t > 0 ? '+' : ''}${fa(t).replace('-', '−')}</text>`; });
+  if (isNum(v)) {
+    s += `<g class="needle" id="needle" style="transform:rotate(-110deg)"><path d="M${C[0] - 3} ${C[1]}L${C[0]} ${C[1] - R + 18}L${C[0] + 3} ${C[1]}Z" fill="#F5F3FA"/></g>`;
+  }
+  s += `<circle cx="${C[0]}" cy="${C[1]}" r="7" fill="#0B0A10" stroke="#F5F3FA" stroke-width="2.5"/>`;
+  s += `<text x="110" y="148" text-anchor="middle" fill="${!isNum(v) ? '#8A85A0' : v >= 20 ? '#14F195' : v <= -20 ? '#FF5C7A' : '#F5F3FA'}" font-size="${isNum(v) ? 30 : 16}" font-weight="800" font-family="Vazirmatn">${isNum(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + fa(Math.abs(v)) : 'داده ناکافی'}</text>`;
+  return s + '</svg>';
+}
+const needleAngle = v => (v + 100) / 200 * 220 - 110;
+
+/* ---------------- digit roll ---------------- */
+function rollHTML(str) {
+  return [...str].map(ch => {
+    const i = FA.indexOf(ch);
+    if (i < 0) return `<span class="s">${esc(ch)}</span>`;
+    return `<span class="d"><span class="col" style="transform:translateY(-${i * 1.15}em)">${[...FA].map(x => `<span>${x}</span>`).join('')}</span></span>`;
+  }).join('');
+}
+function roll(el, str) {
+  if (!el) return;
+  const old = el.dataset.v; el.dataset.v = str;
+  if (old != null && old.length === str.length && el.children.length === str.length) {
+    [...str].forEach((ch, k) => {
+      const c = el.children[k], i = FA.indexOf(ch);
+      if (i >= 0 && c.classList.contains('d')) c.firstChild.style.transform = `translateY(-${i * 1.15}em)`;
+      else if (c.textContent !== ch) c.textContent = ch;
+    });
+  } else el.innerHTML = rollHTML(str);
+}
+const rollSpan = (str, cls = '') => `<span class="roll num ${cls}" data-v="${esc(str)}">${rollHTML(str)}</span>`;
+
+/* ---------------- score helpers ---------------- */
+function scoreCls(v) { return !isNum(v) ? 'ghost' : v >= 20 ? 'up' : v <= -20 ? 'down' : 'neu'; }
+function scoreChip(sc) {
+  const v = sc && sc.value;
+  return `<span class="score chip ${scoreCls(v)}" dir="ltr">${isNum(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + fa(Math.abs(v)) : '—'}</span>`;
+}
+const STATE = {
+  aligned_up: ['همسو ↑', 'up'], aligned_down: ['همسو ↓', 'down'], mixed: ['اختلاف لنزها', 'warn'],
+  neutral: ['بدون جهت', 'neu'], insufficient: ['داده ناکافی', 'ghost'],
+};
+function stateChip(sc) { const [l, c] = STATE[(sc && sc.state) || 'insufficient'] || STATE.insufficient; return `<span class="chip ${c}">${l}</span>`; }
+function lensInfo(sc) {
+  const L = (sc && sc.lenses) || {};
+  const vals = Object.values(L).map(x => x && x.v).filter(isNum);
+  const sg = isNum(sc && sc.value) ? Math.sign(sc.value) : 0;
+  const agree = sg ? vals.filter(v => v * sg > 0).length : 0;
+  return { n: vals.length, agree, sg };
+}
+function earned(a) {
+  const sc = a && a.score; if (!sc || !/^aligned/.test(sc.state || '')) return false;
+  const { n, agree } = lensInfo(sc);
+  return n >= 5 && agree === n;
+}
+
+/* ---------------- header: market clock ---------------- */
+function zparts(now, zone) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit' }).formatToParts(now).map(x => [x.type, x.value]));
+  return { wd: p.weekday, t: (+p.hour % 24) * 60 + +p.minute };
+}
+function marketsOpen(now = new Date()) {
+  const th = zparts(now, 'Asia/Tehran'), ny = zparts(now, 'America/New_York');
+  const tse = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'].includes(th.wd) && th.t >= 540 && th.t < 750;
+  const nyse = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(ny.wd) && ny.t >= 570 && ny.t < 960;
+  let gold = !(ny.wd === 'Sat' || (ny.wd === 'Sun' && ny.t < 1080) || (ny.wd === 'Fri' && ny.t >= 1020) || (ny.t >= 1020 && ny.t < 1080));
+  return { tse, nyse, gold, crypto: true };
+}
+function renderClock() {
+  const now = new Date(), o = marketsOpen(now);
+  $('#tclock').textContent = JDF({ hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+  const jp = Object.fromEntries(JDF({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(now).map(x => [x.type, x.value]));
+  $('#jdate').textContent = `${jp.weekday} ${jp.day} ${jp.month} ${jp.year}`;
+  const M = [['tse', 'بورس تهران'], ['nyse', 'نیویورک'], ['gold', 'طلا'], ['crypto', 'کریپتو']];
+  $('#clock').innerHTML = M.map(([k, l]) => `<span class="mkt ${o[k] ? 'open' : ''}" title="${o[k] ? 'باز' : 'بسته'}"><i class="dot"></i>${l}</span>`).join('');
+}
+
+/* ---------------- tabs ---------------- */
+function placePill() {
+  const b = $(`.tab[data-tab="${S.tab}"]`), p = $('#tabPill'); if (!b) return;
+  p.style.left = b.offsetLeft + 4 + 'px'; p.style.width = b.offsetWidth - 8 + 'px';
+}
+function setTab(t, silent) {
+  if (!t || t === S.tab && !silent) return;
+  S.tab = t;
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.view').forEach(v => v.hidden = v.dataset.tab !== t);
+  placePill();
+  $('#scroller').scrollTop = 0;
+  if (!silent) H.sel();
+  render();
+}
+
+/* ---------------- views ---------------- */
+function skeleton() {
+  const row = '<div class="sk" style="height:62px;margin-bottom:6px;border-radius:10px"></div>';
+  return `<div class="sk" style="height:150px;margin-top:6px"></div>
+  <div class="sk" style="height:96px;margin-top:10px"></div>
+  <div class="grid2" style="margin-top:10px"><div class="sk" style="height:132px"></div><div class="sk" style="height:132px"></div></div>
+  <div class="grid2" style="margin-top:10px"><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div></div>
+  <div style="margin-top:22px">${row}${row}${row}</div>`;
+}
+const sec = (title, extra = '') => `<div class="sec"><div class="h2">${title}</div><div class="micro">${extra}</div></div>`;
+const soon = (what) => `<div class="card"><div class="between"><span class="mut" style="font-size:13.5px">${what}</span><span class="soon">به‌زودی</span></div></div>`;
+const disclaimer = () => `<div class="disc">${esc((S.data && S.data.disclaimer) || 'سیگنال‌اند، نه توصیه خرید و فروش.')}<br>بازده گذشته تضمین آینده نیست.</div>`;
+
+function mcard(sym) {
+  const a = S.data.assets[sym]; if (!a) return '';
+  return `<div class="card mcard pressable ${earned(a) ? 'earned' : ''}" data-hub="${sym}">
+    <div class="between"><span class="name">${esc(a.name)}</span>${scoreChip(a.score)}</div>
+    <div class="price num">${priceH(a.price)}</div>
+    <div class="between">${pct(a.chg)}${age(a.asof)}</div>
+    ${sparkSVG(a.spark, 120, 30, { cls: 'sp' })}
+  </div>`;
+}
+function trow(sym) {
+  const a = S.data.assets[sym]; if (!a) return '';
+  const ps = price(a.price);
+  const w = isNum(a.whale) ? `<span class="wsc" title="امتیاز نهنگ">نهنگ <b dir="ltr" class="${a.whale > 0 ? 'up' : a.whale < 0 ? 'down' : ''}">${signed(a.whale)}</b></span>` : '';
+  return `<div class="trow ${earned(a) ? 'earned' : ''}" data-hub="${sym}" data-sym="${sym}">
+    <div class="glyph">${esc(sym.slice(0, 4))}<b>${MKT[a.market] || ''}</b></div>
+    <div class="nm"><div>${esc(a.name)}</div><div>${tk(sym)}${w}</div></div>
+    ${sparkSVG(a.spark, 56, 24, { cls: 'sp' })}
+    <div class="px"><div>${ps ? rollSpan(ps, 'px-roll') : NA}</div><div>${pct(a.chg)}</div></div>
+    ${scoreChip(a.score)}
+  </div>`;
+}
+const REG = [['trend', 'رونددار'], ['range', 'رنج'], ['volatile', 'پرتلاطم']];
+function regimeKey(r) { const c = (r && r.code) || ''; return /trend/.test(c) ? 'trend' : /range/.test(c) ? 'range' : /vol/.test(c) ? 'volatile' : null; }
+const SRC_CLS = { 'SEC': 'brand', 'کنگره': 'warn', 'آن‌چین': 'up', 'EIA': 'neu', 'ETF': 'neu' };
+
+function viewToday() {
+  const d = S.data, A = d.assets;
+  let h = '';
+  const dg = d.digest;
+  h += `<div class="card digest" style="margin-top:6px">
+    <div class="between"><div class="row"><span class="h2">${esc((dg && dg.title) || 'خلاصه‌ی صبح')}</span>${dg && dg.bias ? `<span class="chip warn">${esc(dg.bias)}</span>` : ''}</div>${dg ? age(dg.time, 24 * 60) : ''}</div>
+    ${dg && dg.lines ? `<div class="lines">${dg.lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '<div class="note">خلاصه‌ی صبح هنوز ساخته نشده؛ ساعت ۸ صبح به وقت تهران می‌رسد.</div>'}
+  </div>`;
+  const rk = regimeKey(d.regime);
+  h += `<div class="card"><div class="between"><span class="lbl">وضعیت بازار</span>${provPill()}</div>
+    <div class="h1" style="margin-top:2px">${esc((d.regime && d.regime.label) || 'نامشخص')}</div>
+    <div class="regime-bar">${REG.map(([k, l]) => `<span class="${rk === k ? 'on' : ''}">${l}</span>`).join('')}</div>
+    ${d.regime && d.regime.note ? `<div class="note">${esc(d.regime.note)}</div>` : ''}</div>`;
+  const f = d.fng || {};
+  const fcard = (t, v, l, p) => `<div class="card fng"><div class="lbl" style="align-self:stretch;text-align:right">${t}</div>${fngSVG(v)}<div class="v num ${fngCls(v)}">${isNum(v) ? fa(v) : '—'}</div><div class="l ${fngCls(v)}">${isNum(v) ? esc(l || '') : 'ناموجود'}</div><div class="micro">${isNum(p) ? 'دیروز ' + fa(p) : '&nbsp;'}</div></div>`;
+  h += sec('ترس و طمع', '<span class="dim">کم = ترس</span>') + `<div class="grid2">${fcard('کریپتو', f.crypto, f.crypto_label, f.crypto_prev)}${fcard('سهام آمریکا', f.stocks, f.stocks_label, f.stocks_prev)}</div>`;
+  h += sec('بازارهای کلیدی', provPill()) + `<div class="grid2">${['BTC', 'GOLD', 'BRENT', 'SPX'].map(mcard).join('')}</div>`;
+  const ir = d.iran;
+  const iv = (k, v, c, u = 'تومان') => `<div><div class="k">${k}</div><div class="v num">${toman(v)} <span class="u">${isNum(v) ? u : ''}</span></div><div>${pct(c)}</div></div>`;
+  h += sec('بازار ایران', ir ? age(ir.asof, 60) : '');
+  if (ir) {
+    const b = ir.coin_bubble_pct;
+    h += `<div class="card"><div class="grid2 iran">${iv('دلار آزاد', ir.usd, ir.usd_chg)}${iv('تتر', ir.usdt, ir.usdt_chg)}${iv('سکه امامی', ir.coin_emami, ir.coin_chg)}${iv('طلای ۱۸ (گرم)', ir.gold18, ir.gold18_chg)}</div>
+      <div class="between" style="margin-top:10px"><span class="lbl">حباب سکه امامی</span>${isNum(b) ? `<span class="chip ${b > 10 ? 'down' : b > 5 ? 'warn' : 'up'}">${fa(b.toFixed(1)).replace('.', '٫')}٪ ${b > 10 ? 'بالا' : b > 5 ? 'متوسط' : 'پایین'}</span>` : NA}</div>
+      <div class="micro" style="margin-top:4px">منبع: ${esc(ir.source || '—')} · تتر منهای دلار = ${isNum(ir.usdt) && isNum(ir.usd) ? toman(ir.usdt - ir.usd) + ' تومان' : 'ناموجود'}</div></div>`;
+  } else h += soon('دلار آزاد، سکه امامی، طلای ۱۸، تتر و حباب سکه');
+  const top = Object.keys(A).filter(k => isNum(A[k].score && A[k].score.value)).sort((x, y) => Math.abs(A[y].score.value) - Math.abs(A[x].score.value)).slice(0, 3);
+  h += sec('قوی‌ترین امتیازها', '<a data-tabgo="radar">همه در رادار</a>') + top.map(trow).join('');
+  h += sec('فید سیگنال‌ها', 'SEC · کنگره · آن‌چین · EIA');
+  h += d.signals && d.signals.length ? `<div class="card">${d.signals.map(s => `<div class="feed pressable" data-link="${esc(s.link || '')}">
+      <span class="src chip ${SRC_CLS[s.source] || 'neu'}">${esc(s.source)}</span>
+      <div style="flex:1;min-width:0"><div class="t">${esc(s.title)}</div><div class="m">${s.sym ? tk(s.sym) : ''}${s.dir ? `<span class="${s.dir === 'up' ? 'up' : 'down'}" style="font-size:12px">${s.dir === 'up' ? '▲ مثبت' : '▼ منفی'}</span>` : ''}${age(s.time, 24 * 60)}</div></div></div>`).join('')}</div>` : soon('سیگنال‌های SEC، کنگره، آن‌چین و EIA');
+  h += sec('کتابخانه', 'نامه‌ها و یادداشت‌های تازه');
+  h += d.library && d.library.length ? `<div class="card">${d.library.map(l => `<div class="feed lib pressable" data-link="${esc(l.link || '')}"><div style="flex:1;min-width:0"><div class="who">${esc(l.source)}</div><div class="t">${esc(l.title)}</div>${l.summary ? `<div class="s">${esc(l.summary)}</div>` : ''}</div></div>`).join('')}</div>` : soon('نامه‌های بافت، مارکس، دالیو، دامودران و هاوسل');
+  h += sec('اخبار');
+  h += d.news && d.news.length ? `<div class="card">${d.news.map(n => `<div class="feed pressable" data-link="${esc(n.link || '')}"><div style="flex:1;min-width:0"><div class="t" dir="auto" style="text-align:right">${esc(n.title)}</div><div class="m"><span class="micro">${esc(n.source || '')}</span>${n.time ? age(n.time, 24 * 60) : ''}</div></div></div>`).join('')}</div>` : soon('اخبار');
+  const hl = d.health || {};
+  h += `<div class="micro" style="margin-top:18px;text-align:center">منابع: ${Object.entries(hl).map(([k, v]) => `<span style="white-space:nowrap"><span class="${v ? 'up' : 'down'}">●</span> ${esc(k)}</span>`).join(' · ')}<br>به‌روزرسانی ${age(d.updated, 30)}</div>`;
+  return h + disclaimer();
+}
+
+function viewRadar() {
+  const A = S.data.assets;
+  const keys = Object.keys(A).filter(k => S.filter === 'all' || (S.filter === 'stock' ? ['stock', 'index'].includes(A[k].market) : A[k].market === S.filter));
+  let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
+  h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  h += `<div class="between micro" style="margin:0 4px 6px"><span>دارایی</span><span>قیمت · امتیاز هاب</span></div>`;
+  h += keys.length ? keys.map(trow).join('') : `<div class="card empty">در این بازار هنوز دارایی‌ای در رادار نیست.<br><span class="soon">بورس تهران به‌زودی</span></div>`;
+  h += `<div class="micro" style="text-align:center;margin-top:12px">امتیاز هاب از −۱۰۰ تا +۱۰۰ · «نهنگ» = جهت پول هوشمند<br>قاب رنگین یعنی همه‌ی لنزها همسو هستند</div>`;
+  return h + disclaimer();
+}
+
+function viewWhales() {
+  const d = S.data;
+  let h = `<div class="between" style="margin:6px 2px 4px"><span class="h1">نهنگ‌ها</span>${provPill()}</div><div class="note" style="margin-top:0">پول هوشمند کجا می‌رود؟ خرید مدیران، کنگره، صندوق‌ها و کیف‌های بزرگ.</div>`;
+  h += sec('خرید خوشه‌ای مدیران', 'فرم ۴ · OpenInsider');
+  h += d.insiders && d.insiders.length ? `<div class="card list">${d.insiders.map(i => `<div class="it"><div class="glyph">${esc(String(i.ticker).slice(0, 4))}</div><div class="main"><div dir="ltr" style="text-align:right">${esc(i.company)}</div><div class="micro">${fa(i.insiders)} مدیر · ${jdate(i.date, { day: 'numeric', month: 'long' })} · قیمت <span dir="ltr">${esc(faS(i.price))}</span></div></div><div class="end"><span class="num up" dir="ltr" style="font-weight:700;font-size:13.5px">${esc(faS(i.value))}</span></div></div>`).join('')}</div>` : soon('خریدهای خوشه‌ای فرم ۴');
+  h += sec('معاملات نمایندگان کنگره', 'Capitol Trades');
+  h += d.congress && d.congress.length ? `<div class="card list">${d.congress.map(c => `<div class="it"><div class="glyph">${esc(c.ticker)}</div><div class="main"><div dir="ltr" style="text-align:right">${esc(c.member)} <span class="dim">(${esc(c.party)})</span></div><div class="micro">${jdate(c.date, { day: 'numeric', month: 'long' })} · <span dir="ltr">${esc(faS(c.amount))}</span></div></div><div class="end"><span class="chip ${c.type === 'خرید' ? 'up' : 'down'}">${esc(c.type)}</span></div></div>`).join('')}</div>` : soon('معاملات کنگره');
+  h += sec('صندوق‌های بزرگ (13F)', 'Dataroma');
+  h += d.funds && d.funds.length ? `<div class="card list">${d.funds.map(f => `<div class="it"><div class="glyph">${esc(f.ticker)}</div><div class="main"><div dir="ltr" style="text-align:right">${esc(f.manager)} · <span class="dim">${esc(f.fund)}</span></div><div class="micro">${esc(f.quarter)} · ${esc(f.note || '')}</div></div><div class="end"><span class="chip ${/فروش|کاهش/.test(f.move) ? 'down' : 'up'}">${esc(f.move)}</span></div></div>`).join('')}</div>` : soon('تغییرات ۱۳F صندوق‌ها');
+  const cf = d.crypto_flows;
+  h += sec('جریان ETFهای کریپتو', cf && cf.asof ? 'Farside · ' + jdate(cf.asof, { day: 'numeric', month: 'long' }) : 'Farside');
+  if (cf && cf.etf && cf.etf.length) {
+    const btc = cf.etf.filter(e => e.asset === 'BTC').slice().reverse();
+    const mx = Math.max(...btc.map(e => Math.abs(e.net_musd)), 1);
+    const sum = btc.reduce((s, e) => s + e.net_musd, 0);
+    h += `<div class="card"><div class="between"><span class="lbl">بیت‌کوین · خالص روزانه (میلیون دلار)</span><span class="num ${sum >= 0 ? 'up' : 'down'}" dir="ltr" style="font-weight:700">${sum >= 0 ? '+' : '−'}$${nfmt(Math.abs(sum), 0)}M</span></div>
+      <div class="flows">${btc.map(e => `<div><i style="height:${Math.max(4, Math.abs(e.net_musd) / mx * 54)}px;background:${e.net_musd >= 0 ? '#14F195' : '#FF5C7A'};opacity:.85"></i><small>${jdate(e.date, { day: 'numeric' })}</small></div>`).join('')}</div>
+      ${cf.etf.filter(e => e.asset === 'ETH').length ? `<div class="between" style="margin-top:8px"><span class="lbl">اتریوم · آخرین روز</span>${(() => { const e = cf.etf.find(x => x.asset === 'ETH'); return `<span class="num ${e.net_musd >= 0 ? 'up' : 'down'}" dir="ltr">${e.net_musd >= 0 ? '+' : '−'}$${nfmt(Math.abs(e.net_musd), 1)}M</span>`; })()}</div>` : ''}</div>`;
+  } else h += soon('جریان ورود و خروج ETFها');
+  h += sec('جابه‌جایی نهنگ‌های کریپتو', 'Whale Alert');
+  h += cf && cf.whales && cf.whales.length ? `<div class="card list">${cf.whales.map(w => `<div class="it"><div class="glyph">${esc(w.asset)}</div><div class="main"><div><span dir="ltr" class="num">${esc(faS(w.amount))}</span> <span class="dim" dir="ltr">(${esc(faS(w.usd))})</span></div><div class="micro">${esc(w.from)} ← ${esc(w.to)} · ${age(w.time, 24 * 60)}</div></div><div class="end"><span class="${w.dir === 'up' ? 'up' : 'down'}" style="font-size:12px">${w.dir === 'up' ? '▲ مثبت' : '▼ فشار فروش'}</span></div></div>`).join('')}</div>` : soon('حرکت کیف‌های بزرگ');
+  h += sec('آزادسازی توکن‌ها', 'Token Unlocks');
+  h += d.unlocks && d.unlocks.length ? `<div class="card list">${d.unlocks.map(u => `<div class="it"><div class="glyph">${esc(u.token)}</div><div class="main"><div><span dir="ltr" class="num">${esc(faS(u.amount))}</span> · <span class="dim" dir="ltr">${esc(faS(u.usd))}</span></div><div class="micro">${jdate(u.date, { weekday: 'long', day: 'numeric', month: 'long' })}</div></div><div class="end"><span class="chip ${u.pct_supply >= 2 ? 'warn' : 'neu'}">${fa(String(u.pct_supply)).replace('.', '٫')}٪ عرضه</span></div></div>`).join('')}</div>` : soon('آزادسازی توکن‌ها');
+  return h + disclaimer();
+}
+
+/* ---------------- portfolio ---------------- */
+function folioCalc() {
+  const A = S.data.assets;
+  const rows = S.holdings.map(x => {
+    const a = A[x.sym]; const px = a && isNum(a.price) ? a.price : (isNum(x.manual) ? x.manual : null);
+    const val = isNum(px) ? px * x.qty : null, cost = isNum(x.cost) ? x.cost * x.qty : null;
+    return Object.assign({}, x, { a, px, val, cost, pl: isNum(val) && isNum(cost) ? val - cost : null });
+  });
+  const total = rows.reduce((s, r) => s + (r.val || 0), 0);
+  const cost = rows.reduce((s, r) => s + (r.cost || 0), 0);
+  rows.forEach(r => r.w = total ? (r.val || 0) / total : 0);
+  rows.sort((a, b) => b.w - a.w);
+  const crypto = rows.filter(r => r.a && r.a.market === 'crypto').reduce((s, r) => s + (r.val || 0), 0);
+  const hedge = rows.filter(r => r.a && ['gold', 'iran'].includes(r.a.market)).reduce((s, r) => s + (r.val || 0), 0);
+  return { rows, total, cost, crypto, hedge };
+}
+function behaviorWarnings() {
+  const out = [], J = S.journal, now = Date.now();
+  const wk = J.filter(j => now - new Date(j.date) < 7 * 864e5);
+  if (wk.length > 3) out.push(`این هفته ${fa(wk.length)} معامله ثبت کرده‌ای؛ معامله‌ی زیاد معمولاً بازده را می‌خورد.`);
+  const nostop = J.filter(j => !isNum(j.stop)).length;
+  if (nostop) out.push(`${fa(nostop)} معامله بدون حد ضرر ثبت شده.`);
+  const fomo = J.filter(j => j.side === 'buy' && isNum(j.chg_at) && j.chg_at > 5).length;
+  if (fomo) out.push(`${fa(fomo)} خرید بعد از رشد بیش از ۵٪ همان روز بوده؛ مراقب ترس از جا ماندن (FOMO) باش.`);
+  const skip = J.filter(j => isNum(j.checks) && j.checks < 6).length;
+  if (skip) out.push(`${fa(skip)} معامله بدون تیک همه‌ی موارد چک‌لیست ثبت شده.`);
+  return out;
+}
+function viewFolio() {
+  const A = S.data.assets, F = folioCalc(), rate = S.rate;
+  let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">سبد من</span><span class="micro">${Store.cloud ? 'ذخیره در فضای ابری تلگرام' : 'ذخیره روی همین دستگاه'}</span></div>`;
+  const pl = F.total - F.cost;
+  h += `<div class="card raised"><div class="lbl">ارزش کل سبد</div>
+    <div class="bigpx num" style="font-size:30px;line-height:38px">${F.rows.length ? usd(F.total) : usd(0)}</div>
+    <div class="between"><span class="mut num">${isNum(rate) && F.total ? toman(F.total * rate) + ' تومان' : 'معادل تومانی: نرخ دلار را وارد کن'}</span>${F.cost ? `<span>${pct(pl / F.cost * 100)}</span>` : ''}</div>
+    <button class="btn small" data-act="rate" style="margin-top:10px;width:100%">نرخ دلار: ${isNum(rate) ? nfmt(rate) + ' تومان' : 'وارد نشده'} · ویرایش</button>
+    ${F.rows.length ? `<div class="alloc">${F.rows.map((r, i) => `<i style="width:${(r.w * 100).toFixed(2)}%;background:${PAL[i % PAL.length]}"></i>`).join('')}</div>
+    <div class="legend">${F.rows.map((r, i) => `<span><b style="background:${PAL[i % PAL.length]}"></b>${tk(r.sym)} ${fa(Math.round(r.w * 100))}٪</span>`).join('')}</div>` : ''}
+  </div>`;
+  const warns = [];
+  const big = F.rows.find(r => r.w > 0.4);
+  if (big) warns.push(`تمرکز بالا: ${esc((big.a && big.a.name) || big.sym)} ${fa(Math.round(big.w * 100))}٪ سبد است (بیش از ۴۰٪).`);
+  if (F.total && F.hedge / F.total > 0.5) warns.push(`طلا، نقره و دلار با هم هم‌بسته‌اند و یک «سبد پوشش» حساب می‌شوند: ${fa(Math.round(F.hedge / F.total * 100))}٪ سبد.`);
+  if (F.total && F.crypto / F.total > 0.5) warns.push(`بیت‌کوین، اتریوم و سولانا بسیار هم‌بسته‌اند: ${fa(Math.round(F.crypto / F.total * 100))}٪ سبد در کریپتو.`);
+  behaviorWarnings().forEach(w => warns.push(w));
+  if (warns.length) h += `<div style="margin-top:10px">${warns.map(w => `<div class="warnbox"><span>⚠︎</span><span>${w}</span></div>`).join('')}</div>`;
+  h += sec('دارایی‌ها', '<a data-act="holding">+ افزودن</a>');
+  h += F.rows.length ? `<div class="card">${F.rows.map(r => `<div class="hrow" data-act="holding" data-id="${r.id}">
+      <div class="glyph">${esc(r.sym.slice(0, 4))}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${esc((r.a && r.a.name) || r.sym)}</div><div class="micro num">${nfmt(r.qty, r.qty < 10 ? 4 : 2)} واحد · میانگین ${isNum(r.cost) ? '$' + price(r.cost) : '—'}</div></div>
+      <div style="text-align:left"><div class="num" style="font-weight:700">${usd(r.val)}</div><div style="font-size:12px">${isNum(r.pl) && r.cost ? pct(r.pl / r.cost * 100) : ''}</div></div></div>`).join('')}</div>`
+    : `<div class="card empty">هنوز دارایی‌ای ثبت نکرده‌ای.<br><button class="btn primary small" data-act="holding" style="margin:10px auto 0;padding:0 20px">افزودن اولین دارایی</button></div>`;
+  // scenarios
+  h += sec('سناریوهای تومانی', 'اگر فردا…');
+  if (F.total && isNum(rate)) {
+    const base = F.total * rate;
+    const sc = [['دلار ۲۰٪ گران شود', F.total * rate * 1.2], ['کریپتو ۳۰٪ بریزد', (F.total - F.crypto * 0.3) * rate], ['هر دو با هم', (F.total - F.crypto * 0.3) * rate * 1.2], ['دلار ۱۵٪ ارزان شود', F.total * rate * 0.85]];
+    h += `<div class="card list">${sc.map(([l, v]) => `<div class="it"><div class="main"><div>${l}</div></div><div class="end num" style="font-weight:700">${toman(v)} <span class="micro">تومان</span></div><div style="width:64px;text-align:left">${pct((v / base - 1) * 100, 1)}</div></div>`).join('')}</div>`;
+  } else h += `<div class="card empty">برای دیدن سناریوها، دارایی و نرخ دلار را وارد کن.</div>`;
+  // journal
+  h += sec('ژورنال معاملات', `${fa(S.journal.length)} مورد`);
+  h += `<div class="btns"><button class="btn" data-act="checklist">چک‌لیست پیش از معامله</button><button class="btn primary" data-act="journal">ثبت معامله</button></div>`;
+  if (S.journal.length) h += `<div class="card list" style="margin-top:10px">${S.journal.slice().reverse().slice(0, 8).map(j => {
+    const rr = isNum(j.stop) && isNum(j.target) && isNum(j.price) && j.price !== j.stop ? Math.abs((j.target - j.price) / (j.price - j.stop)) : null;
+    return `<div class="it"><span class="chip ${j.side === 'buy' ? 'up' : 'down'}">${j.side === 'buy' ? 'خرید' : 'فروش'}</span><div class="main"><div>${tk(j.sym)} <span class="mut" style="font-size:12.5px">${esc(j.reason || 'بدون دلیل')}</span></div><div class="micro">${jdate(j.date, { day: 'numeric', month: 'long' })} · ورود ${price(j.price) || '—'} · حد ضرر ${price(j.stop) || '<span class="warn">ندارد</span>'} · هدف ${price(j.target) || '—'}${rr ? ' · R ' + fa(rr.toFixed(1)).replace('.', '٫') : ''}</div></div></div>`;
+  }).join('')}</div>`;
+  // paper
+  const P = paperCalc();
+  h += sec('معامله‌ی کاغذی', 'تمرین بدون پول واقعی');
+  h += `<div class="card"><div class="grid3">
+      <div class="kv"><div class="k">ارزش</div><div class="v">${usd(P.equity)}</div></div>
+      <div class="kv"><div class="k">نقد</div><div class="v">${usd(P.cash)}</div></div>
+      <div class="kv"><div class="k">سود/زیان</div><div class="v">${pct((P.equity / 10000 - 1) * 100, 1)}</div></div></div>
+    ${P.pos.length ? `<div class="list" style="margin-top:10px">${P.pos.map(p => `<div class="it"><div class="main"><div>${tk(p.sym)} <span class="micro num">${nfmt(p.qty, 4)}</span></div></div><div class="end">${usd(p.val)}</div></div>`).join('')}</div>` : ''}
+    <button class="btn small" data-act="paper" style="width:100%;margin-top:10px">معامله‌ی کاغذی جدید</button></div>`;
+  // scorecard
+  const sc = S.data.scorecard;
+  h += sec('کارنامه‌ی سیگنال‌ها', 'درست‌ها و اشتباه‌ها');
+  if (sc && isNum(sc.signals)) {
+    const hr = sc.signals ? sc.hits / sc.signals : 0;
+    h += `<div class="card"><div class="grid3"><div class="kv"><div class="k">سیگنال</div><div class="v">${fa(sc.signals)}</div></div><div class="kv"><div class="k">درست</div><div class="v up">${fa(sc.hits)}</div></div><div class="kv"><div class="k">میانگین ۵ روزه</div><div class="v">${pct(sc.avg_ret, 1)}</div></div></div>
+      <div class="scbar"><i style="width:${(hr * 100).toFixed(1)}%"></i></div><div class="micro" style="margin-top:4px">نرخ موفقیت ${fa(Math.round(hr * 100))}٪ · ${fa(sc.signals - sc.hits)} اشتباه</div>
+      ${sc.recent && sc.recent.length ? `<div class="list" style="margin-top:8px">${sc.recent.map(r => { const ok = (r.label === 'فروش' ? -1 : 1) * r.ret_5d > 0; return `<div class="it"><span class="${ok ? 'up' : 'down'}" style="font-weight:800">${ok ? '✓' : '✗'}</span><div class="main"><div>${tk(r.sym)} <span class="mut" style="font-size:12.5px">${esc(r.label)}</span></div><div class="micro">${jdate(r.date, { day: 'numeric', month: 'long' })}</div></div><div class="end">${pct(r.ret_5d, 1)}</div></div>`; }).join('')}</div>` : ''}
+      ${sc.misses && sc.misses.length ? `<div class="lbl" style="margin-top:8px">چرا اشتباه شد؟</div>${sc.misses.map(m => `<div class="micro" style="font-size:12px;line-height:22px">${tk(m.sym)} · ${esc(m.why || '')}</div>`).join('')}` : ''}</div>`;
+  } else h += soon('کارنامه‌ی سیگنال‌ها');
+  // monthly review
+  const mJ = S.journal.filter(j => j.date && j.date.slice(0, 7).replace('-', '') === monthKey());
+  h += sec('مرور ماهانه', JDF({ month: 'long', year: 'numeric' }).format(new Date()));
+  h += `<div class="card"><div class="grid3"><div class="kv"><div class="k">معامله</div><div class="v">${fa(mJ.length)}</div></div><div class="kv"><div class="k">با حد ضرر</div><div class="v">${mJ.length ? fa(Math.round(mJ.filter(j => isNum(j.stop)).length / mJ.length * 100)) + '٪' : '—'}</div></div><div class="kv"><div class="k">کاغذی</div><div class="v">${pct((P.equity / 10000 - 1) * 100, 1)}</div></div></div>
+    <div class="field"><label>این ماه چه یاد گرفتم؟ چه چیزی را تکرار نمی‌کنم؟</label><textarea id="reviewTxt" placeholder="مثلاً: بدون حد ضرر وارد نشوم.">${esc(S.review)}</textarea></div></div>`;
+  h += `<button class="btn wide" data-act="backup" style="width:100%;margin-top:18px">خروجی بکاپ</button>`;
+  return h + disclaimer();
+}
+function paperCalc() {
+  const A = S.data.assets, pos = {};
+  let cash = 10000;
+  (S.paper.trades || []).forEach(t => { const q = t.side === 'buy' ? t.qty : -t.qty; pos[t.sym] = (pos[t.sym] || 0) + q; cash -= q * t.price; });
+  const list = Object.entries(pos).filter(([, q]) => Math.abs(q) > 1e-9).map(([sym, qty]) => { const p = A[sym] && A[sym].price; return { sym, qty, val: isNum(p) ? p * qty : 0 }; });
+  return { cash, pos: list, equity: cash + list.reduce((s, p) => s + p.val, 0) };
+}
+
+/* ---------------- calendar ---------------- */
+const KIND = [['all', 'همه'], ['macro', 'کلان'], ['earnings', 'سود شرکت‌ها'], ['oil', 'نفت'], ['unlock', 'توکن'], ['cot', 'COT']];
+function viewCal() {
+  const cal = (S.data.calendar || []).filter(e => S.calFilter === 'all' || e.kind === S.calFilter).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">تقویم</span><span class="micro">به وقت محلی رویداد</span></div>`;
+  h += `<div class="seg" id="calSeg" style="margin-bottom:14px">${KIND.map(([k, l]) => `<button data-k="${k}" class="${S.calFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (!cal.length) return h + `<div class="card empty">رویدادی در این دسته نیست.</div>` + disclaimer();
+  const by = {}; cal.forEach(e => (by[e.date] = by[e.date] || []).push(e));
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' }));
+  today.setHours(0, 0, 0, 0);
+  for (const [dt, evs] of Object.entries(by)) {
+    const d = new Date(dt + 'T00:00:00');
+    const diff = Math.round((d - today) / 864e5);
+    const when = diff < 0 ? 'گذشته' : diff === 0 ? 'امروز' : diff === 1 ? 'فردا' : fa(diff) + ' روز دیگر';
+    h += `<div class="day"><div class="dt"><b class="num">${jdate(dt, { day: 'numeric' })}</b><span>${jdate(dt, { month: 'long' })}</span></div><div class="evs">
+      ${evs.map(e => `<div class="ev"><div>${esc(e.title)}</div><div class="m"><span class="chip ${diff <= 2 && diff >= 0 ? 'warn' : 'ghost'}">${when}</span><span class="chip neu">${jdate(dt, { weekday: 'long' })}</span>${e.market ? `<span class="chip brand">${MKT[e.market] || esc(e.market)}</span>` : ''}</div></div>`).join('')}</div></div>`;
+  }
+  h += `<div class="micro" style="text-align:center">نزدیک رویدادهای مهم (FOMC، گزارش سود، اوپک) سیگنال خرید تازه با احتیاط خوانده شود.</div>`;
+  return h + disclaimer();
+}
+
+/* ---------------- ask + learn ---------------- */
+const SITES = [
+  { g: 'نمودار و داده‌ی بازار', s: [['TradingView', 'https://www.tradingview.com'], ['Koyfin', 'https://www.koyfin.com'], ['Finviz', 'https://finviz.com'], ['StockAnalysis', 'https://stockanalysis.com'], ['Macrotrends', 'https://www.macrotrends.net'], ['Morningstar', 'https://www.morningstar.com'], ['Yahoo Finance', 'https://finance.yahoo.com'], ['Investing.com', 'https://www.investing.com']] },
+  { g: 'پول هوشمند', s: [['OpenInsider', 'http://openinsider.com'], ['SEC EDGAR', 'https://www.sec.gov/edgar/search/'], ['Dataroma', 'https://www.dataroma.com'], ['WhaleWisdom', 'https://whalewisdom.com'], ['Capitol Trades', 'https://www.capitoltrades.com'], ['Quiver Quant', 'https://www.quiverquant.com'], ['Unusual Whales', 'https://unusualwhales.com'], ['Fintel', 'https://fintel.io']] },
+  { g: 'کریپتو و آن‌چین', s: [['CoinGecko', 'https://www.coingecko.com'], ['DefiLlama', 'https://defillama.com'], ['Farside', 'https://farside.co.uk'], ['CoinGlass', 'https://www.coinglass.com'], ['Glassnode', 'https://studio.glassnode.com'], ['Token Unlocks', 'https://tokenomist.ai'], ['Whale Alert', 'https://whale-alert.io'], ['Fear & Greed', 'https://alternative.me/crypto/fear-and-greed-index/']] },
+  { g: 'کلان، نفت و طلا', s: [['FRED', 'https://fred.stlouisfed.org'], ['EIA', 'https://www.eia.gov/petroleum/'], ['CFTC COT', 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm'], ['Baker Hughes', 'https://rigcount.bakerhughes.com'], ['OPEC', 'https://www.opec.org'], ['Gold Council', 'https://www.gold.org/goldhub'], ['FedWatch', 'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html'], ['TradingEconomics', 'https://tradingeconomics.com/calendar']] },
+  { g: 'بازار ایران', s: [['TGJU', 'https://www.tgju.org'], ['TSETMC', 'https://tsetmc.com'], ['Codal', 'https://codal.ir'], ['Rahavard 365', 'https://rahavard365.com'], ['Nobitex', 'https://nobitex.ir'], ['Arzdigital', 'https://arzdigital.com'], ['Bonbast', 'https://www.bonbast.com'], ['IME', 'https://www.ime.co.ir']] },
+  { g: 'نامه‌ها و یادگیری', s: [['Buffett Letters', 'https://www.berkshirehathaway.com/letters/letters.html'], ['Oaktree Memos', 'https://www.oaktreecapital.com/insights/memos'], ['Damodaran', 'https://aswathdamodaran.blogspot.com'], ['Collab Fund', 'https://collabfund.com/blog/'], ['Principles', 'https://www.principles.com'], ['GuruFocus', 'https://www.gurufocus.com'], ['Seeking Alpha', 'https://seekingalpha.com'], ['Investopedia', 'https://www.investopedia.com']] },
+];
+const SUGS = ['الان بیت‌کوین بخرم یا صبر کنم؟', 'حباب سکه امروز چقدره؟', 'چرا نفت امروز ریخت؟', 'سبد من بیش از حد طلاست؟', 'هفته‌ی بعد چه رویدادهایی مهمه؟'];
+function viewAsk() {
+  const groups = (S.data && S.data.sites) || SITES.map(x => ({ group: x.g, items: x.s.map(([name, url]) => ({ name, url })) }));
+  const total = groups.reduce((s, g) => s + g.items.length, 0);
+  let h = `<div style="margin:6px 2px 10px"><span class="h1">بپرس</span><div class="note" style="margin-top:0">سؤالت را فارسی بنویس؛ در چت ربات باز می‌شود و جواب را همان‌جا می‌گیری.</div></div>`;
+  h += `<div class="card askbox"><textarea id="askTxt" maxlength="600" placeholder="مثلاً: با ۵۰۰ دلار الان طلا بخرم یا نقره؟"></textarea>
+    <div class="sugs">${SUGS.map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <button class="btn primary" data-act="ask" style="width:100%;margin-top:12px">پرسیدن در ربات</button></div>`;
+  h += sec('یادگیری', `${fa(total)} سایت در ${fa(groups.length)} دسته`);
+  h += groups.map(g => `<div class="card"><div class="lbl" style="color:var(--t1);font-weight:700">${esc(g.group)}</div><div class="sites">${g.items.map(i => `<button data-link="${esc(i.url)}">${esc(i.name)}</button>`).join('')}</div></div>`).join('');
+  return h + disclaimer();
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const v = $(`#view-${S.tab}`);
+  if (!S.data) { v.innerHTML = skeleton(); return; }
+  const prev = S.prevPx;
+  const map = { today: viewToday, radar: viewRadar, whales: viewWhales, folio: viewFolio, cal: viewCal, ask: viewAsk };
+  v.innerHTML = map[S.tab]();
+  // digit roll + flash for changed prices
+  $$('.trow[data-sym]', v).forEach(r => {
+    const sym = r.dataset.sym, a = S.data.assets[sym], old = prev[sym];
+    if (isNum(old) && isNum(a.price) && old !== a.price) {
+      const el = $('.px-roll', r), ns = price(a.price), os = price(old);
+      if (el && os) { roll(el, os); requestAnimationFrame(() => requestAnimationFrame(() => roll(el, ns))); }
+      r.classList.add(a.price > old ? 'flash-up' : 'flash-down');
+      setTimeout(() => r.classList.remove('flash-up', 'flash-down'), 600);
+    }
+  });
+  if (S.tab === 'folio') { const t = $('#reviewTxt'); if (t) t.addEventListener('change', () => { S.review = t.value; Store.set('review_' + monthKey(), t.value); toast('ذخیره شد'); }); }
+}
+function markSeen() { const A = S.data && S.data.assets; if (A) for (const k in A) if (isNum(A[k].price)) S.prevPx[k] = A[k].price; }
+
+/* ---------------- hub ---------------- */
+function hubHTML(sym) {
+  const a = S.data.assets[sym], sc = a.score || {}, L = sc.lenses || {};
+  const { sg } = lensInfo(sc);
+  const ps = price(a.price);
+  let h = `<div class="hub-top"><button class="back" data-act="close-hub" ${inTG ? 'hidden' : ''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>بازگشت</button>${provPill()}</div>`;
+  h += `<div class="row" style="gap:8px"><span class="h1">${esc(a.name)}</span>${tk(sym)}<span class="chip ghost">${MKT[a.market] || ''}</span></div>`;
+  h += `<div class="bigpx">${ps ? rollSpan(ps.replace(/[۰-۹]/g, '۰'), 'slow hub-roll') : NA}</div>`;
+  h += `<div class="row">${pct(a.chg)}<span class="micro">۲۴ ساعت</span>${age(a.asof)}</div>`;
+  // chart
+  h += `<div class="card ${earned(a) ? 'earned' : ''}" style="margin-top:14px"><div class="between"><div class="seg" id="rangeSeg" style="width:132px"><button data-r="7" class="${S.range === 7 ? 'on' : ''}">۷ر</button><button data-r="30" class="${S.range === 30 ? 'on' : ''}">۳۰ر</button></div>${provPill()}</div>
+    <div class="chart" id="hubChart">${chartHTML(a)}</div></div>`;
+  // why moved
+  h += sec('چرا تکون خورد؟');
+  h += a.explain ? `<div class="explain">${esc(a.explain)}</div>` : soon('توضیح حرکت امروز');
+  // gauge
+  h += sec('امتیاز هاب', sc.confidence ? 'اطمینان ' + esc(sc.confidence) : '');
+  h += `<div class="card ${earned(a) ? 'earned' : ''}"><div class="gauge-wrap">${gaugeSVG(sc.value)}
+      <div class="gl" style="margin-top:4px">${esc(sc.label || 'داده ناکافی')}</div>
+      <div class="row" style="margin-top:6px">${stateChip(sc)}<span class="mut" style="font-size:13px">${sc.aligned ? esc(sc.aligned) + ' لنز همسو' : ''}</span></div>
+      ${earned(a) ? '<div class="micro" style="margin-top:6px;color:var(--brand-t)">همه‌ی لنزها هم‌جهت‌اند؛ این کم پیش می‌آید.</div>' : ''}</div>
+    <div class="lenses">${Object.keys(LENS).map(k => {
+      const x = L[k] || {}, v = x.v, dis = isNum(v) && sg && v * sg < 0 && Math.abs(v) >= 0.1;
+      const hgt = isNum(v) ? Math.abs(v) * 50 : 0;
+      return `<div class="lens ${dis ? 'dissent' : ''}"><div class="bar ${isNum(v) ? '' : 'na'}">${isNum(v) ? `<i style="${v >= 0 ? `bottom:50%;height:${hgt}%;background:#14F195` : `top:50%;height:${hgt}%;background:#FF5C7A`}"></i>` : ''}</div>
+        <div class="n">${LENS[k]}</div><div class="v num ${!isNum(v) ? 'dim' : v > 0 ? 'up' : v < 0 ? 'down' : 'mut'}">${isNum(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + fa(Math.abs(v).toFixed(1)).replace('.', '٫') : '—'}</div></div>`;
+    }).join('')}</div>
+    <div class="lnotes" style="margin-top:10px">${Object.keys(LENS).map(k => { const x = L[k] || {}; const dis = isNum(x.v) && sg && x.v * sg < 0 && Math.abs(x.v) >= 0.1; return `<div class="ln"><span class="${dis ? 'warn' : 'mut'}">${LENS[k]}${dis ? ' · مخالف' : ''}</span><span style="text-align:left">${isNum(x.v) ? esc(x.note || '') : '<span class="dim">ناموجود</span>'}</span></div>`; }).join('')}</div>
+    <div class="micro" style="margin-top:6px">لنزها ${age(a.asof)}</div></div>`;
+  // bull vs bear
+  h += sec('موافق و مخالف');
+  h += (a.bull && a.bull.length) || (a.bear && a.bear.length) ? `<div class="bb"><div class="pro"><h4 class="up">موافق</h4><ul>${(a.bull || []).map(b => `<li>${esc(b.text)}<small>${esc(b.source || '')}</small></li>`).join('') || '<li class="dim">—</li>'}</ul></div><div class="con"><h4 class="down">مخالف</h4><ul>${(a.bear || []).map(b => `<li>${esc(b.text)}<small>${esc(b.source || '')}</small></li>`).join('') || '<li class="dim">—</li>'}</ul></div></div>` : soon('استدلال موافق و مخالف با منبع');
+  // plan
+  const pl = sc.plan;
+  h += sec('برنامه‌ی معامله', 'پیشنهاد ریسک');
+  if (pl) {
+    const rr = isNum(pl.stop) && isNum(pl.target) && isNum(a.price) && a.price !== pl.stop ? Math.abs((pl.target - a.price) / (a.price - pl.stop)) : null;
+    h += `<div class="grid2"><div class="kv"><div class="k">حد ضرر</div><div class="v down num">${priceH(pl.stop)}</div></div><div class="kv"><div class="k">هدف</div><div class="v up num">${priceH(pl.target)}</div></div><div class="kv"><div class="k">اندازه‌ی پیشنهادی</div><div class="v num">${isNum(pl.size_pct) ? fa(pl.size_pct) + '٪ سبد' : NA}</div></div><div class="kv"><div class="k">نسبت سود به ضرر</div><div class="v num">${rr ? fa(rr.toFixed(1)).replace('.', '٫') + ' R' : NA}</div></div></div>`;
+  } else h += `<div class="card empty" style="padding:12px">امتیاز برای برنامه‌ی معامله کافی نیست؛ صبر هم یک تصمیم است.</div>`;
+  // backtest
+  const bt = a.backtest;
+  h += sec('بک‌تست', bt ? fa(bt.years) + ' سال گذشته' : '');
+  if (bt) {
+    h += `<div class="card"><div class="between"><span class="lbl">نتیجه</span><span class="chip ${bt.passed ? 'up' : 'warn'}">${bt.passed ? 'قبول شد' : 'قبول نشد'}</span></div>
+      <div class="grid2" style="margin-top:8px"><div class="kv"><div class="k">نرخ موفقیت</div><div class="v num">${isNum(bt.hit_rate) ? fa(Math.round(bt.hit_rate * 100)) + '٪' : NA}</div></div>
+      <div class="kv"><div class="k">بیشترین افت</div><div class="v">${isNum(bt.max_dd) ? pct(bt.max_dd * 100, 0) : NA}</div></div>
+      <div class="kv"><div class="k">بازده استراتژی</div><div class="v">${isNum(bt.strategy_ret) ? pct(bt.strategy_ret * 100, 0) : NA}</div></div>
+      <div class="kv"><div class="k">خرید و نگه‌داری</div><div class="v">${isNum(bt.bh_ret) ? pct(bt.bh_ret * 100, 0) : NA}</div></div></div></div>`;
+  } else h += soon('بک‌تست این دارایی');
+  // links + actions
+  const L2 = a.links || {};
+  const fund = L2.fundamentals || (['stock', 'index'].includes(a.market) ? 'https://stockanalysis.com' : 'https://www.macrotrends.net');
+  h += sec('منابع بیشتر');
+  h += `<div class="links">${a.chart ? `<button data-link="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.chart)}">TradingView</button>` : ''}<button data-link="${esc(fund)}">بنیادی (${/stockanalysis/.test(fund) ? 'StockAnalysis' : 'Macrotrends'})</button><button data-link="https://www.morningstar.com/search?query=${encodeURIComponent(sym)}">Morningstar</button><button data-link="https://app.koyfin.com/">Koyfin</button></div>`;
+  h += `<div class="btns" style="margin-top:18px">${a.chart ? `<button class="btn wide primary" data-link="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.chart)}">باز کردن نمودار در TradingView</button>` : ''}
+    <button class="btn" data-act="holding" data-sym="${sym}">افزودن به سبد</button><button class="btn" data-act="checklist" data-sym="${sym}">ژورنال این معامله</button>
+    <button class="btn wide" data-act="paper" data-sym="${sym}">معامله‌ی کاغذی</button></div>`;
+  return h + disclaimer();
+}
+function chartHTML(a) {
+  const s = (a.spark || []).slice(-S.range);
+  if (s.length < 2) return `<div class="empty">نمودار ناموجود</div>`;
+  const mx = Math.max(...s), mn = Math.min(...s);
+  return sparkSVG(s, 300, 150, { sw: 2, dot: true, pad: 10 }) + `<span class="ax num" style="top:0">${price(mx)}</span><span class="ax num" style="bottom:0">${price(mn)}</span>`;
+}
+function openHub(sym) {
+  if (!S.data || !S.data.assets[sym]) return;
+  S.hub = sym; H.imp('light');
+  const el = $('#hub'); el.innerHTML = hubHTML(sym); el.hidden = false; el.scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('open');
+    const a = S.data.assets[sym];
+    const r = $('.hub-roll', el); if (r && isNum(a.price)) setTimeout(() => roll(r, price(a.price)), 120);
+    const n = $('#needle', el); if (n && isNum(a.score && a.score.value)) setTimeout(() => n.style.transform = `rotate(${needleAngle(a.score.value)}deg)`, 260);
+    if (earned(a) && !S.earnedSeen[sym]) { S.earnedSeen[sym] = 1; setTimeout(() => H.note('success'), 500); }
+  }));
+  if (inTG) { TG.BackButton.show(); }
+}
+function closeHub() {
+  const el = $('#hub'); el.classList.remove('open'); S.hub = null;
+  setTimeout(() => { if (!S.hub) el.hidden = true; }, 500);
+  if (inTG && $('#sheet').hidden) TG.BackButton.hide();
+}
+
+/* ---------------- sheets ---------------- */
+let sheetDirty = false;
+function openSheet(html, form) {
+  const sh = $('#sheet'), sc = $('#scrim');
+  sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { sh.classList.add('open'); sc.classList.add('show'); }));
+  sheetDirty = false;
+  if (form) sh.addEventListener('input', () => { if (!sheetDirty && ver('6.2')) TG.enableClosingConfirmation(); sheetDirty = true; }, { once: true });
+  if (inTG) TG.BackButton.show();
+}
+function closeSheet() {
+  const sh = $('#sheet'), sc = $('#scrim');
+  sh.classList.remove('open'); sc.classList.remove('show');
+  setTimeout(() => { sh.hidden = true; sc.hidden = true; }, 320);
+  if (ver('6.2')) TG.disableClosingConfirmation();
+  if (inTG && !S.hub) TG.BackButton.hide();
+}
+const assetOpts = (sel, filter = a => a.market !== 'iran') => Object.entries(S.data.assets).filter(([, a]) => filter(a)).map(([k, a]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(a.name)} (${k})</option>`).join('');
+function sheetHolding(id, sym) {
+  const x = S.holdings.find(h => h.id === id) || { sym: sym || 'BTC' };
+  const a = S.data.assets[x.sym];
+  openSheet(`<div class="h2">${id ? 'ویرایش دارایی' : 'افزودن دارایی'}</div>
+    <div class="field"><label>دارایی</label><select id="hSym">${assetOpts(x.sym)}</select></div>
+    <div class="f2"><div class="field"><label>مقدار (واحد)</label><input id="hQty" class="ltr num" inputmode="decimal" value="${x.qty != null ? x.qty : ''}" placeholder="0.05"></div>
+    <div class="field"><label>میانگین خرید (دلار)</label><input id="hCost" class="ltr num" inputmode="decimal" value="${x.cost != null ? x.cost : (a && isNum(a.price) ? a.price : '')}"></div></div>
+    <div class="field"><label>یادداشت</label><input id="hNote" value="${esc(x.note || '')}" placeholder="مثلاً: بلندمدت"></div>
+    <div class="btns" style="margin-top:16px">${id ? '<button class="btn" data-act="h-del">حذف</button>' : '<button class="btn" data-act="sheet-close">انصراف</button>'}<button class="btn primary" data-act="h-save" data-id="${id || ''}">ذخیره</button></div>`, true);
+}
+function sheetRate() {
+  const m = S.data.iran && S.data.iran.usd;
+  openSheet(`<div class="h2">نرخ دلار به تومان</div><div class="note">این نرخ فقط برای نمایش ارزش تومانی سبد است و در حساب ابری تلگرام خودت ذخیره می‌شود.</div>
+    <div class="field"><label>هر دلار = چند تومان؟</label><input id="rateIn" class="ltr num" inputmode="numeric" value="${isNum(S.rate) ? S.rate : ''}" placeholder="${isNum(m) ? m : '300000'}"></div>
+    ${isNum(m) ? `<button class="btn small" data-act="rate-mkt" data-v="${m}" style="width:100%;margin-top:10px">استفاده از نرخ بازار آزاد: ${nfmt(m)} تومان</button>` : ''}
+    <div class="btns" style="margin-top:12px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="rate-save">ذخیره</button></div>`, true);
+}
+const CHECKS = ['دلیل ورود را در یک جمله می‌توانم بنویسم.', 'حد ضرر را قبل از ورود مشخص کرده‌ام.', 'اندازه‌ی معامله طوری است که ضرر بیش از ۱٪ سبد نشود.', 'رویداد مهمی (FOMC، گزارش سود، EIA) در ۴۸ ساعت آینده نیست.', 'از روی ترس یا عجله (FOMO) وارد نمی‌شوم.', 'دست‌کم ۳ لنز با جهت این معامله همسو هستند.'];
+function sheetChecklist(sym) {
+  openSheet(`<div class="between"><span class="h2">چک‌لیست پیش از معامله</span><span class="chip neu" id="ckCount">۰ از ${fa(CHECKS.length)}</span></div>
+    <div style="margin-top:8px" id="ckList">${CHECKS.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}"><span>${c}</span></label>`).join('')}</div>
+    <div class="warnbox" id="ckWarn" style="margin-top:10px">هر موردی که تیک نخورد، یک دلیل برای صبر کردن است.</div>
+    <button class="btn primary" data-act="ck-go" data-sym="${sym || ''}" style="width:100%;margin-top:12px">ادامه به ثبت معامله</button>`);
+  $('#ckList').addEventListener('change', () => {
+    const n = $$('#ckList input:checked').length; S.checks = n; H.sel();
+    $('#ckCount').textContent = fa(n) + ' از ' + fa(CHECKS.length);
+    $('#ckCount').className = 'chip ' + (n === CHECKS.length ? 'up' : 'neu');
+    $('#ckWarn').hidden = n === CHECKS.length;
+  });
+  S.checks = 0;
+}
+function sheetJournal(sym) {
+  sym = sym || 'BTC'; const a = S.data.assets[sym];
+  openSheet(`<div class="between"><span class="h2">ثبت معامله</span><span class="chip ${S.checks === CHECKS.length ? 'up' : 'warn'}">چک‌لیست ${fa(S.checks)} از ${fa(CHECKS.length)}</span></div>
+    <div class="field"><div class="toggle" id="jSide"><button class="on b" data-s="buy">خرید</button><button data-s="sell" class="s">فروش</button></div></div>
+    <div class="f2"><div class="field"><label>دارایی</label><select id="jSym">${assetOpts(sym, () => true)}</select></div><div class="field"><label>قیمت ورود</label><input id="jPx" class="ltr num" inputmode="decimal" value="${a && isNum(a.price) ? a.price : ''}"></div></div>
+    <div class="f3"><div class="field"><label>حد ضرر</label><input id="jStop" class="ltr num" inputmode="decimal" value="${a && a.score && a.score.plan && isNum(a.score.plan.stop) ? a.score.plan.stop : ''}"></div><div class="field"><label>هدف</label><input id="jTgt" class="ltr num" inputmode="decimal" value="${a && a.score && a.score.plan && isNum(a.score.plan.target) ? a.score.plan.target : ''}"></div><div class="field"><label>اندازه ٪</label><input id="jSize" class="ltr num" inputmode="decimal" value="${a && a.score && a.score.plan && isNum(a.score.plan.size_pct) ? a.score.plan.size_pct : ''}"></div></div>
+    <div class="field"><label>دلیل ورود (یک جمله)</label><textarea id="jWhy" placeholder="مثلاً: شکست سقف با حجم بالا و همسویی ۵ لنز"></textarea></div>
+    <div class="micro" id="jRR" style="margin-top:6px"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="j-save">ذخیره در ژورنال</button></div>`, true);
+  const upd = () => { if (!$('#jPx')) return; const p = numIn($('#jPx').value), s = numIn($('#jStop').value), t = numIn($('#jTgt').value); $('#jRR').innerHTML = isNum(p) && isNum(s) && isNum(t) && p !== s ? `نسبت سود به ضرر: <b>${fa(Math.abs((t - p) / (p - s)).toFixed(1)).replace('.', '٫')} R</b>` : 'حد ضرر و هدف را بنویس تا نسبت سود به ضرر حساب شود.'; };
+  $('#sheet').addEventListener('input', upd); upd();
+  $('#jSide').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#jSide button').forEach(x => x.classList.toggle('on', x === b)); H.sel(); });
+  $('#jSym').addEventListener('change', () => { const x = S.data.assets[$('#jSym').value]; if (x && isNum(x.price)) $('#jPx').value = x.price; upd(); });
+}
+function sheetPaper(sym) {
+  sym = sym || 'BTC'; const P = paperCalc();
+  openSheet(`<div class="h2">معامله‌ی کاغذی</div><div class="note">با قیمت فعلی اجرا می‌شود. موجودی نقد: ${usd(P.cash)}</div>
+    <div class="field"><div class="toggle" id="pSide"><button class="on b" data-s="buy">خرید</button><button data-s="sell" class="s">فروش</button></div></div>
+    <div class="f2"><div class="field"><label>دارایی</label><select id="pSym">${assetOpts(sym, a => a.market !== 'iran' && isNum(a.price))}</select></div><div class="field"><label>مبلغ (دلار)</label><input id="pAmt" class="ltr num" inputmode="decimal" placeholder="500"></div></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="p-save">اجرا</button></div>
+    ${S.paper.trades.length ? '<button class="btn small" data-act="p-reset" style="width:100%;margin-top:10px">شروع دوباره با ۱۰٬۰۰۰ دلار</button>' : ''}`, true);
+  $('#pSide').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#pSide button').forEach(x => x.classList.toggle('on', x === b)); H.sel(); });
+}
+function sheetBackup() {
+  const out = { app: 'radar-sarmaye', exported_at: new Date().toISOString(), holdings: S.holdings, journal: S.journal, paper: S.paper, toman_rate: S.rate, review: { [monthKey()]: S.review } };
+  openSheet(`<div class="h2">خروجی بکاپ</div><div class="note">این متن را کپی کن و جایی امن نگه دار (مثلاً Saved Messages). شامل دارایی‌ها، ژورنال و معاملات کاغذی است.</div>
+    <textarea class="mono-box" id="bkTxt" readonly>${esc(JSON.stringify(out, null, 2))}</textarea>
+    <div class="btns" style="margin-top:10px"><button class="btn" data-act="sheet-close">بستن</button><button class="btn primary" data-act="bk-copy">کپی</button></div>`);
+}
+
+/* ---------------- actions ---------------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 1800); }
+function openLink(u) { if (!u) return; H.imp('light'); if (inTG) try { TG.openLink(u); return; } catch (e) {} window.open(u, '_blank', 'noopener'); }
+function saveFolio() { Store.setJSON('holdings', S.holdings); Store.setJSON('journal', S.journal); Store.setJSON('paper', S.paper); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const t = $('#bkTxt'); if (t) { t.removeAttribute('readonly'); t.select(); const ok = document.execCommand('copy'); t.setAttribute('readonly', ''); return ok; }
+  }
+  return false;
+}
+async function act(name, el) {
+  const sym = el.dataset.sym || null;
+  switch (name) {
+    case 'close-hub': closeHub(); break;
+    case 'sheet-close': closeSheet(); break;
+    case 'holding': H.imp('light'); sheetHolding(el.dataset.id, sym); break;
+    case 'h-save': {
+      const id = el.dataset.id || uid(), qty = numIn($('#hQty').value), cost = numIn($('#hCost').value);
+      if (!isNum(qty) || qty <= 0) { H.note('error'); toast('مقدار را درست وارد کن'); return; }
+      const rec = { id, sym: $('#hSym').value, qty, cost, note: $('#hNote').value.trim() };
+      const i = S.holdings.findIndex(h => h.id === id); if (i >= 0) S.holdings[i] = rec; else S.holdings.push(rec);
+      saveFolio(); closeSheet(); H.note('success'); toast('ذخیره شد'); if (S.hub) closeHub(); setTab('folio', true); break;
+    }
+    case 'h-del': { const id = $('[data-act="h-save"]').dataset.id; S.holdings = S.holdings.filter(h => h.id !== id); saveFolio(); closeSheet(); H.note('warning'); render(); break; }
+    case 'rate': sheetRate(); break;
+    case 'rate-mkt': $('#rateIn').value = el.dataset.v; break;
+    case 'rate-save': { const v = numIn($('#rateIn').value); if (!isNum(v) || v <= 0) { toast('نرخ معتبر نیست'); return; } S.rate = v; Store.set('toman_rate', String(v)); closeSheet(); H.note('success'); render(); break; }
+    case 'checklist': H.imp('light'); sheetChecklist(sym); break;
+    case 'ck-go': { const s = el.dataset.sym; closeSheet(); setTimeout(() => sheetJournal(s), 340); break; }
+    case 'journal': S.checks = S.checks || 0; sheetJournal(sym); break;
+    case 'j-save': {
+      const s = $('#jSym').value, a = S.data.assets[s];
+      const rec = { id: uid(), date: new Date().toISOString(), sym: s, side: $('#jSide .on').dataset.s, price: numIn($('#jPx').value), stop: numIn($('#jStop').value), target: numIn($('#jTgt').value), size: numIn($('#jSize').value), reason: $('#jWhy').value.trim(), checks: S.checks, chg_at: a ? a.chg : null };
+      if (!isNum(rec.price)) { H.note('error'); toast('قیمت ورود لازم است'); return; }
+      S.journal.push(rec); saveFolio(); S.checks = 0; closeSheet(); H.note(isNum(rec.stop) ? 'success' : 'warning'); toast(isNum(rec.stop) ? 'در ژورنال ثبت شد' : 'ثبت شد · حد ضرر نداری!');
+      if (S.hub) closeHub(); setTab('folio', true); break;
+    }
+    case 'paper': H.imp('light'); sheetPaper(sym); break;
+    case 'p-save': {
+      const s = $('#pSym').value, amt = numIn($('#pAmt').value), p = S.data.assets[s].price, side = $('#pSide .on').dataset.s, P = paperCalc();
+      if (!isNum(amt) || amt <= 0) { toast('مبلغ را وارد کن'); return; }
+      if (side === 'buy' && amt > P.cash + 1e-6) { H.note('error'); toast('نقدینگی کافی نیست'); return; }
+      const have = (P.pos.find(x => x.sym === s) || {}).qty || 0;
+      if (side === 'sell' && amt / p > have + 1e-9) { H.note('error'); toast('این مقدار را نداری'); return; }
+      S.paper.trades.push({ sym: s, side, qty: amt / p, price: p, date: new Date().toISOString() }); saveFolio(); closeSheet(); H.note('success'); toast('اجرا شد'); if (S.hub) closeHub(); setTab('folio', true); break;
+    }
+    case 'p-reset': S.paper = { cash: 10000, trades: [] }; saveFolio(); closeSheet(); render(); break;
+    case 'backup': sheetBackup(); break;
+    case 'bk-copy': { const ok = await copy($('#bkTxt').value); H.note(ok ? 'success' : 'error'); toast(ok ? 'کپی شد' : 'متن را دستی انتخاب و کپی کن'); break; }
+    case 'ask': {
+      const q = ($('#askTxt').value || '').trim(); if (!q) { toast('سؤالت را بنویس'); return; }
+      const u = `https://t.me/${BOT}?text=${encodeURIComponent(q)}`; H.imp('medium');
+      if (inTG && ver('6.1')) { TG.openTelegramLink(u); } else window.open(u, '_blank', 'noopener');
+      break;
+    }
+  }
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const tab = t.closest('.tab'); if (tab) return setTab(tab.dataset.tab);
+  const go = t.closest('[data-tabgo]'); if (go) return setTab(go.dataset.tabgo);
+  const a = t.closest('[data-act]'); if (a) { e.preventDefault(); return act(a.dataset.act, a); }
+  const l = t.closest('[data-link]'); if (l && l.dataset.link) return openLink(l.dataset.link);
+  const hb = t.closest('[data-hub]'); if (hb) return openHub(hb.dataset.hub);
+  const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
+  const k = t.closest('#calSeg button'); if (k) { if (S.calFilter !== k.dataset.k) { S.calFilter = k.dataset.k; H.sel(); render(); } return; }
+  const r = t.closest('#rangeSeg button'); if (r) { const v = +r.dataset.r; if (S.range !== v) { S.range = v; H.sel(); $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b === r)); $('#hubChart').innerHTML = chartHTML(S.data.assets[S.hub]); } return; }
+  const sg = t.closest('[data-sug]'); if (sg) { $('#askTxt').value = sg.dataset.sug; H.sel(); return; }
+  if (t.id === 'scrim') closeSheet();
+});
+$('#brandBtn').addEventListener('click', () => refresh(true));
+$('#scroller').addEventListener('scroll', e => $('#hdr').classList.toggle('scrolled', e.target.scrollTop > 4), { passive: true });
+
+/* pull-to-refresh with radar sweep */
+(() => {
+  const sc = $('#scroller'), ptr = $('#ptr'), lbl = $('#ptrLabel'); let y0 = null, dy = 0;
+  sc.addEventListener('touchstart', e => { y0 = sc.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  sc.addEventListener('touchmove', e => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (dy > 20) { ptr.classList.add('show'); lbl.textContent = dy > 80 ? 'رها کنید' : 'برای به‌روزرسانی بکشید'; }
+  }, { passive: true });
+  sc.addEventListener('touchend', () => { ptr.classList.remove('show'); if (y0 != null && dy > 80) refresh(true); y0 = null; });
+})();
+let refreshing = false;
+async function refresh(manual) {
+  if (refreshing) return; refreshing = true;
+  if (manual) { const sw = $('#sweep'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); H.imp('soft'); }
+  const d = await loadData();
+  if (d) { markSeen(); S.data = d; Cache.write(d); render(); if (manual) toast('به‌روز شد'); }
+  else if (manual) { H.note('error'); toast('اتصال برقرار نشد؛ آخرین داده نمایش داده می‌شود'); }
+  refreshing = false;
+}
+
+/* ages tick */
+setInterval(() => {
+  $$('[data-ts]').forEach(el => { const r = rel(el.dataset.ts); if (r) el.textContent = r; el.classList.toggle('stale', ageMin(el.dataset.ts) > +el.dataset.st); });
+  renderClock();
+}, 30000);
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  if (TG) {
+    try { TG.ready(); TG.expand(); } catch (e) {}
+    if (inTG) {
+      const paint = () => { try { TG.setHeaderColor('#0B0A10'); TG.setBackgroundColor('#0B0A10'); if (ver('7.10')) TG.setBottomBarColor('#0B0A10'); } catch (e) {} };
+      paint(); TG.onEvent('themeChanged', paint);
+      TG.BackButton.onClick(() => { if (!$('#sheet').hidden) closeSheet(); else if (S.hub) closeHub(); });
+      TG.onEvent('viewportChanged', placePill);
+      if (/Telegram-Android.*LOW\)/.test(navigator.userAgent)) document.body.classList.add('low');
+    }
+  }
+  const user = inTG && TG.initDataUnsafe && TG.initDataUnsafe.user;
+  if ((inTG && (!user || user.id !== OWNER)) || hash.lock === '1') { $('#app').hidden = true; $('#lock').hidden = false; return; }
+  if (!inTG) $('#preview').hidden = false;
+
+  renderClock();
+  setTab(hash.tab || 'today', true);
+  // instant open from cache
+  const cached = await Cache.read();
+  if (cached && !S.data) { S.data = cached; render(); }
+  // user data (CloudStorage)
+  if (!inTG && hash.demo === '1') seedDemo();
+  const [ho, jo, pa, ra, rv] = await Promise.all([Store.getJSON('holdings', []), Store.getJSON('journal', []), Store.getJSON('paper', null), Store.get('toman_rate'), Store.get('review_' + monthKey())]);
+  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.review = rv || '';
+  await refresh(false);
+  if (!S.data) $(`#view-${S.tab}`).innerHTML = `<div class="card empty" style="margin-top:30px">داده‌ای دریافت نشد. اتصال اینترنت را بررسی کن و صفحه را پایین بکش.</div>`;
+  render(); markSeen();
+  placePill(); window.addEventListener('resize', placePill);
+  if (hash.hub) openHub(hash.hub);
+  if (hash.sheet) setTimeout(() => { if (hash.sheet === 'checklist') sheetChecklist('GOLD'); if (hash.sheet === 'backup') sheetBackup(); if (hash.sheet === 'journal') sheetJournal('GOLD'); if (hash.sheet === 'holding') sheetHolding(null, 'SILVER'); if (hash.sheet === 'paper') sheetPaper('BTC'); }, 300);
+}
+function seedDemo() {
+  const t = new Date(), d = n => new Date(t - n * 864e5).toISOString();
+  Store.setJSON('holdings', [{ id: 'a', sym: 'GOLD', qty: 2, cost: 3310 }, { id: 'b', sym: 'BTC', qty: 0.05, cost: 64200 }, { id: 'c', sym: 'ETH', qty: 1.2, cost: 1890 }, { id: 'd', sym: 'SILVER', qty: 30, cost: 37.5 }]);
+  Store.setJSON('journal', [{ id: 'j1', date: d(3), sym: 'GOLD', side: 'buy', price: 3520, stop: 3380, target: 3900, size: 5, reason: 'همسویی کامل لنزها، ورود به ETFها', checks: 6, chg_at: 1.1 }, { id: 'j2', date: d(1), sym: 'SOL', side: 'buy', price: 74.2, stop: null, target: 90, size: 3, reason: 'کف کانال', checks: 4, chg_at: 6.2 }]);
+  Store.setJSON('paper', { cash: 10000, trades: [{ sym: 'SILVER', side: 'buy', qty: 40, price: 40.1, date: d(5) }, { sym: 'BTC', side: 'buy', qty: 0.03, price: 61000, date: d(4) }] });
+  Store.set('toman_rate', '298000');
+}
+boot();
+})();
