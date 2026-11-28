@@ -463,6 +463,16 @@ def scorecard(state):
             "recent": state.get("signals_log", [])[-15:][::-1]}
 
 
+def digest_line(assets, fng, iran):
+    movers = sorted([(abs(v["chg"]), k) for k, v in assets.items() if v.get("chg") is not None], reverse=True)[:3]
+    parts = ["بیشترین حرکت‌ها: " + "، ".join(f"{assets[k]['name']} {fmt_pct(assets[k]['chg']).split(' ',1)[1]}" for _, k in movers)]
+    if fng is not None:
+        parts.append(f"ترس و طمع کریپتو {fa(fng)} ({fng_label(fng)})")
+    if iran and iran.get("coin_bubble_pct") is not None:
+        parts.append(f"حباب سکه امامی {fa(iran['coin_bubble_pct'])}٪")
+    return " · ".join(parts)
+
+
 def build_data(state, prices, health):
     now = datetime.now(TEHRAN)
     an = analysis(state, prices)
@@ -471,7 +481,17 @@ def build_data(state, prices, health):
     for s, a in CFG["assets"].items():
         p = prices.get(s, {})
         ad = an["assets"].get(s, {})
-        assets[s] = {"name": a["name"], "market": ad.get("market", market_of(s, a)), "chart": a.get("chart"),
+        sc = ad.get("score") or {}
+        lz = sc.get("lenses") or {}
+        LN = {"trend": "روند", "momentum": "مومنتوم", "valuation": "ارزش‌گذاری", "flow": "جریان پول", "sentiment": "احساسات", "macro": "کلان"}
+        bull = [{"text": f"{LN[k]}: {v['note']}", "source": "رادار"} for k, v in lz.items() if v.get("v") is not None and v["v"] > 0.2]
+        bear = [{"text": f"{LN[k]}: {v['note']}", "source": "رادار"} for k, v in lz.items() if v.get("v") is not None and v["v"] < -0.2]
+        c = p.get("chg")
+        explain = None
+        if c is not None and abs(c) >= 2:
+            drv = sorted([(abs(v["v"]), k, v) for k, v in lz.items() if v.get("v") is not None], reverse=True)[:2]
+            explain = f"{'رشد' if c > 0 else 'افت'} {abs(c):.1f}٪ در ۲۴ ساعت. " + "؛ ".join(f"{LN[k]}: {v['note']}" for _, k, v in drv)
+        assets[s] = {"bull": bull, "bear": bear, "explain": explain, "name": a["name"], "market": ad.get("market", market_of(s, a)), "chart": a.get("chart"),
                      "price": p.get("price"), "chg": p.get("chg"), "spark": ad.get("spark", []),
                      "asof": now.isoformat(timespec="minutes"), "score": ad.get("score"), "backtest": ad.get("backtest"),
                      "links": {"tradingview": f"https://www.tradingview.com/chart/?symbol={a.get('chart','')}"}}
@@ -494,6 +514,7 @@ def build_data(state, prices, health):
         "calendar": engine.calendar(now), "scorecard": scorecard(state), "health": health,
         "alerts": state.get("alerts", []),
         "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش.",
+        "digest": digest_line(assets, fng, iran),
     }
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     json.dump(data, open(os.path.join(ROOT, "docs", "data.json"), "w", encoding="utf-8"), ensure_ascii=False)
