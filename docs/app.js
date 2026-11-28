@@ -623,6 +623,14 @@ function hubHTML(sym) {
       ${dc.entries ? `<h4 style="margin:10px 0 4px">ورود پله‌ای</h4><div class="lnotes">${dc.entries.map(x => `<div class="ln"><span class="mut">${esc(x.label)} · ${fa(x.pct)}٪</span><span class="num" style="text-align:left">${priceH(x.price)}</span></div>`).join('')}</div>` : ''}
       <h4 style="margin:10px 0 4px">چی نظرم رو عوض می‌کنه؟</h4><ul class="micro">${dc.change_mind.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   }
+  // position sizing (risk-based, client side)
+  if (pl && isNum(pl.stop) && isNum(a.price) && a.price !== pl.stop) {
+    const sd = Math.abs(a.price - pl.stop) / a.price;
+    h += sec('اندازه‌ی پوزیشن', 'بر اساس ریسک');
+    h += `<div class="card"><div class="micro">سرمایه و درصد ریسک را بده؛ اندازه = ریسک ÷ فاصله‌ی حد ضرر (${fa((sd * 100).toFixed(1)).replace('.', '٫')}٪)</div>
+      <div class="grid2" style="margin-top:8px"><input id="psCap" class="ltr num" inputmode="decimal" placeholder="سرمایه (دلار)" value="${esc(localStorage.getItem('cs_ps_cap') || '')}"><input id="psRisk" class="ltr num" inputmode="decimal" placeholder="ریسک ٪" value="${esc(localStorage.getItem('cs_ps_risk') || '1')}"></div>
+      <div id="psOut" class="lnotes" style="margin-top:8px" data-sd="${sd}" data-px="${a.price}"><div class="ln"><span class="mut">سرمایه را وارد کن</span><span></span></div></div></div>`;
+  }
   // backtest
   const bt = a.backtest;
   h += sec('بک‌تست', bt ? fa(bt.years) + ' سال گذشته' : '');
@@ -643,6 +651,16 @@ function hubHTML(sym) {
     <button class="btn wide" data-act="paper" data-sym="${sym}">معامله‌ی کاغذی</button></div>`;
   return h + disclaimer();
 }
+function psCalc() {
+  const o = $('#psOut'); if (!o) return;
+  const cap = numIn($('#psCap').value), rk = numIn($('#psRisk').value), sd = +o.dataset.sd, px = +o.dataset.px;
+  if (isNum(cap)) Store.set('ps_cap', String(cap)); if (isNum(rk)) Store.set('ps_risk', String(rk));
+  if (!isNum(cap) || !isNum(rk) || cap <= 0 || rk <= 0) { o.innerHTML = `<div class="ln"><span class="mut">سرمایه را وارد کن</span><span></span></div>`; return; }
+  const risk = cap * rk / 100, val = Math.min(risk / sd, cap), qty = val / px;
+  const row = (k, v) => `<div class="ln"><span class="mut">${k}</span><span class="num" style="text-align:left">${v}</span></div>`;
+  o.innerHTML = row('ریسک پولی', '$' + fa(Math.round(risk))) + row('ارزش پوزیشن', '$' + fa(Math.round(val)) + ' (' + fa(Math.round(val / cap * 100)) + '٪ سرمایه)') + row('تعداد واحد', fa(+qty.toPrecision(3))) + (risk / sd > cap ? `<div class="micro warn">سقف: کل سرمایه؛ بدون اهرم</div>` : '');
+}
+document.addEventListener('input', e => { if (e.target && (e.target.id === 'psCap' || e.target.id === 'psRisk')) psCalc(); });
 function chartHTML(a) {
   const s = (a.spark || []).slice(-S.range);
   if (s.length < 2) return `<div class="empty">نمودار ناموجود</div>`;
@@ -652,7 +670,7 @@ function chartHTML(a) {
 function openHub(sym) {
   if (!S.data || !S.data.assets[sym]) return;
   S.hub = sym; H.imp('light');
-  const el = $('#hub'); el.innerHTML = hubHTML(sym); el.hidden = false; el.scrollTop = 0;
+  const el = $('#hub'); el.innerHTML = hubHTML(sym); el.hidden = false; el.scrollTop = 0; psCalc();
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.classList.add('open');
     const a = S.data.assets[sym];
