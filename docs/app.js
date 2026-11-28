@@ -618,7 +618,7 @@ function hubHTML(sym) {
   const dc = sc.decision;
   if (dc) {
     h += sec('موتور تصمیم', 'سناریو ' + fa(dc.horizon_days) + ' روزه');
-    h += `<div class="card"><div class="micro">${esc(dc.summary)}</div>${dc.warn ? `<div class="chip warn" style="margin-top:6px">${esc(dc.warn)}</div>` : ''}
+    h += `<div class="card"><div class="micro">${esc(dc.summary)}</div>${sc.explain ? `<div class="micro" style="margin-top:6px">${esc(sc.explain)}</div>` : ''}${dc.warn ? `<div class="chip warn" style="margin-top:6px">${esc(dc.warn)}</div>` : ''}
       <div class="lnotes" style="margin-top:8px">${dc.scenarios.map(x => `<div class="ln"><span class="mut">${esc(x.name)} · ${fa(x.prob)}٪</span><span class="num" style="text-align:left">${priceH(x.price)}</span></div>`).join('')}</div>
       ${dc.entries ? `<h4 style="margin:10px 0 4px">ورود پله‌ای</h4><div class="lnotes">${dc.entries.map(x => `<div class="ln"><span class="mut">${esc(x.label)} · ${fa(x.pct)}٪</span><span class="num" style="text-align:left">${priceH(x.price)}</span></div>`).join('')}</div>` : ''}
       <h4 style="margin:10px 0 4px">چی نظرم رو عوض می‌کنه؟</h4><ul class="micro">${dc.change_mind.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;

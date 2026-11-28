@@ -427,6 +427,11 @@ def analysis(state, prices):
             sc["decision"] = _dec(xs, sc)
         except Exception:
             sc["decision"] = None
+        try:
+            from analytics.models.explain import explain as _ex
+            sc["explain"] = _ex(sc)
+        except Exception:
+            sc["explain"] = None
         bt = engine.backtest(xs, m)
         if bt and not bt["passed"] and sc.get("value") is not None:
             sc["note"] = "بک‌تست برای این دارایی قبول نشده؛ با احتیاط نگاه کن"
