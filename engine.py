@@ -4,16 +4,17 @@ from datetime import datetime, timedelta, timezone
 import requests
 from analytics.models.risk import lens_risk
 from analytics.models.structure import lens_structure
+from analytics.models.classes import lens_class
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 TEHRAN = timezone(timedelta(hours=3, minutes=30))
 
 # وزن لنزها برای هر بازار
 WEIGHTS = {
-    "crypto": {"trend": .25, "momentum": .2, "valuation": .15, "flow": .15, "sentiment": .15, "macro": .1, "risk": .1, "structure": .1},
-    "gold":   {"trend": .25, "momentum": .15, "valuation": .1, "flow": .15, "sentiment": .1, "macro": .25, "risk": .08, "structure": .08},
-    "oil":    {"trend": .3, "momentum": .2, "valuation": .1, "flow": .15, "sentiment": .05, "macro": .2, "risk": .08, "structure": .08},
-    "index":  {"trend": .25, "momentum": .15, "valuation": .15, "flow": .15, "sentiment": .15, "macro": .15, "risk": .1, "structure": .08},
+    "crypto": {"trend": .25, "momentum": .2, "valuation": .15, "flow": .15, "sentiment": .15, "macro": .1, "risk": .1, "structure": .1, "classm": .1},
+    "gold":   {"trend": .25, "momentum": .15, "valuation": .1, "flow": .15, "sentiment": .1, "macro": .25, "risk": .08, "structure": .08, "classm": .1},
+    "oil":    {"trend": .3, "momentum": .2, "valuation": .1, "flow": .15, "sentiment": .05, "macro": .2, "risk": .08, "structure": .08, "classm": .1},
+    "index":  {"trend": .25, "momentum": .15, "valuation": .15, "flow": .15, "sentiment": .15, "macro": .15, "risk": .1, "structure": .08, "classm": .1},
     "fx":     {"trend": .4, "momentum": .3, "valuation": .1, "flow": 0, "sentiment": 0, "macro": .2},
     "iran":   {"trend": .4, "momentum": .3, "valuation": .3, "flow": 0, "sentiment": 0, "macro": 0},
 }
@@ -25,7 +26,7 @@ REGIME_MULT = {
     "volatile":   {"trend": .9, "momentum": .8, "sentiment": 1.2, "macro": 1.2},
 }
 # نیمه‌عمر سیگنال هر لنز به روز (A2: signal decay)
-HALF_LIFE = {"structure": 25, "risk": 30, "trend": 20, "momentum": 7, "valuation": 60, "flow": 5, "sentiment": 3, "macro": 15}
+HALF_LIFE = {"structure": 25, "risk": 30, "trend": 20, "momentum": 7, "valuation": 60, "flow": 5, "sentiment": 3, "macro": 15, "classm": 20}
 LABELS = [(50, "خرید قوی"), (15, "خرید"), (-15, "نگه‌دار"), (-50, "فروش")]
 
 
@@ -140,6 +141,7 @@ def score_asset(xs, market, ext, reg_code=None):
         if WEIGHTS.get(market, {}).get("risk"):
             lenses["risk"] = lens_risk(xs, market)
             lenses["structure"] = lens_structure(xs, market)
+            lenses["classm"] = lens_class(xs, market)
     else:
         for k in ("trend", "momentum", "valuation"):
             lenses[k] = (None, "تاریخچه کافی نیست")
