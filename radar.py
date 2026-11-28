@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 import requests, yaml
 import engine
+import feeds
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CFG = yaml.safe_load(open(os.path.join(ROOT, "config.yml"), encoding="utf-8"))
@@ -508,6 +509,11 @@ def build_data(state, prices, health):
     health["tgju"] = iran is not None
     ins = get_cluster_buys(10)
     health["OpenInsider"] = ins is not None
+    try:
+        fd = feeds.collect(state, ins, health)
+    except Exception as e:
+        print("feeds", e)
+        fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "signals": []}
     if now.minute < 10 or "news" not in state:
         state["news"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "news")
         state["library"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "library")
@@ -523,6 +529,7 @@ def build_data(state, prices, health):
         "news": state.get("news", []), "library": state.get("library", []),
         "calendar": engine.calendar(now), "scorecard": scorecard(state), "health": health,
         "alerts": state.get("alerts", []),
+        **fd,
         "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش.",
         "digest": {"title": "خلاصه‌ی بازار", "time": now.isoformat(timespec="minutes"),
                    "bias": "محتاط" if (fng or 50) < 30 else "خوش‌بین" if (fng or 50) > 70 else "خنثی",

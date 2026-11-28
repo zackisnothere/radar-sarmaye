@@ -1,0 +1,352 @@
+"""منابع پول هوشمند رایگان (بدون کلید API):
+کنگره (Capitol Trades / Quiver)، صندوق‌ها (Dataroma)، ETF کریپتو (Farside)،
+نهنگ‌ها (کانال عمومی Whale Alert در تلگرام)، آزادسازی توکن (DefiLlama).
+هر تابع در صورت خطا None برمی‌گرداند تا فرانت «ناموجود» نشان دهد.
+"""
+import re, json, html, time
+from datetime import datetime, timezone, timedelta
+import requests
+
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9"}
+TEHRAN = timezone(timedelta(hours=3, minutes=30))
+T = 20
+
+
+def _get(url, **kw):
+    r = requests.get(url, headers=UA, timeout=T, **kw)
+    r.raise_for_status()
+    return r
+
+
+def _txt(s):
+    return html.unescape(re.sub(r"<[^>]+>", "", s.replace("<br/>", "\n").replace("<br>", "\n"))).strip()
+
+
+def _iso(dt):
+    return dt.astimezone(TEHRAN).isoformat(timespec="minutes")
+
+
+def _parse_time(s):
+    """ISO یا قالب‌هایی مثل 'Sat 2026-11-28 3:30 PM (UTC+03:30)'"""
+    s = (s or "").strip()
+    try:
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    except Exception:
+        pass
+    m = re.search(r"(\d{4}-\d{2}-\d{2}) (\d{1,2}:\d{2} [AP]M) \(UTC([+-]\d{2}):(\d{2})\)", s)
+    if m:
+        sign = -1 if m.group(3).startswith("-") else 1
+        tz = timezone(sign * timedelta(hours=abs(int(m.group(3))), minutes=int(m.group(4))))
+        return datetime.strptime(m.group(1) + " " + m.group(2), "%Y-%m-%d %I:%M %p").replace(tzinfo=tz)
+    return None
+
+
+def _usd(v):
+    v = float(v)
+    for d, u in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+        if abs(v) >= d:
+            x = v / d
+            return f"${x:.1f}{u}" if x < 10 else f"${x:.0f}{u}"
+    return f"${v:.0f}"
+
+
+# ---------------- کنگره ----------------
+BUCKETS = [(1e3, 15e3), (15e3, 50e3), (50e3, 100e3), (100e3, 250e3), (250e3, 500e3), (500e3, 1e6),
+           (1e6, 5e6), (5e6, 25e6), (25e6, 50e6)]
+
+
+def _bucket(v):
+    k = lambda x: f"{x/1e6:g}M" if x >= 1e6 else f"{x/1e3:g}K"
+    for lo, hi in BUCKETS:
+        if v <= hi:
+            return f"${k(lo)}–${k(hi)}"
+    return "$50M+"
+
+
+def congress_capitol(limit=12):
+    d = _get("https://bff.capitoltrades.com/trades?per_page=100&page=1&sortBy=-pubDate").json()
+    out, seen = [], set()
+    for t in d.get("data", []):
+        typ = {"buy": "خرید", "sell": "فروش"}.get(t.get("txType"))
+        tick = ((t.get("asset") or {}).get("assetTicker") or "").split(":")[0]
+        if not typ or not tick:
+            continue
+        p = t.get("politician") or {}
+        key = (p.get("lastName"), tick, typ)
+        mem = p.get("lastName")
+        if key in seen or sum(1 for o in out if o["_m"] == mem) >= 3:
+            continue
+        seen.add(key)
+        pub = _parse_time(t.get("pubDate"))
+        out.append({"date": t.get("txDate"), "member": f"{p.get('nickname') or p.get('firstName','')} {p.get('lastName','')}".strip(),
+                    "party": {"democrat": "D", "republican": "R"}.get(p.get("party"), "I"), "ticker": tick, "type": typ,
+                    "amount": _bucket(t.get("value") or 0), "chamber": "سنا" if t.get("chamber") == "senate" else "مجلس نمایندگان",
+                    "filed": t.get("filingDate"), "time": _iso(pub) if pub else t.get("filingDate"),
+                    "link": f"https://www.capitoltrades.com/trades/{t.get('_txId')}", "_m": mem})
+        if len(out) >= limit:
+            break
+    for o in out:
+        o.pop("_m", None)
+    return out
+
+
+def congress_quiver(limit=12):
+    h = _get("https://www.quiverquant.com/congresstrading/").text
+    m = re.search(r"recentTradesData\s*=\s*(\[.*?\]);", h, re.S)
+    rows = json.loads(m.group(1).replace("'", '"')) if m else []
+    out = []
+    for r in rows:
+        typ = "خرید" if r[3].startswith("Purchase") else "فروش" if r[3].startswith("Sale") else None
+        if not typ:
+            continue
+        out.append({"date": r[9][:10], "member": r[5], "party": r[7], "ticker": r[0], "type": typ,
+                    "amount": r[4].replace(" - ", "–").replace(",001", "K").replace(",000", "K"), "filed": r[8][:10],
+                    "time": r[8][:10], "link": "https://www.quiverquant.com/congresstrading/"})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def congress():
+    for f in (congress_capitol, congress_quiver):
+        try:
+            r = f()
+            if r:
+                return r
+        except Exception as e:
+            print("congress", f.__name__, e)
+    return None
+
+
+# ---------------- صندوق‌ها (13F) ----------------
+FAMOUS = ["Warren Buffett", "Bill Ackman", "Michael Burry", "Seth Klarman", "Li Lu", "Mohnish Pabrai", "David Tepper",
+          "Carl Icahn", "Stanley Druckenmiller", "Howard Marks", "Chuck Akre", "Terry Smith", "Bill Nygren", "Prem Watsa",
+          "Guy Spier", "Chris Hohn", "David Einhorn", "Dan Loeb", "Tom Russo", "Glenn Greenberg", "Polen", "Francis Chou"]
+MOVE = {"Buy": "خرید جدید", "Add": "افزایش", "Reduce": "کاهش", "Sell": "فروش کامل"}
+
+
+def funds(limit=12):
+    try:
+        h = _get("https://www.dataroma.com/m/allact.php?typ=a").text
+        body = h[h.find('<table id="grid"'):]
+        body = body[:body.find("</table>")]
+        res = []
+        for row in re.findall(r"<tr>(.*?)</tr>", body, re.S):
+            fm = re.search(r'class="firm"><a[^>]*>(.*?)</a>', row, re.S)
+            pm = re.search(r'class="period">(.*?)</td>', row, re.S)
+            if not fm:
+                continue
+            firm = _txt(fm.group(1))
+            mgr, _, fund = firm.partition(" - ")
+            best = None
+            for tick, info in re.findall(r'<a class="(?:buy|sell)"[^>]*>(.*?)</a>\s*<div>(.*?)</div>', row, re.S):
+                parts = [x.strip() for x in _txt(info).split("\n")]
+                if len(parts) < 3:
+                    continue
+                act = parts[1].split()[0]
+                pct = re.search(r"([-\d.]+)%", parts[1])
+                cp = re.search(r"([\d.]+)%", parts[2])
+                cpv = float(cp.group(1)) if cp else 0
+                if best is None or cpv > best[0]:
+                    best = (cpv, _txt(tick), act, pct.group(1) if pct else None)
+            if not best or best[2] not in MOVE:
+                continue
+            cpv, tick, act, pct = best
+            note = _fa(f"{cpv:.1f}".replace(".", "٫")) + "٪ سبد"
+            if act in ("Add", "Reduce") and pct:
+                note = _fa(f"{abs(float(pct)):.0f}") + f"٪ {'افزایش' if act == 'Add' else 'کاهش'} سهم · " + note
+            fam = next((i for i, n in enumerate(FAMOUS) if n.lower() in firm.lower()), 999)
+            res.append((fam, -cpv, {"manager": mgr.strip(), "fund": (fund or mgr).strip(), "quarter": _txt(pm.group(1)) if pm else "",
+                                    "move": MOVE[act], "ticker": tick, "note": note,
+                                    "link": "https://www.dataroma.com/m/allact.php?typ=a"}))
+        res.sort(key=lambda x: (x[0], x[1]))
+        return [r[2] for r in res[:limit]] or None
+    except Exception as e:
+        print("dataroma", e)
+        return None
+
+
+# ---------------- جریان ETF ----------------
+def _farside(asset, n=6):
+    h = _get(f"https://farside.co.uk/{asset.lower()}/").text
+    t = max(re.findall(r"<table[^>]*>(.*?)</table>", h, re.S), key=len)
+    out = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+        c = [_txt(x) for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)]
+        if len(c) < 3:
+            continue
+        try:
+            d = datetime.strptime(c[0], "%d %b %Y").date().isoformat()
+        except ValueError:
+            continue
+        v = c[-1].replace(",", "")
+        if not re.fullmatch(r"\(?-?[\d.]+\)?", v):
+            continue
+        out.append({"date": d, "asset": asset, "net_musd": round(-float(v.strip("()")) if v.startswith("(") else float(v), 1)})
+    return out[-n:][::-1]
+
+
+def crypto_etf():
+    res = []
+    for a in ("BTC", "ETH"):
+        try:
+            res += _farside(a)
+        except Exception as e:
+            print("farside", a, e)
+    return res or None
+
+
+# ---------------- نهنگ‌ها ----------------
+EXCH = ["binance", "coinbase", "kraken", "okx", "okex", "bitfinex", "bybit", "htx", "huobi", "kucoin", "gemini", "bitstamp",
+        "upbit", "bithumb", "gate", "mexc", "bitget", "crypto.com", "robinhood", "deribit", "bitmex", "poloniex"]
+STABLE = {"USDT", "USDC", "DAI", "FDUSD", "PYUSD", "TUSD", "USD1", "USDE"}
+
+
+def _who(s):
+    s = s.strip().lstrip("#").strip()
+    if s.lower().startswith("unknown"):
+        return "کیف ناشناس"
+    return s.replace("#", "")
+
+
+def whales(limit=10):
+    try:
+        h = _get("https://t.me/s/whale_alert_io").text
+        out = []
+        for blk in h.split('class="tgme_widget_message_wrap')[1:]:
+            tm = re.search(r'<time[^>]*datetime="([^"]+)"', blk)
+            tx = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', blk, re.S)
+            if not (tm and tx):
+                continue
+            text = _txt(tx.group(1))
+            m = re.search(r"([\d,.]+)\s+\$?#?([A-Za-z0-9]+)\s+\(([\d,.]+)\s+USD\)\s+transferred from (.+?) to (.+?)(?:\n|$)", text)
+            if not m:
+                continue
+            amt, sym, usd, src, dst = m.groups()
+            sym = sym.upper()
+            dt = _parse_time(tm.group(1))
+            s_ex = any(x in src.lower() for x in EXCH)
+            d_ex = any(x in dst.lower() for x in EXCH)
+            if sym in STABLE:
+                dirn = "up" if d_ex and not s_ex else "down" if s_ex and not d_ex else "neu"
+            else:
+                dirn = "down" if d_ex and not s_ex else "up" if s_ex and not d_ex else "neu"
+            lk = re.search(r'href="(https://whale-alert\.io/[^"]+)"', blk)
+            out.append({"time": _iso(dt) if dt else tm.group(1), "asset": sym, "amount": f"{amt} {sym}",
+                        "usd": _usd(float(usd.replace(",", ""))), "from": _who(src), "to": _who(dst), "dir": dirn,
+                        "link": lk.group(1) if lk else "https://t.me/whale_alert_io"})
+        return out[::-1][:limit] or None
+    except Exception as e:
+        print("whales", e)
+        return None
+
+
+# ---------------- آزادسازی توکن ----------------
+def unlocks(limit=8, days=30, min_usd=5e6):
+    try:
+        h = _get("https://defillama.com/unlocks").text
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', h, re.S)
+        data = json.loads(m.group(1))["props"]["pageProps"]["data"]
+        now = time.time()
+        res = []
+        for p in data:
+            ev = p.get("nextEvent") or {}
+            ts, n = ev.get("date"), ev.get("toUnlock")
+            price = p.get("tPrice") or ((p.get("tokenPrice") or [{}])[0].get("price"))
+            if not ts or not n or not price or not (now <= ts <= now + days * 86400):
+                continue
+            usd = n * price
+            if usd < min_usd:
+                continue
+            sym = ((p.get("tokenPrice") or [{}])[0].get("symbol") or p.get("name", "")).upper()
+            amt = f"{n/1e9:.2f}B" if n >= 1e9 else f"{n/1e6:.1f}M" if n >= 1e6 else f"{n/1e3:.0f}K"
+            pct = ev.get("proportion")
+            if pct is None and p.get("circSupply"):
+                pct = n / p["circSupply"]
+            res.append({"date": datetime.fromtimestamp(ts, TEHRAN).date().isoformat(), "token": sym, "name": p.get("name"),
+                        "amount": f"{amt} {sym}", "pct_supply": round((pct or 0) * 100, 1), "usd": _usd(usd),
+                        "link": f"https://defillama.com/unlocks/{p['protocolSlug']}" if p.get("protocolSlug") else "https://defillama.com/unlocks"})
+        res.sort(key=lambda x: x["date"])
+        return res[:limit] or None
+    except Exception as e:
+        print("unlocks", e)
+        return None
+
+
+# ---------------- فید یکپارچه ----------------
+def _fa(x):
+    return str(x).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+
+def _date_iso(d, hour=12):
+    try:
+        return datetime.fromisoformat(d[:10]).replace(hour=hour, tzinfo=TEHRAN).isoformat(timespec="minutes")
+    except Exception:
+        return d
+
+
+def signals(insiders, cong, wh, etf, fnd, limit=20):
+    s = []
+    for i in (insiders or [])[:6]:
+        s.append({"time": _date_iso(i.get("date", "")), "source": "SEC", "sym": i.get("ticker"),
+                  "title": f"خرید خوشه‌ای {_fa(i.get('insiders',''))} مدیر {i.get('company','')} ({i.get('value','')})", "dir": "up",
+                  "link": f"http://openinsider.com/{i.get('ticker','')}"})
+    for c in (cong or [])[:7]:
+        s.append({"time": c.get("time") or _date_iso(c.get("filed") or c["date"]), "source": "کنگره", "sym": c["ticker"],
+                  "title": f"{c['type']} {c['amount']} توسط {c['member']} ({c['party']})", "dir": "up" if c["type"] == "خرید" else "down",
+                  "link": c.get("link")})
+    for w in [w for w in (wh or []) if w["dir"] != "neu"][:3] + [w for w in (wh or []) if w["dir"] == "neu"][:1]:
+        s.append({"time": w["time"], "source": "آن‌چین", "sym": w["asset"],
+                  "title": f"انتقال {w['amount']} ({w['usd']}) از {w['from']} به {w['to']}",
+                  "dir": w["dir"] if w["dir"] in ("up", "down") else None, "link": w.get("link")})
+    for a in ("BTC", "ETH"):
+        e = next((x for x in (etf or []) if x["asset"] == a), None)
+        if e:
+            v = e["net_musd"]
+            s.append({"time": _date_iso(e["date"], 23), "source": "ETF", "sym": a,
+                      "title": f"{'ورود' if v >= 0 else 'خروج'} خالص {abs(v):,.1f} میلیون دلار {'به' if v >= 0 else 'از'} ETFهای {'بیت‌کوین' if a == 'BTC' else 'اتریوم'}",
+                      "dir": "up" if v >= 0 else "down", "link": f"https://farside.co.uk/{a.lower()}/"})
+    s = [x for x in s if x.get("time")]
+    s.sort(key=lambda x: _parse_time(x["time"]) or datetime(1970, 1, 1, tzinfo=timezone.utc), reverse=True)
+    return s[:limit]
+
+
+def collect(state, insiders, health):
+    """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
+    now = datetime.now(TEHRAN)
+    hour = now.strftime("%Y-%m-%dT%H")
+    cache = state.get("feeds") or {}
+    if state.get("feeds_hour") != hour or not cache:
+        for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama")):
+            v = fn()
+            health[hname] = v is not None
+            if v is not None:
+                cache[key] = v
+            elif key in cache and cache.get(key + "_at", "")[:10] != now.date().isoformat():
+                cache[key] = None  # داده‌ی کهنه‌تر از امروز را نشان نده
+            if v is not None:
+                cache[key + "_at"] = now.isoformat(timespec="minutes")
+        state["feeds_hour"] = hour
+    else:
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks"}[hname]
+            health[hname] = cache.get(k) is not None
+    wh = whales()
+    health["Whale Alert"] = wh is not None
+    if wh is not None:
+        cache["whales"] = wh
+    state["feeds"] = cache
+    etf = cache.get("etf")
+    cf = None
+    if etf or cache.get("whales"):
+        cf = {"asof": max((e["date"] for e in etf), default=None) if etf else None, "etf": etf or [], "whales": cache.get("whales") or []}
+    return {
+        "congress": cache.get("congress") or [],
+        "funds": cache.get("funds") or [],
+        "crypto_flows": cf,
+        "unlocks": cache.get("unlocks") or [],
+        "signals": signals(insiders, cache.get("congress"), cache.get("whales"), etf, cache.get("funds")),
+    }
