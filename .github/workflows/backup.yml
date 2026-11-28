@@ -1,0 +1,21 @@
+name: backup
+on:
+  schedule:
+    - cron: "0 5 1 * *"   # اول هر ماه میلادی، ۸:۳۰ صبح تهران
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: zip and send to Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          D=$(date -u +%Y-%m-%d)
+          zip -qr radar-backup-$D.zip . -x ".git/*"
+          curl -s -F chat_id=$CHAT -F document=@radar-backup-$D.zip \
+            -F caption="🗄 بکاپ ماهانه رادار سرمایه — $D
+          شامل کد، تنظیمات، آلارم‌ها و داده‌ها. سبد و ژورنال رو از داخل مینی‌اپ با دکمه «خروجی بکاپ» بگیر." \
+            "https://api.telegram.org/bot$TOKEN/sendDocument" > /dev/null
