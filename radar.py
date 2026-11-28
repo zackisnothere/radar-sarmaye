@@ -422,6 +422,11 @@ def analysis(state, prices):
         own = engine.regime(xs) if m in ("gold", "oil", "fx", "iran") else (reg_c if m == "crypto" else reg_s)
         sc = engine.score_asset(xs, m, ext, own.get("code"))
         sc["plan"] = engine.risk_plan(xs, sc)
+        try:
+            from analytics.models.decision import decision as _dec
+            sc["decision"] = _dec(xs, sc)
+        except Exception:
+            sc["decision"] = None
         bt = engine.backtest(xs, m)
         if bt and not bt["passed"] and sc.get("value") is not None:
             sc["note"] = "بک‌تست برای این دارایی قبول نشده؛ با احتیاط نگاه کن"

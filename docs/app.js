@@ -614,6 +614,15 @@ function hubHTML(sym) {
     const rr = isNum(pl.stop) && isNum(pl.target) && isNum(a.price) && a.price !== pl.stop ? Math.abs((pl.target - a.price) / (a.price - pl.stop)) : null;
     h += `<div class="grid2"><div class="kv"><div class="k">حد ضرر</div><div class="v down num">${priceH(pl.stop)}</div></div><div class="kv"><div class="k">هدف</div><div class="v up num">${priceH(pl.target)}</div></div><div class="kv"><div class="k">اندازه‌ی پیشنهادی</div><div class="v num">${isNum(pl.size_pct) ? fa(pl.size_pct) + '٪ سبد' : NA}</div></div><div class="kv"><div class="k">نسبت سود به ضرر</div><div class="v num">${rr ? fa(rr.toFixed(1)).replace('.', '٫') + ' R' : NA}</div></div></div>`;
   } else h += `<div class="card empty" style="padding:12px">امتیاز برای برنامه‌ی معامله کافی نیست؛ صبر هم یک تصمیم است.</div>`;
+  // decision engine
+  const dc = sc.decision;
+  if (dc) {
+    h += sec('موتور تصمیم', 'سناریو ' + fa(dc.horizon_days) + ' روزه');
+    h += `<div class="card"><div class="micro">${esc(dc.summary)}</div>${dc.warn ? `<div class="chip warn" style="margin-top:6px">${esc(dc.warn)}</div>` : ''}
+      <div class="lnotes" style="margin-top:8px">${dc.scenarios.map(x => `<div class="ln"><span class="mut">${esc(x.name)} · ${fa(x.prob)}٪</span><span class="num" style="text-align:left">${priceH(x.price)}</span></div>`).join('')}</div>
+      ${dc.entries ? `<h4 style="margin:10px 0 4px">ورود پله‌ای</h4><div class="lnotes">${dc.entries.map(x => `<div class="ln"><span class="mut">${esc(x.label)} · ${fa(x.pct)}٪</span><span class="num" style="text-align:left">${priceH(x.price)}</span></div>`).join('')}</div>` : ''}
+      <h4 style="margin:10px 0 4px">چی نظرم رو عوض می‌کنه؟</h4><ul class="micro">${dc.change_mind.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  }
   // backtest
   const bt = a.backtest;
   h += sec('بک‌تست', bt ? fa(bt.years) + ' سال گذشته' : '');
