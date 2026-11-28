@@ -379,7 +379,7 @@ function viewRadar() {
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="between micro" style="margin:0 4px 6px"><span>دارایی</span><span>قیمت · امتیاز هاب</span></div>`;
-  h += keys.length ? keys.map(trow).join('') : `<div class="card empty">در این بازار هنوز دارایی‌ای در رادار نیست.<br><span class="soon">بورس تهران به‌زودی</span></div>`;
+  h += keys.length ? keys.map(trow).join('') : `<div class="card empty">دلار، سکه، طلای ۱۸ و تتر به تومان در کارت «بازار ایران» تب امروز هستن.</div>`;
   h += `<div class="micro" style="text-align:center;margin-top:12px">امتیاز هاب از −۱۰۰ تا +۱۰۰ · «نهنگ» = جهت پول هوشمند<br>قاب رنگین یعنی همه‌ی لنزها همسو هستند</div>`;
   return h + disclaimer();
 }
