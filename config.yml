@@ -1,9 +1,9 @@
 # رادار سرمایه - تنظیمات
 # نمادها: نوع (crypto = CoinGecko id، yahoo = نماد یاهو)
 assets:
-  BTC:   {name: "بیت‌کوین",  type: crypto, id: bitcoin,  chart: "BINANCE:BTCUSDT"}
-  ETH:   {name: "اتریوم",    type: crypto, id: ethereum, chart: "BINANCE:ETHUSDT"}
-  SOL:   {name: "سولانا",    type: crypto, id: solana,   chart: "BINANCE:SOLUSDT"}
+  BTC:   {name: "بیت‌کوین",  type: crypto, id: bitcoin, hist: "BTC-USD",  chart: "BINANCE:BTCUSDT"}
+  ETH:   {name: "اتریوم",    type: crypto, id: ethereum, hist: "ETH-USD", chart: "BINANCE:ETHUSDT"}
+  SOL:   {name: "سولانا",    type: crypto, id: solana, hist: "SOL-USD",   chart: "BINANCE:SOLUSDT"}
   GOLD:  {name: "طلا (اونس)", type: yahoo, id: "GC=F",   chart: "TVC:GOLD"}
   SILVER: {name: "نقره",     type: yahoo,  id: "SI=F",   chart: "TVC:SILVER"}
   BRENT: {name: "نفت برنت",  type: yahoo,  id: "BZ=F",   chart: "TVC:UKOIL"}
@@ -25,8 +25,11 @@ fear_greed:
 
 # فیدهای مطالب جدید (کتابخونه)
 feeds:
-  - {name: "آسواث داموداران", url: "https://aswathdamodaran.blogspot.com/feeds/posts/default?alt=rss"}
-  - {name: "A Wealth of Common Sense", url: "https://awealthofcommonsense.com/feed/"}
-  - {name: "Of Dollars and Data", url: "https://ofdollarsanddata.com/feed/"}
+  - {name: "آسواث داموداران", url: "https://aswathdamodaran.blogspot.com/feeds/posts/default?alt=rss", kind: library}
+  - {name: "A Wealth of Common Sense", url: "https://awealthofcommonsense.com/feed/", kind: library}
+  - {name: "Of Dollars and Data", url: "https://ofdollarsanddata.com/feed/", kind: library}
   - {name: "CoinDesk", url: "https://www.coindesk.com/arc/outboundfeeds/rss/"}
   - {name: "Cointelegraph", url: "https://cointelegraph.com/rss"}
+  - {name: "Farnam Street", url: "https://fs.blog/feed/", kind: library}
+  - {name: "Decrypt", url: "https://decrypt.co/feed"}
+  - {name: "The Block", url: "https://www.theblock.co/rss.xml"}

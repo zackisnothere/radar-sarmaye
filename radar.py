@@ -8,6 +8,7 @@ import json, os, re, sys, time, html
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 import requests, yaml
+import engine
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CFG = yaml.safe_load(open(os.path.join(ROOT, "config.yml"), encoding="utf-8"))
@@ -357,6 +358,147 @@ def health_check(state, health):
     state["bad_sources"] = bad
 
 
+MARKET_OF = {"crypto": "crypto"}
+
+
+def market_of(sym, a):
+    if a["type"] == "crypto":
+        return "crypto"
+    return {"GOLD": "gold", "SILVER": "gold", "BRENT": "oil", "WTI": "oil", "DXY": "fx", "US10Y": "fx"}.get(sym, "index")
+
+
+def jalali(d):
+    gy, gm, gd = d.year, d.month, d.day
+    g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+    gy2 = gy + 1 if gm > 2 else gy
+    days = 355666 + 365 * gy + (gy2 + 3) // 4 - (gy2 + 99) // 100 + (gy2 + 399) // 400 + gd + g_d_m[gm - 1]
+    jy = -1595 + 33 * (days // 12053); days %= 12053
+    jy += 4 * (days // 1461); days %= 1461
+    if days > 365:
+        jy += (days - 1) // 365; days = (days - 1) % 365
+    jm = 1 + days // 31 if days < 186 else 7 + (days - 186) // 30
+    jd = 1 + (days % 31 if days < 186 else (days - 186) % 30)
+    return f"{jy}/{jm:02d}/{jd:02d}"
+
+
+def markets_open(now):
+    ny = now.astimezone(timezone(timedelta(hours=-5)))
+    nyse = ny.weekday() < 5 and (9 * 60 + 30) <= ny.hour * 60 + ny.minute < 16 * 60
+    tse = now.weekday() in (5, 6, 0, 1, 2) and 9 * 60 <= now.hour * 60 + now.minute < 12 * 60 + 30
+    gold = not (ny.weekday() == 5 or (ny.weekday() == 6 and ny.hour < 18) or (ny.weekday() == 4 and ny.hour >= 17))
+    return {"tse": tse, "nyse": nyse, "gold": gold, "crypto": True}
+
+
+def analysis(state, prices):
+    """هر ساعت: تاریخچه، امتیاز، بک‌تست، پلن، فاز بازار."""
+    hour = datetime.now(TEHRAN).strftime("%Y-%m-%dT%H")
+    if state.get("analysis_hour") == hour and state.get("analysis"):
+        return state["analysis"]
+    hist = {}
+    for s, a in CFG["assets"].items():
+        hist[s] = engine.hist_yahoo(a.get("hist", a["id"]))
+        time.sleep(0.2)
+    fng, _ = get_fng()
+    v = engine.vix()
+    dxy, tnx = hist.get("DXY", []), hist.get("US10Y", [])
+    dxy_tr = engine.clip(-(dxy[-1] / dxy[-21] - 1) / .03) if len(dxy) > 21 else None
+    tnx_tr = engine.clip(-(tnx[-1] - tnx[-21]) / .4) if len(tnx) > 21 else None
+    out = {"assets": {}, "vix": v, "fng_stocks": engine.stock_fng_from_vix(v)}
+    for s, a in CFG["assets"].items():
+        m = market_of(s, a); xs = hist[s]
+        ext = {}
+        if m == "crypto" and fng is not None:
+            ext["sentiment"] = (engine.clip((50 - fng) / 50), f"ترس و طمع {fng} (معکوس)")
+        if m == "index" and v is not None:
+            ext["sentiment"] = (engine.clip((v - 18) / 12), f"VIX {v:.1f} (معکوس)")
+        if m in ("crypto", "gold", "oil") and dxy_tr is not None:
+            ext["macro"] = (dxy_tr, "دلار " + ("ضعیف‌تر شده" if dxy_tr > 0 else "قوی‌تر شده") + " (۲۰ روز)")
+        if m == "index" and tnx_tr is not None:
+            ext["macro"] = (tnx_tr, "بازده اوراق " + ("پایین اومده" if tnx_tr > 0 else "بالا رفته"))
+        if m == "gold" and tnx_tr is not None:
+            ext["macro"] = (round(((dxy_tr or 0) + tnx_tr) / 2, 2), "دلار و بازده واقعی")
+        sc = engine.score_asset(xs, m, ext)
+        sc["plan"] = engine.risk_plan(xs, sc)
+        bt = engine.backtest(xs, m)
+        if bt and not bt["passed"] and sc.get("value") is not None:
+            sc["note"] = "بک‌تست برای این دارایی قبول نشده؛ با احتیاط نگاه کن"
+        out["assets"][s] = {"market": m, "spark": [round(x, 4) for x in xs[-30:]], "score": sc, "backtest": bt}
+    out["regime"] = {"crypto": engine.regime(hist.get("BTC", [])), "stocks": engine.regime(hist.get("SPX", []))}
+    state["analysis_hour"] = hour
+    state["analysis"] = out
+    track_signals(state, out, prices)
+    return out
+
+
+def track_signals(state, an, prices):
+    """کارنامه: هر تغییر برچسب به خرید/فروش ثبت و ۵ روز بعد ارزیابی می‌شه (حتی اشتباه‌ها)."""
+    log = state.setdefault("signals_log", [])
+    first = "last_label" not in state
+    last = state.setdefault("last_label", {})
+    today = datetime.now(TEHRAN).date()
+    for s, d in an["assets"].items():
+        lab = d["score"].get("label")
+        p = prices.get(s, {}).get("price")
+        if lab and lab != last.get(s) and lab in ("خرید", "خرید قوی", "فروش", "فروش قوی") and p and not first:
+            log.append({"date": today.isoformat(), "sym": s, "label": lab, "price": p})
+            name = CFG["assets"][s]["name"]
+            send(f"🎯 <b>سیگنال جدید — {name}</b>\nامتیاز رادار: {fa(d['score']['value'])} ({lab})، "
+                 f"{fa(d['score']['aligned'])} لنز همسو، اطمینان {d['score']['confidence']}\n⚠️ سیگنال‌ه، نه توصیه.", chart_btn(s))
+        if lab:
+            last[s] = lab
+    for e in log:
+        if "ret_5d" not in e and (today - datetime.fromisoformat(e["date"]).date()).days >= 5:
+            p = prices.get(e["sym"], {}).get("price")
+            if p:
+                r = (p / e["price"] - 1) * 100
+                e["ret_5d"] = round(r if "خرید" in e["label"] else -r, 2)
+    state["signals_log"] = log[-300:]
+
+
+def scorecard(state):
+    done = [e for e in state.get("signals_log", []) if "ret_5d" in e]
+    hits = sum(1 for e in done if e["ret_5d"] > 0)
+    return {"signals": len(done), "hits": hits, "pending": len(state.get("signals_log", [])) - len(done),
+            "avg_ret": round(sum(e["ret_5d"] for e in done) / len(done), 2) if done else None,
+            "recent": state.get("signals_log", [])[-15:][::-1]}
+
+
+def build_data(state, prices, health):
+    now = datetime.now(TEHRAN)
+    an = analysis(state, prices)
+    fng, prev = get_fng()
+    assets = {}
+    for s, a in CFG["assets"].items():
+        p = prices.get(s, {})
+        ad = an["assets"].get(s, {})
+        assets[s] = {"name": a["name"], "market": ad.get("market", market_of(s, a)), "chart": a.get("chart"),
+                     "price": p.get("price"), "chg": p.get("chg"), "spark": ad.get("spark", []),
+                     "asof": now.isoformat(timespec="minutes"), "score": ad.get("score"), "backtest": ad.get("backtest"),
+                     "links": {"tradingview": f"https://www.tradingview.com/chart/?symbol={a.get('chart','')}"}}
+    iran = engine.iran_market()
+    health["tgju"] = iran is not None
+    ins = get_cluster_buys(10)
+    health["OpenInsider"] = ins is not None
+    if now.minute < 10 or "news" not in state:
+        state["news"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "news")
+        state["library"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "library")
+    data = {
+        "updated": now.isoformat(timespec="minutes"), "jalali": fa(jalali(now)),
+        "markets_open": markets_open(now),
+        "regime": an.get("regime"),
+        "fng": {"crypto": fng, "crypto_label": fng_label(fng), "crypto_prev": prev,
+                "stocks": an.get("fng_stocks"), "stocks_label": fng_label(an.get("fng_stocks")),
+                "stocks_note": "تخمینی از شاخص VIX", "vix": an.get("vix")},
+        "assets": assets, "iran": iran, "insiders": ins or [],
+        "news": state.get("news", []), "library": state.get("library", []),
+        "calendar": engine.calendar(now), "scorecard": scorecard(state), "health": health,
+        "alerts": state.get("alerts", []),
+        "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش.",
+    }
+    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
+    json.dump(data, open(os.path.join(ROOT, "docs", "data.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     state = load_state()
@@ -370,12 +512,8 @@ def main():
     state["last_run"] = datetime.now(TEHRAN).isoformat(timespec="minutes")
     state["last_prices"] = prices
     save_state(state)
-    v, _ = get_fng()
-    pub = {"updated": state["last_run"], "prices": prices, "fng_crypto": v,
-           "assets": CFG["assets"], "alerts": state.get("alerts", []), "health": health}
-    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
-    json.dump(pub, open(os.path.join(ROOT, "docs", "data.json"), "w", encoding="utf-8"), ensure_ascii=False)
-
+    build_data(state, prices, health)
+    save_state(state)
 
 if __name__ == "__main__":
     main()
