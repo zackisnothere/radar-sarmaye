@@ -9,19 +9,19 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-11-28T19:42+03:30",
+ "last_run": "2026-11-28T20:15+03:30",
  "last_prices": {
   "BTC": {
-   "price": 59474,
-   "chg": -0.8491983011721641
+   "price": 59409,
+   "chg": -1.3849055920737314
   },
   "ETH": {
-   "price": 1648.68,
-   "chg": -1.2633294413899516
+   "price": 1647.67,
+   "chg": -1.9334066140282855
   },
   "SOL": {
-   "price": 70.57,
-   "chg": -2.1749107137762165
+   "price": 70.47,
+   "chg": -2.473465014046067
   },
   "GOLD": {
    "price": 3668.5,
@@ -56,7 +56,7 @@
    "chg": 1.8151804766660007
   }
  },
- "analysis_hour": "2026-11-28T19",
+ "analysis_hour": "2026-11-28T20",
  "analysis": {
   "assets": {
    "BTC": {
@@ -91,7 +91,7 @@
      60378.1992,
      60494.7109,
      59866.3711,
-     59465.8008
+     59432.4219
     ],
     "score": {
      "value": -34,
@@ -126,8 +126,8 @@
       }
      },
      "plan": {
-      "stop": 57550.0329,
-      "target": 62339.4526,
+      "stop": 57511.8856,
+      "target": 62313.2263,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      }
@@ -174,7 +174,7 @@
      1690.769,
      1687.7418,
      1661.0833,
-     1649.39
+     1648.64
     ],
     "score": {
      "value": -30,
@@ -188,8 +188,8 @@
        "note": "زیر میانگین ۵۰ روزه، زیر ۲۰۰ روزه"
       },
       "momentum": {
-       "v": -0.69,
-       "note": "RSI 38، بازده ۲۰ روزه -22.2%"
+       "v": -0.7,
+       "note": "RSI 38، بازده ۲۰ روزه -22.3%"
       },
       "valuation": {
        "v": 0.52,
@@ -209,8 +209,8 @@
       }
      },
      "plan": {
-      "stop": 1579.492,
-      "target": 1754.2371,
+      "stop": 1578.6348,
+      "target": 1753.6478,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      }
@@ -219,7 +219,7 @@
      "years": 1.4,
      "hit_rate": 0.48,
      "strategy_ret": 1.001,
-     "bh_ret": -0.317,
+     "bh_ret": -0.318,
      "max_dd": -0.225,
      "bh_max_dd": -0.676,
      "passed": true
@@ -257,7 +257,7 @@
      70.3932,
      70.9328,
      71.5803,
-     70.6
+     70.48
     ],
     "score": {
      "value": -23,
@@ -272,11 +272,11 @@
       },
       "momentum": {
        "v": -0.38,
-       "note": "RSI 51، بازده ۲۰ روزه -18.1%"
+       "note": "RSI 51، بازده ۲۰ روزه -18.3%"
       },
       "valuation": {
        "v": 0.49,
-       "note": "ضریب مایر 0.81"
+       "note": "ضریب مایر 0.80"
       },
       "flow": {
        "v": null,
@@ -292,8 +292,8 @@
       }
      },
      "plan": {
-      "stop": 67.4374,
-      "target": 75.3439,
+      "stop": 67.3003,
+      "target": 75.2496,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      }
@@ -302,7 +302,7 @@
      "years": 1.4,
      "hit_rate": 0.47,
      "strategy_ret": -0.062,
-     "bh_ret": -0.492,
+     "bh_ret": -0.493,
      "max_dd": -0.535,
      "bh_max_dd": -0.749,
      "passed": true
@@ -1169,5 +1169,494 @@
    "link": "https://fs.blog/knowledge-project-podcast/outliers-kc-irving/",
    "source": "Farnam Street"
   }
- ]
+ ],
+ "feeds_hour": "2026-11-28T20",
+ "feeds": {
+  "congress": [
+   {
+    "date": "2026-11-05",
+    "member": "Rand Paul",
+    "party": "R",
+    "ticker": "NVDA",
+    "type": "خرید",
+    "amount": "$1K–$15K",
+    "chamber": "سنا",
+    "filed": "2026-11-25",
+    "time": "2026-11-26T05:45+03:30",
+    "link": "https://www.capitoltrades.com/trades/10000067054"
+   },
+   {
+    "date": "2026-10-29",
+    "member": "Robert Onder",
+    "party": "R",
+    "ticker": "AMP",
+    "type": "فروش",
+    "amount": "$1K–$15K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804445"
+   },
+   {
+    "date": "2026-10-29",
+    "member": "Robert Onder",
+    "party": "R",
+    "ticker": "CMCSA",
+    "type": "فروش",
+    "amount": "$1K–$15K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804446"
+   },
+   {
+    "date": "2026-10-29",
+    "member": "Robert Onder",
+    "party": "R",
+    "ticker": "DUK",
+    "type": "فروش",
+    "amount": "$15K–$50K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804447"
+   },
+   {
+    "date": "2026-10-27",
+    "member": "Dan Meuser",
+    "party": "R",
+    "ticker": "NVDA",
+    "type": "فروش",
+    "amount": "$1K–$15K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804444"
+   },
+   {
+    "date": "2026-11-09",
+    "member": "Kevin Hern",
+    "party": "R",
+    "ticker": "ASML",
+    "type": "فروش",
+    "amount": "$15K–$50K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804433"
+   },
+   {
+    "date": "2026-11-16",
+    "member": "Kevin Hern",
+    "party": "R",
+    "ticker": "CMI",
+    "type": "فروش",
+    "amount": "$15K–$50K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804434"
+   },
+   {
+    "date": "2026-11-10",
+    "member": "Kevin Hern",
+    "party": "R",
+    "ticker": "ETN",
+    "type": "فروش",
+    "amount": "$15K–$50K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-24",
+    "time": "2026-11-25T17:32+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804435"
+   },
+   {
+    "date": "2026-09-08",
+    "member": "Harriet Hageman",
+    "party": "R",
+    "ticker": "ABT",
+    "type": "خرید",
+    "amount": "$1K–$15K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-23",
+    "time": "2026-11-24T17:35+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804263"
+   },
+   {
+    "date": "2026-02-17",
+    "member": "Harriet Hageman",
+    "party": "R",
+    "ticker": "ACN",
+    "type": "فروش",
+    "amount": "$1K–$15K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-23",
+    "time": "2026-11-24T17:35+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804264"
+   },
+   {
+    "date": "2026-02-13",
+    "member": "Harriet Hageman",
+    "party": "R",
+    "ticker": "ACN",
+    "type": "خرید",
+    "amount": "$1K–$15K",
+    "chamber": "مجلس نمایندگان",
+    "filed": "2026-11-23",
+    "time": "2026-11-24T17:35+03:30",
+    "link": "https://www.capitoltrades.com/trades/20003804268"
+   }
+  ],
+  "congress_at": "2026-11-28T20:15+03:30",
+  "funds": [
+   {
+    "manager": "Warren Buffett",
+    "fund": "Berkshire Hathaway",
+    "quarter": "Q3 2026",
+    "move": "کاهش",
+    "ticker": "BAC",
+    "note": "۶٪ کاهش سهم · ۰٫۵٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Bill Ackman",
+    "fund": "Pershing Square Capital Management",
+    "quarter": "Q3 2026",
+    "move": "کاهش",
+    "ticker": "MSFT",
+    "note": "۳۵٪ کاهش سهم · ۳٫۶٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Seth Klarman",
+    "fund": "Baupost Group",
+    "quarter": "Q3 2026",
+    "move": "خرید جدید",
+    "ticker": "HONA",
+    "note": "۳٫۵٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Li Lu",
+    "fund": "Himalaya Capital Management",
+    "quarter": "Q3 2026",
+    "move": "افزایش",
+    "ticker": "PDD",
+    "note": "۹٪ افزایش سهم · ۲٫۱٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Mohnish Pabrai",
+    "fund": "Pabrai Investments",
+    "quarter": "Q3 2026",
+    "move": "کاهش",
+    "ticker": "AMR",
+    "note": "۶۷٪ کاهش سهم · ۱۶٫۱٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "David Tepper",
+    "fund": "Appaloosa Management",
+    "quarter": "Q3 2026",
+    "move": "افزایش",
+    "ticker": "SPCX",
+    "note": "۱۶۲۶٪ افزایش سهم · ۶٫۹٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Carl Icahn",
+    "fund": "Icahn Capital Management",
+    "quarter": "Q3 2026",
+    "move": "افزایش",
+    "ticker": "IEP",
+    "note": "۷٪ افزایش سهم · ۲٫۹٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Chuck Akre",
+    "fund": "Akre Capital Management",
+    "quarter": "Q3 2026",
+    "move": "فروش کامل",
+    "ticker": "ABNB",
+    "note": "۳٫۳٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Terry Smith",
+    "fund": "Fundsmith",
+    "quarter": "Q3 2026",
+    "move": "افزایش",
+    "ticker": "VEEV",
+    "note": "۲۳۱٪ افزایش سهم · ۴٫۲٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Bill Nygren",
+    "fund": "Oakmark Funds",
+    "quarter": "Q3 2026",
+    "move": "افزایش",
+    "ticker": "META",
+    "note": "۵۲۱۱۳٪ افزایش سهم · ۲٫۳٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Prem Watsa",
+    "fund": "Fairfax Financial Holdings",
+    "quarter": "Q3 2026",
+    "move": "خرید جدید",
+    "ticker": "EQX",
+    "note": "۲۴٫۵٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   },
+   {
+    "manager": "Chris Hohn",
+    "fund": "TCI Fund Management",
+    "quarter": "Q3 2026",
+    "move": "افزایش",
+    "ticker": "MLM",
+    "note": "۳۷٪ افزایش سهم · ۰٫۵٪ سبد",
+    "link": "https://www.dataroma.com/m/allact.php?typ=a"
+   }
+  ],
+  "funds_at": "2026-11-28T20:15+03:30",
+  "etf": [
+   {
+    "date": "2026-11-27",
+    "asset": "BTC",
+    "net_musd": -389.0
+   },
+   {
+    "date": "2026-11-25",
+    "asset": "BTC",
+    "net_musd": -453.0
+   },
+   {
+    "date": "2026-11-24",
+    "asset": "BTC",
+    "net_musd": -231.4
+   },
+   {
+    "date": "2026-11-23",
+    "asset": "BTC",
+    "net_musd": -569.7
+   },
+   {
+    "date": "2026-11-20",
+    "asset": "BTC",
+    "net_musd": -669.2
+   },
+   {
+    "date": "2026-11-19",
+    "asset": "BTC",
+    "net_musd": -582.3
+   },
+   {
+    "date": "2026-11-27",
+    "asset": "ETH",
+    "net_musd": -69.4
+   },
+   {
+    "date": "2026-11-25",
+    "asset": "ETH",
+    "net_musd": -68.5
+   },
+   {
+    "date": "2026-11-24",
+    "asset": "ETH",
+    "net_musd": -64.1
+   },
+   {
+    "date": "2026-11-23",
+    "asset": "ETH",
+    "net_musd": -84.9
+   },
+   {
+    "date": "2026-11-20",
+    "asset": "ETH",
+    "net_musd": -97.3
+   },
+   {
+    "date": "2026-11-19",
+    "asset": "ETH",
+    "net_musd": -131.2
+   }
+  ],
+  "etf_at": "2026-11-28T20:15+03:30",
+  "unlocks": [
+   {
+    "date": "2026-11-29",
+    "token": "FF",
+    "name": "Falcon Finance",
+    "amount": "75.0M FF",
+    "pct_supply": 2.1,
+    "usd": "$7.4M",
+    "link": "https://defillama.com/unlocks/falcon-finance"
+   },
+   {
+    "date": "2026-11-29",
+    "token": "PEARL",
+    "name": "Pearl",
+    "amount": "5.8M PEARL",
+    "pct_supply": 1.5,
+    "usd": "$9.6M",
+    "link": "https://defillama.com/unlocks"
+   },
+   {
+    "date": "2026-11-29",
+    "token": "GRVT",
+    "name": "Grvt",
+    "amount": "73.6M GRVT",
+    "pct_supply": 63.9,
+    "usd": "$9.7M",
+    "link": "https://defillama.com/unlocks/grvt"
+   },
+   {
+    "date": "2026-11-29",
+    "token": "CC",
+    "name": "Canton",
+    "amount": "104.6M CC",
+    "pct_supply": 0.3,
+    "usd": "$7.7M",
+    "link": "https://defillama.com/unlocks/canton"
+   },
+   {
+    "date": "2026-12-02",
+    "token": "M",
+    "name": "MemeCore",
+    "amount": "7.6M M",
+    "pct_supply": 0.3,
+    "usd": "$5.7M",
+    "link": "https://defillama.com/unlocks/memecore"
+   },
+   {
+    "date": "2026-12-08",
+    "token": "STABLE",
+    "name": "Stable",
+    "amount": "888.9M STABLE",
+    "pct_supply": 5.0,
+    "usd": "$22M",
+    "link": "https://defillama.com/unlocks/stable"
+   },
+   {
+    "date": "2026-12-11",
+    "token": "SOL",
+    "name": "Solana",
+    "amount": "393K SOL",
+    "pct_supply": 0.1,
+    "usd": "$28M",
+    "link": "https://defillama.com/unlocks/solana"
+   },
+   {
+    "date": "2026-12-12",
+    "token": "PUMP",
+    "name": "Pump",
+    "amount": "4.17B PUMP",
+    "pct_supply": 1.2,
+    "usd": "$11M",
+    "link": "https://defillama.com/unlocks/pump"
+   }
+  ],
+  "unlocks_at": "2026-11-28T20:15+03:30",
+  "whales": [
+   {
+    "time": "2026-11-28T13:06+03:30",
+    "asset": "BTC",
+    "amount": "7,500 BTC",
+    "usd": "$447M",
+    "from": "Binance SAFU",
+    "to": "کیف ناشناس",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/bitcoin/bb88f23e8eeab3c5fefe8a2b069ef54628a979baffd65a2ae2d0006418bafb08"
+   },
+   {
+    "time": "2026-11-28T12:21+03:30",
+    "asset": "BTC",
+    "amount": "1,890 BTC",
+    "usd": "$113M",
+    "from": "کیف ناشناس",
+    "to": "کیف ناشناس",
+    "dir": "neu",
+    "link": "https://whale-alert.io/transaction/bitcoin/af1fe3e9fcdc409d1fc4a7ea1fdfc890d5077f360c43ebc2b44149fdf68c6288"
+   },
+   {
+    "time": "2026-11-28T10:16+03:30",
+    "asset": "BTC",
+    "amount": "9,246 BTC",
+    "usd": "$554M",
+    "from": "کیف ناشناس",
+    "to": "کیف ناشناس",
+    "dir": "neu",
+    "link": "https://whale-alert.io/transaction/bitcoin/d009d5373b061e8c2a33250bd3336a5aaefd787949361c9cd39afadc3c9e482a"
+   },
+   {
+    "time": "2026-11-28T03:47+03:30",
+    "asset": "USDT",
+    "amount": "200,000,000 USDT",
+    "usd": "$200M",
+    "from": "کیف ناشناس",
+    "to": "Tether Treasury",
+    "dir": "neu",
+    "link": "https://whale-alert.io/transaction/ethereum/0x1ae511d985b5cb326344093dce9918c58542ee6e31ac26edba6d1982444aedab"
+   },
+   {
+    "time": "2026-11-28T03:43+03:30",
+    "asset": "USDT",
+    "amount": "210,236,229 USDT",
+    "usd": "$210M",
+    "from": "Binance",
+    "to": "کیف ناشناس",
+    "dir": "down",
+    "link": "https://whale-alert.io/transaction/solana/Kh52MPVNDDGjMaUroJSWbHdee6uwzffL1KoEDdhD37BKywRfYsvZuGdeGQvnXQ1sgsSBkvQqFQrnPcudebprx1q"
+   },
+   {
+    "time": "2026-11-28T03:28+03:30",
+    "asset": "USDT",
+    "amount": "200,000,000 USDT",
+    "usd": "$200M",
+    "from": "Tether Treasury",
+    "to": "Binance",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/solana/4uT5MMhJ5BymCPWqMuBF9vP6sY3ViDC5iFaHemjdf5c1MahoStU593Dvq3PGnVtuu6ZkLe4xM3fBN8Vn1WaK4gPX"
+   },
+   {
+    "time": "2026-11-28T01:17+03:30",
+    "asset": "BTC",
+    "amount": "5,357 BTC",
+    "usd": "$320M",
+    "from": "کیف ناشناس",
+    "to": "کیف ناشناس",
+    "dir": "neu",
+    "link": "https://whale-alert.io/transaction/bitcoin/e3d8275a6dc07f91f763e7a3a13a6d711e2a118e78338e50eb088ea412f552cf"
+   },
+   {
+    "time": "2026-11-28T00:13+03:30",
+    "asset": "BTC",
+    "amount": "854 BTC",
+    "usd": "$51M",
+    "from": "Coinbase Institutional",
+    "to": "کیف ناشناس",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/bitcoin/e00d38a64fdefb4ec6e48fa7e9d8353c29047b42329270aee2545089ea6ce874"
+   },
+   {
+    "time": "2026-11-28T00:03+03:30",
+    "asset": "BTC",
+    "amount": "853 BTC",
+    "usd": "$51M",
+    "from": "Coinbase Institutional",
+    "to": "کیف ناشناس",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/bitcoin/07be63999e3e79e20e24906d90f95a0036cb326c31a1d8a5b7a93245587989d5"
+   },
+   {
+    "time": "2026-11-28T00:03+03:30",
+    "asset": "BTC",
+    "amount": "853 BTC",
+    "usd": "$51M",
+    "from": "Coinbase Institutional",
+    "to": "کیف ناشناس",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/bitcoin/1c3d8e06cd598bf2ae98a90312a9d4608d0363d61d02017603c20e77730b6a5c"
+   }
+  ]
+ }
 }
