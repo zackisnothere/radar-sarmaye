@@ -405,6 +405,7 @@ def analysis(state, prices):
     dxy_tr = engine.clip(-(dxy[-1] / dxy[-21] - 1) / .03) if len(dxy) > 21 else None
     tnx_tr = engine.clip(-(tnx[-1] - tnx[-21]) / .4) if len(tnx) > 21 else None
     out = {"assets": {}, "vix": v, "fng_stocks": engine.stock_fng_from_vix(v)}
+    reg_c, reg_s = engine.regime(hist.get("BTC", [])), engine.regime(hist.get("SPX", []))
     for s, a in CFG["assets"].items():
         m = market_of(s, a); xs = hist[s]
         ext = {}
@@ -418,13 +419,14 @@ def analysis(state, prices):
             ext["macro"] = (tnx_tr, "بازده اوراق " + ("پایین اومده" if tnx_tr > 0 else "بالا رفته"))
         if m == "gold" and tnx_tr is not None:
             ext["macro"] = (round(((dxy_tr or 0) + tnx_tr) / 2, 2), "دلار و بازده واقعی")
-        sc = engine.score_asset(xs, m, ext)
+        own = engine.regime(xs) if m in ("gold", "oil", "fx", "iran") else (reg_c if m == "crypto" else reg_s)
+        sc = engine.score_asset(xs, m, ext, own.get("code"))
         sc["plan"] = engine.risk_plan(xs, sc)
         bt = engine.backtest(xs, m)
         if bt and not bt["passed"] and sc.get("value") is not None:
             sc["note"] = "بک‌تست برای این دارایی قبول نشده؛ با احتیاط نگاه کن"
         out["assets"][s] = {"market": m, "spark": [round(x, 4) for x in xs[-30:]], "score": sc, "backtest": bt}
-    out["regime"] = {"crypto": engine.regime(hist.get("BTC", [])), "stocks": engine.regime(hist.get("SPX", []))}
+    out["regime"] = {"crypto": reg_c, "stocks": reg_s}
     state["analysis_hour"] = hour
     state["analysis"] = out
     track_signals(state, out, prices)

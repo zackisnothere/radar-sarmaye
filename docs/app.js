@@ -591,7 +591,7 @@ function hubHTML(sym) {
   h += sec('چرا تکون خورد؟');
   h += a.explain ? `<div class="explain">${esc(a.explain)}</div>` : soon('توضیح حرکت امروز');
   // gauge
-  h += sec('امتیاز هاب', sc.confidence ? 'اطمینان ' + esc(sc.confidence) : '');
+  h += sec('امتیاز هاب', sc.confidence ? 'اطمینان ' + esc(sc.confidence) + (sc.conf_score != null ? ' · ' + sc.conf_score + '٪' : '') : '');
   h += `<div class="card ${earned(a) ? 'earned' : ''}"><div class="gauge-wrap">${gaugeSVG(sc.value)}
       <div class="gl" style="margin-top:4px">${esc(sc.label || 'داده ناکافی')}</div>
       <div class="row" style="margin-top:6px">${stateChip(sc)}<span class="mut" style="font-size:13px">${sc.aligned ? esc(sc.aligned) + ' لنز همسو' : ''}</span></div>

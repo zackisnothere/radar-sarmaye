@@ -15,6 +15,15 @@ WEIGHTS = {
     "fx":     {"trend": .4, "momentum": .3, "valuation": .1, "flow": 0, "sentiment": 0, "macro": .2},
     "iran":   {"trend": .4, "momentum": .3, "valuation": .3, "flow": 0, "sentiment": 0, "macro": 0},
 }
+# ضریب لنزها بر اساس فاز بازار (A2: regime-aware weighting)
+REGIME_MULT = {
+    "trend_up":   {"trend": 1.3, "momentum": 1.2, "valuation": .7},
+    "trend_down": {"trend": 1.3, "momentum": 1.1, "valuation": .7},
+    "range":      {"trend": .8, "momentum": .9, "valuation": 1.4},
+    "volatile":   {"trend": .9, "momentum": .8, "sentiment": 1.2, "macro": 1.2},
+}
+# نیمه‌عمر سیگنال هر لنز به روز (A2: signal decay)
+HALF_LIFE = {"trend": 20, "momentum": 7, "valuation": 60, "flow": 5, "sentiment": 3, "macro": 15}
 LABELS = [(50, "خرید قوی"), (15, "خرید"), (-15, "نگه‌دار"), (-50, "فروش")]
 
 
@@ -103,8 +112,24 @@ def lens_valuation(xs, market):
     return None, "داده ندارد"
 
 
-def score_asset(xs, market, ext):
-    """ext: لنزهای بیرونی {flow:(v,note), sentiment:(v,note), macro:(v,note)}"""
+def regime_weights(market, reg_code=None):
+    """وزن پایه بازار × ضریب فاز بازار، نرمال‌شده."""
+    w = dict(WEIGHTS.get(market, WEIGHTS["index"]))
+    for k, m in REGIME_MULT.get(reg_code or "", {}).items():
+        if k in w:
+            w[k] *= m
+    t = sum(w.values()) or 1
+    return {k: round(v / t, 3) for k, v in w.items()}
+
+
+def decay(v, age_days, lens):
+    if v is None or not age_days:
+        return v
+    return v * 0.5 ** (age_days / HALF_LIFE.get(lens, 10))
+
+
+def score_asset(xs, market, ext, reg_code=None):
+    """ext: لنزهای بیرونی {flow:(v,note) یا (v,note,age_days), sentiment:..., macro:...}"""
     lenses = {}
     if len(xs) >= 30:
         lenses["trend"] = lens_trend(xs)
@@ -114,16 +139,23 @@ def score_asset(xs, market, ext):
         for k in ("trend", "momentum", "valuation"):
             lenses[k] = (None, "تاریخچه کافی نیست")
     for k in ("flow", "sentiment", "macro"):
-        lenses[k] = ext.get(k, (None, "داده ندارد"))
-    w = WEIGHTS.get(market, WEIGHTS["index"])
+        e = ext.get(k, (None, "داده ندارد"))
+        v, n = e[0], e[1]
+        if len(e) > 2 and v is not None:
+            v = decay(v, e[2], k)
+            n = f"{n} ({e[2]} روز پیش)"
+        lenses[k] = (v, n)
+    w = regime_weights(market, reg_code)
     num = den = 0
     avail = [(k, v) for k, (v, _) in lenses.items() if v is not None and w.get(k, 0) > 0]
     for k, v in avail:
         num += w[k] * v; den += w[k]
-    out_l = {k: {"v": None if v is None else round(v, 2), "note": n} for k, (v, n) in lenses.items()}
+    out_l = {k: {"v": None if v is None else round(v, 2), "note": n, "w": w.get(k, 0)} for k, (v, n) in lenses.items()}
+    coverage = round(den, 2)  # سهم وزن لنزهایی که داده دارن
+    model = {"regime": reg_code or "unknown", "weights": w, "coverage": coverage}
     if len(avail) < 3 or den == 0:
         return {"value": None, "label": "داده ناکافی", "state": "insufficient", "confidence": "پایین",
-                "aligned": f"{len(avail)} لنز", "lenses": out_l}
+                "conf_score": 0, "aligned": f"{len(avail)} لنز", "lenses": out_l, "model": model}
     val = round(num / den * 100)
     label = next((lab for lim, lab in LABELS if val >= lim), "فروش قوی")
     sign = 1 if val > 0 else -1
@@ -134,10 +166,15 @@ def score_asset(xs, market, ext):
         state = "aligned_up" if sign > 0 else "aligned_down"
     else:
         state = "mixed"
+    # اطمینان = همسویی لنزها × پوشش داده × قدرت امتیاز؛ در بازار پرتلاطم ۲۰٪ کمتر
     ratio = agree / len(avail)
-    conf = "بالا" if ratio >= .8 and len(avail) >= 5 else "متوسط" if ratio >= .6 else "پایین"
-    return {"value": val, "label": label, "state": state, "confidence": conf,
-            "aligned": f"{agree} از {len(avail)}", "lenses": out_l}
+    cs = ratio * 0.5 + coverage * 0.3 + min(abs(val) / 60, 1) * 0.2
+    if reg_code == "volatile":
+        cs *= 0.8
+    cs = round(cs * 100)
+    conf = "بالا" if cs >= 75 else "متوسط" if cs >= 50 else "پایین"
+    return {"value": val, "label": label, "state": state, "confidence": conf, "conf_score": cs,
+            "aligned": f"{agree} از {len(avail)}", "lenses": out_l, "model": model}
 
 
 def risk_plan(xs, score):

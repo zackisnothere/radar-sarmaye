@@ -42,3 +42,8 @@
 ```
 
 User-private data (watchlist overrides, portfolio holdings, trade journal, pre-trade checklist answers) lives ONLY in Telegram.WebApp.CloudStorage, never in the repo.
+
+## score additions (A2 slice 1, 2026-11-28)
+- `score.conf_score` 0–100: lens agreement ×0.5 + data coverage ×0.3 + score strength ×0.2 (×0.8 in volatile regime). `confidence` label: ≥75 بالا, ≥50 متوسط.
+- `score.model` {regime, weights (regime-adjusted, normalized), coverage}.
+- `score.lenses[k].w` weight used. External lenses may carry age → exponential decay by per-lens half-life (engine.HALF_LIFE).
