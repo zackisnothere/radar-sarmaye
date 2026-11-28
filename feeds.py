@@ -66,7 +66,7 @@ def _bucket(v):
 
 
 def congress_capitol(limit=12):
-    d = _get("https://bff.capitoltrades.com/trades?per_page=100&page=1&sortBy=-pubDate").json()
+    d = _get("https://bff.capitoltrades.com/trades?pageSize=100&page=1").json()
     out, seen = [], set()
     for t in d.get("data", []):
         typ = {"buy": "خرید", "sell": "فروش"}.get(t.get("txType"))
