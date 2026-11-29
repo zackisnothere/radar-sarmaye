@@ -286,6 +286,49 @@ def calendar(now):
     return ev
 
 
+def econ_calendar(now, state=None):
+    """رویدادهای مهم اقتصادی USD/نفت با تاریخ واقعی (ForexFactory JSON رایگان)؛ در خطا لیست خالی."""
+    import re, requests
+    from datetime import datetime, timezone, timedelta as td
+    import time as _t
+    out = []
+    c = (state or {}).get("econ_cal") or {}
+    if c.get("data") and _t.time() - c.get("ts", 0) < 3 * 3600:
+        return c["data"]
+    try:
+        r = requests.get("https://nfs.faireconomy.media/ff_calendar_thisweek.json", timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+        data = r.json()
+    except Exception:
+        return c.get("data") or out
+    teh = timezone(td(hours=3, minutes=30))
+    for x in data if isinstance(data, list) else []:
+        try:
+            if x.get("impact") != "High" and "OPEC" not in str(x.get("title", "")):
+                continue
+            if x.get("country") not in ("USD", "All"):
+                continue
+            ds = str(x.get("date", ""))
+            try:
+                dt = datetime.fromisoformat(ds)
+            except Exception:
+                m = re.search(r"(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2}) (AM|PM)", ds)
+                if not m:
+                    continue
+                h = int(m.group(2)) % 12 + (12 if m.group(4) == "PM" else 0)
+                dt = datetime.fromisoformat(m.group(1)).replace(hour=h, minute=int(m.group(3)), tzinfo=teh)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            t = dt.astimezone(teh)
+            out.append({"date": t.date().isoformat(), "title": str(x["title"]) + " (آمریکا)", "market": "macro",
+                        "time": t.strftime("%H:%M") + " تهران",
+                        "forecast": x.get("forecast") or None, "previous": x.get("previous") or None})
+        except Exception:
+            continue
+    if state is not None and out:
+        state["econ_cal"] = {"ts": _t.time(), "data": out}
+    return out
+
+
 def news_items(feeds, get_feed_items, kind):
     out = []
     for f in feeds:

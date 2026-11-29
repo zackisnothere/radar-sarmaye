@@ -596,7 +596,7 @@ def build_data(state, prices, health):
                 "stocks_note": "تخمینی از شاخص VIX", "vix": an.get("vix")},
         "assets": assets, "iran": iran, "insiders": ins or [],
         "news": state.get("news", []), "library": state.get("library", []),
-        "calendar": engine.calendar(now), "scorecard": scorecard(state), "health": health,
+        "calendar": engine.calendar(now) + engine.econ_calendar(now, state), "scorecard": scorecard(state), "health": health,
         "alerts": state.get("alerts", []),
         "inbox": state.get("inbox", []),
         **fd,

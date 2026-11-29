@@ -128,7 +128,7 @@ const S = {
   prevPx: {}, checks: 0, earnedSeen: {},
 };
 const LENS = { trend: 'روند', momentum: 'مومنتوم', valuation: 'ارزش‌گذاری', flow: 'جریان پول', sentiment: 'احساسات', macro: 'کلان', risk: 'ریسک', structure: 'ساختار قیمت', classm: 'مدل ویژه بازار' };
-const MKT = { crypto: 'کریپتو', gold: 'فلزات', oil: 'نفت', stock: 'سهام', index: 'سهام', fx: 'ارز', iran: 'ایران' };
+const MKT = { crypto: 'کریپتو', gold: 'فلزات', oil: 'نفت', stock: 'سهام', index: 'سهام', fx: 'ارز', iran: 'ایران', macro: 'کلان' };
 const FILTERS = [['all', 'همه'], ['stock', 'سهام'], ['crypto', 'کریپتو'], ['gold', 'طلا'], ['oil', 'نفت'], ['fx', 'ارز و اوراق'], ['iran', 'ایران']];
 const PAL = ['#9945FF', '#14F195', '#E8B54A', '#5AA9FF', '#FF5C7A', '#B98CFF', '#7FE7C4', '#A6A1B8'];
 const monthKey = () => new Date().toISOString().slice(0, 7).replace('-', '');
