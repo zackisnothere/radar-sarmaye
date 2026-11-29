@@ -76,6 +76,22 @@ def send(text, buttons=None):
     return tg("sendMessage", **p)
 
 
+STATE_REF = {}
+
+
+def notify(text, buttons=None, big=False):
+    """پیام‌ها در «اعلان‌ها»ی اپ ثبت می‌شن؛ فقط تغییرات خیلی بزرگ به تلگرام می‌رن (خواسته مسیح، ۸ آذر ۱۴۰۵)."""
+    st = STATE_REF.get("s")
+    if st is not None:
+        import re as _re
+        inbox = st.setdefault("inbox", [])
+        inbox.insert(0, {"time": datetime.now(TEHRAN).isoformat(timespec="minutes"),
+                         "text": _re.sub(r"<[^>]+>", "", text), "big": big})
+        st["inbox"] = inbox[:60]
+    if big:
+        send(text, buttons)
+
+
 def chart_btn(sym):
     a = CFG["assets"].get(sym, {})
     tv = a.get("chart")
@@ -271,8 +287,8 @@ def check_alerts(state, prices):
         hit = (a["dir"] == "above" and p >= a["level"]) or (a["dir"] == "below" and p <= a["level"])
         if hit:
             name = CFG["assets"][a["sym"]]["name"]
-            send(f"🔔 <b>آلارم قیمت — {name}</b>\nقیمت {fmt_price(p)} دلار شد و از سطح "
-                 f"{fmt_price(a['level'])} {'بالا رفت' if a['dir']=='above' else 'پایین اومد'}.", chart_btn(a["sym"]))
+            notify(f"🔔 <b>آلارم قیمت — {name}</b>\nقیمت {fmt_price(p)} دلار شد و از سطح "
+                 f"{fmt_price(a['level'])} {'بالا رفت' if a['dir']=='above' else 'پایین اومد'}.", chart_btn(a["sym"]), big=True)
         else:
             keep.append(a)
     state["alerts"] = keep
@@ -289,15 +305,15 @@ def check_alerts(state, prices):
             key = f"{s}:{'up' if c > 0 else 'down'}"
             if sent.get(key) != today:
                 sent[key] = today
-                send(f"⚡️ <b>حرکت شدید — {CFG['assets'][s]['name']}</b>\n{fmt_price(v['price'])} دلار  {fmt_pct(c)} در ۲۴ ساعت",
-                     chart_btn(s))
+                notify(f"⚡️ <b>حرکت شدید — {CFG['assets'][s]['name']}</b>\n{fmt_price(v['price'])} دلار  {fmt_pct(c)} در ۲۴ ساعت",
+                     chart_btn(s), big=abs(c) >= 2 * lim)
 
     # ترس و طمع
     v, _ = get_fng()
     if v is not None:
         zone = "fear" if v <= CFG["fear_greed"]["extreme_fear"] else "greed" if v >= CFG["fear_greed"]["extreme_greed"] else "mid"
         if zone != state.get("fng_zone") and zone != "mid":
-            send(f"🧭 <b>ترس و طمع کریپتو: {fa(v)} ({fng_label(v)})</b>\n"
+            notify(f"🧭 <b>ترس و طمع کریپتو: {fa(v)} ({fng_label(v)})</b>\n"
                  + ("بازار در ترس شدیده؛ تاریخاً گاهی محدوده جمع‌آوری بوده." if zone == "fear"
                     else "بازار در طمع شدیده؛ ریسک اصلاح بالاتره."))
         state["fng_zone"] = zone
@@ -347,7 +363,7 @@ def send_digest(state, prices):
         parts += ["", "<b>📚 مطالب تازه</b>"] + new[:8]
     alerts = state.get("alerts", [])
     parts += ["", f"🔔 آلارم‌های فعال: {fa(len(alerts))}", "⚠️ سیگنال‌اند، نه توصیه خرید و فروش."]
-    send("\n".join(parts))
+    notify("\n".join(parts))
 
 
 def health_check(state, health):
@@ -355,7 +371,7 @@ def health_check(state, health):
     prev = set(state.get("bad_sources", []))
     newly = [b for b in bad if b not in prev]
     if newly:
-        send("⚠️ این منابع الان جواب ندادن: " + "، ".join(newly) + "\nداده‌شون «ناموجود» نشون داده می‌شه.")
+        notify("⚠️ این منابع الان جواب ندادن: " + "، ".join(newly) + "\nداده‌شون «ناموجود» نشون داده می‌شه.")
     state["bad_sources"] = bad
 
 
@@ -465,8 +481,9 @@ def track_signals(state, an, prices):
         if lab and lab != last.get(s) and lab in ("خرید", "خرید قوی", "فروش", "فروش قوی") and p and not first:
             log.append({"date": today.isoformat(), "sym": s, "label": lab, "price": p})
             name = CFG["assets"][s]["name"]
-            send(f"🎯 <b>سیگنال جدید — {name}</b>\nامتیاز رادار: {fa(d['score']['value'])} ({lab})، "
-                 f"{fa(d['score']['aligned'])} لنز همسو، اطمینان {d['score']['confidence']}\n⚠️ سیگنال‌ه، نه توصیه.", chart_btn(s))
+            notify(f"🎯 <b>سیگنال جدید — {name}</b>\nامتیاز رادار: {fa(d['score']['value'])} ({lab})، "
+                 f"{fa(d['score']['aligned'])} لنز همسو، اطمینان {d['score']['confidence']}\n⚠️ سیگنال‌ه، نه توصیه.", chart_btn(s),
+                   big=lab in ("خرید قوی", "فروش قوی"))
         if lab:
             last[s] = lab
     for e in log:
@@ -552,6 +569,7 @@ def build_data(state, prices, health):
         "news": state.get("news", []), "library": state.get("library", []),
         "calendar": engine.calendar(now), "scorecard": scorecard(state), "health": health,
         "alerts": state.get("alerts", []),
+        "inbox": state.get("inbox", []),
         **fd,
         "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش.",
         "digest": {"title": "خلاصه‌ی بازار", "time": now.isoformat(timespec="minutes"),
@@ -565,6 +583,7 @@ def build_data(state, prices, health):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     state = load_state()
+    STATE_REF["s"] = state
     prices, health = get_prices()
     handle_commands(state, prices)
     if mode == "digest":

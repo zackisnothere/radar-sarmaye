@@ -136,7 +136,9 @@ const monthKey = () => new Date().toISOString().slice(0, 7).replace('-', '');
 /* ---------------- data loading ---------------- */
 const isSchema = d => d && d.assets && Object.values(d.assets).some(a => a && a.score);
 async function fetchJSON(u) { try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+async function loadChangelog() { const c = await fetchJSON('./changelog.json'); if (Array.isArray(c)) { S.changelog = c; } }
 async function loadData() {
+  await loadChangelog();
   const live = await fetchJSON('./data.json');
   if (isSchema(live)) { live._src = 'live'; return live; }
   const sample = await fetchJSON('./sample.json');
@@ -341,6 +343,12 @@ function viewToday() {
     <div class="between"><div class="row"><span class="h2">${esc((dg && dg.title) || 'خلاصه‌ی صبح')}</span>${dg && dg.bias ? `<span class="chip warn">${esc(dg.bias)}</span>` : ''}</div>${dg ? age(dg.time, 24 * 60) : ''}</div>
     ${dg && dg.lines ? `<div class="lines">${dg.lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '<div class="note">خلاصه‌ی صبح هنوز ساخته نشده؛ ساعت ۸ صبح به وقت تهران می‌رسد.</div>'}
   </div>`;
+  const ib = (d.inbox || []).slice(0, 8);
+  h += `<div class="card"><div class="between"><span class="h2">اعلان‌ها</span><span class="chip">${ib.length ? faS(String(ib.length)) : '۰'}</span></div>
+    ${ib.length ? `<div class="list">${ib.map(n => `<div class="it"><div class="main"><div style="white-space:pre-line;font-size:13px">${n.big ? '🔴 ' : ''}${esc(n.text.length > 280 ? n.text.slice(0, 280) + '…' : n.text)}</div><div class="micro">${age(n.time, 24 * 60)}</div></div></div>`).join('')}</div>` : '<div class="note">اعلان تازه‌ای نیست. فقط تغییرات خیلی بزرگ به تلگرام هم فرستاده می‌شن.</div>'}
+  </div>`;
+  const cl = (S.changelog || []).slice(0, 5);
+  if (cl.length) h += `<div class="card"><div class="h2">تازه‌های اپ</div><div class="list">${cl.map(c => `<div class="it"><div class="main"><div style="font-size:13px">${esc(c.text)}</div><div class="micro">${esc(c.date || '')}</div></div></div>`).join('')}</div></div>`;
   const rk = regimeKey(d.regime);
   h += `<div class="card"><div class="between"><span class="lbl">وضعیت بازار</span>${provPill()}</div>
     <div class="h1" style="margin-top:2px">${esc((d.regime && d.regime.label) || 'نامشخص')}</div>
