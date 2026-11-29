@@ -313,6 +313,38 @@ def signals(insiders, cong, wh, etf, fnd, limit=20):
     return s[:limit]
 
 
+MACRO_SERIES = [
+    ("T10Y2Y", "شیب منحنی بازده (۱۰س−۲س)", "٪", "هشدار رکود اگر منفی"),
+    ("DGS10", "بازده اوراق ۱۰ساله آمریکا", "٪", "هزینه‌ی پول؛ بالا = فشار روی سهام و طلا"),
+    ("DFII10", "بازده واقعی ۱۰ساله", "٪", "دشمن طلا؛ بالا = فشار روی طلا"),
+    ("BAMLH0A0HYM2", "اسپرد اوراق پرریسک", "٪", "بالا = ترس اعتباری"),
+    ("UNRATE", "نرخ بیکاری", "٪", "ماهانه"),
+    ("WALCL", "ترازنامه‌ی فدرال رزرو", "میلیون$", "رشد = نقدینگی بیشتر"),
+    ("M2SL", "حجم پول M2", "میلیارد$", "ماهانه"),
+]
+
+
+def macro():
+    """داشبورد کلان از FRED (CSV رایگان بدون کلید)؛ هر سری مستقل است."""
+    out = []
+    for sid, name, unit, note in MACRO_SERIES:
+        try:
+            r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd=2025-01-01", headers={"User-Agent": "curl/8.5.0"}, timeout=15)
+            r.raise_for_status()
+            rows = [l.split(",") for l in r.text.strip().splitlines()[1:]]
+            rows = [(d, float(v)) for d, v in rows if v not in ("", ".")]
+            if len(rows) < 3:
+                continue
+            last, prev = rows[-1], rows[-2]
+            ago = rows[-22] if len(rows) > 22 else rows[0]
+            out.append({"id": sid, "name": name, "unit": unit, "note": note, "date": last[0], "value": last[1],
+                        "chg": round(last[1] - prev[1], 3), "chg_period": round(last[1] - ago[1], 3),
+                        "spark": [v for _, v in rows[-40:]]})
+        except Exception:
+            continue
+    return out or None
+
+
 def collect(state, insiders, health):
     """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
     now = datetime.now(TEHRAN)
@@ -320,7 +352,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -331,8 +363,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -348,5 +380,6 @@ def collect(state, insiders, health):
         "funds": cache.get("funds") or [],
         "crypto_flows": cf,
         "unlocks": cache.get("unlocks") or [],
+        "macro": cache.get("macro") or [],
         "signals": signals(insiders, cache.get("congress"), cache.get("whales"), etf, cache.get("funds")),
     }

@@ -553,6 +553,9 @@ const KIND = [['all', 'همه'], ['macro', 'کلان'], ['earnings', 'سود ش�
 function viewCal() {
   const cal = (S.data.calendar || []).filter(e => S.calFilter === 'all' || e.kind === S.calFilter).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">تقویم</span><span class="micro">به وقت محلی رویداد</span></div>`;
+  const mc = S.data.macro || [];
+  h += sec('داشبورد کلان آمریکا', 'FRED');
+  h += mc.length ? `<div class="card list">${mc.map(m => { const big = Math.abs(m.value) >= 1000; const f = x => faS(big ? Math.round(x).toLocaleString('en-US') : (+x).toFixed(2)); const c = m.chg_period; return `<div class="it"><div class="main"><div>${esc(m.name)}</div><div class="micro">${esc(m.note)} · ${esc(m.date)}</div></div><div style="width:64px">${sparkSVG(m.spark, 64, 24)}</div><div class="end"><span class="num" dir="ltr" style="font-weight:700">${f(m.value)}${big ? '' : '٪'}</span><div class="micro num ${c >= 0 ? 'up' : 'down'}" dir="ltr">${c >= 0 ? '▲' : '▼'} ${f(Math.abs(c))} (ماه)</div></div></div>`; }).join('')}</div>` : `<div class="card empty">داده‌ی کلان ناموجود</div>`;
   h += `<div class="seg" id="calSeg" style="margin-bottom:14px">${KIND.map(([k, l]) => `<button data-k="${k}" class="${S.calFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (!cal.length) return h + `<div class="card empty">رویدادی در این دسته نیست.</div>` + disclaimer();
   const by = {}; cal.forEach(e => (by[e.date] = by[e.date] || []).push(e));
