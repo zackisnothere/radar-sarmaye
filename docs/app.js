@@ -589,6 +589,14 @@ const SITES_EXTRA = {
   'نامه‌ها و یادگیری': [['Buffett (CNBC)', 'https://buffett.cnbc.com'], ['Bridgewater', 'https://www.bridgewater.com/research-and-insights'], ['GMO', 'https://www.gmo.com/americas/research-library/'], ['AQR', 'https://www.aqr.com/Insights'], ['Damodaran Data', 'https://pages.stern.nyu.edu/~adamodar/'], ['Farnam Street', 'https://fs.blog'], ['Bogleheads Wiki', 'https://www.bogleheads.org/wiki/Main_Page'], ['CFI', 'https://corporatefinanceinstitute.com'], ['CFA Institute', 'https://www.cfainstitute.org'], ['Investor.gov', 'https://www.investor.gov'], ['CSInvesting', 'https://csinvesting.org'], ['Columbia Value Investing', 'https://www8.gsb.columbia.edu/valueinvesting/'], ['a16z', 'https://a16z.com'], ['ARK Research', 'https://www.ark-invest.com/research'], ['Of Dollars and Data', 'https://ofdollarsanddata.com'], ['A Wealth of Common Sense', 'https://awealthofcommonsense.com'], ['The Irrelevant Investor', 'https://theirrelevantinvestor.com'], ['Visual Capitalist', 'https://www.visualcapitalist.com']]
 };
 SITES.forEach(x => { (SITES_EXTRA[x.g] || []).forEach(e => x.s.push(e)); });
+/* A7 forum-sourced additions (Reddit/Bogleheads/HN/fintwit) */
+const SITES_FORUM = {
+  'نمودار و داده‌ی بازار': [['StockCharts', 'https://stockcharts.com'], ['Barchart', 'https://www.barchart.com'], ['Simply Wall St', 'https://simplywall.st'], ['OptionStrat', 'https://optionstrat.com'], ['Finbox', 'https://finbox.com'], ['CBOE', 'https://www.cboe.com/tradable_products/vix/']],
+  'کریپتو و آن‌چین': [['Mempool.space', 'https://mempool.space'], ['Bitbo Charts', 'https://charts.bitbo.io'], ['Coinalyze', 'https://coinalyze.net'], ['L2Beat', 'https://l2beat.com']],
+  'کلان، نفت و طلا': [['Kitco', 'https://www.kitco.com'], ['OilPrice', 'https://oilprice.com'], ['TreasuryDirect', 'https://www.treasurydirect.gov'], ['Treasury Yields', 'https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics']],
+  'بازار ایران': [['Sahamyab', 'https://sahamyab.com']]
+};
+SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const SUGS = ['الان بیت‌کوین بخرم یا صبر کنم؟', 'حباب سکه امروز چقدره؟', 'چرا نفت امروز ریخت؟', 'سبد من بیش از حد طلاست؟', 'هفته‌ی بعد چه رویدادهایی مهمه؟'];
 function viewAsk() {
   const groups = (S.data && S.data.sites) || SITES.map(x => ({ group: x.g, items: x.s.map(([name, url]) => ({ name, url })) }));
