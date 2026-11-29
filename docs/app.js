@@ -689,6 +689,11 @@ function hubHTML(sym) {
   const fund = L2.fundamentals || (['stock', 'index'].includes(a.market) ? 'https://stockanalysis.com' : 'https://www.macrotrends.net');
   h += sec('منابع بیشتر');
   h += `<div class="links">${a.chart ? `<button data-link="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.chart)}">TradingView</button>` : ''}<button data-link="${esc(fund)}">بنیادی (${/stockanalysis/.test(fund) ? 'StockAnalysis' : 'Macrotrends'})</button><button data-link="https://www.morningstar.com/search?query=${encodeURIComponent(sym)}">Morningstar</button><button data-link="https://app.koyfin.com/">Koyfin</button></div>`;
+  if (['stock', 'index'].includes(a.market)) {
+    const q = encodeURIComponent(sym);
+    const dl = [['Finviz', 'https://finviz.com/quote.ashx?t=' + q], ['OpenInsider', 'https://openinsider.com/search?q=' + q], ['Dataroma', 'https://www.dataroma.com/m/stock.php?sym=' + q], ['Capitol Trades', 'https://www.capitoltrades.com/trades?q=' + q], ['SEC EDGAR', 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + q], ['Macrotrends', 'https://www.macrotrends.net/stocks/charts/' + q + '/x/stock-price-history'], ['Stern/Damodaran', 'https://pages.stern.nyu.edu/~adamodar/'], ['ValueInvestorsClub', 'https://valueinvestorsclub.com/']];
+    h += `<div class="links">${dl.map(([n, u]) => `<button data-link="${esc(u)}">${n}</button>`).join('')}</div>`;
+  }
   h += `<div class="btns" style="margin-top:18px">${a.chart ? `<button class="btn wide primary" data-link="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.chart)}">باز کردن نمودار در TradingView</button>` : ''}
     <button class="btn" data-act="holding" data-sym="${sym}">افزودن به سبد</button><button class="btn" data-act="checklist" data-sym="${sym}">ژورنال این معامله</button>
     <button class="btn wide" data-act="paper" data-sym="${sym}">معامله‌ی کاغذی</button></div>`;
