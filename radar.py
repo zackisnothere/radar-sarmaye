@@ -441,6 +441,11 @@ def analysis(state, prices):
         out["portfolio"] = _pf(hist)
     except Exception:
         out["portfolio"] = None
+    try:
+        from analytics.models.evaluation import scorecard as _scd
+        out["scorecard"] = _scd({k: v for k, v in hist.items() if v}, {k: v["market"] for k, v in out["assets"].items()})
+    except Exception:
+        out["scorecard"] = None
     out["regime"] = {"crypto": reg_c, "stocks": reg_s}
     state["analysis_hour"] = hour
     state["analysis"] = out

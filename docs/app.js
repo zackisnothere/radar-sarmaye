@@ -586,6 +586,12 @@ function viewAsk() {
   h += `<div class="card askbox"><textarea id="askTxt" maxlength="600" placeholder="مثلاً: با ۵۰۰ دلار الان طلا بخرم یا نقره؟"></textarea>
     <div class="sugs">${SUGS.map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <button class="btn primary" data-act="ask" style="width:100%;margin-top:12px">پرسیدن در ربات</button></div>`;
+  const SCD = S.data && S.data.scorecard;
+  h += sec('کارنامه مدل‌ها', 'بک‌تست walk-forward');
+  if (SCD && SCD.models && SCD.models.length) {
+    h += SCD.models.map(m => `<div class="card"><div class="between"><b>${esc(m.label)}</b><span class="mut">${esc(m.grade)}</span></div>
+      <div class="note">${SCD.horizons.map(z => `${fa(z)} روزه: درستی ${fa(Math.round((m['hit' + z] || 0) * 100))}٪ · میانگین ${fa(((m['avg' + z] || 0) * 100).toFixed(2))}٪ (${fa(m['n' + z])} سیگنال)`).join('<br>')}</div></div>`).join('') + `<div class="note">${esc(SCD.note)}</div>`;
+  } else h += `<div class="card"><span class="mut">ناموجود</span></div>`;
   h += sec('یادگیری', `${fa(total)} سایت در ${fa(groups.length)} دسته`);
   h += groups.map(g => `<div class="card"><div class="lbl" style="color:var(--t1);font-weight:700">${esc(g.group)}</div><div class="sites">${g.items.map(i => `<button data-link="${esc(i.url)}">${esc(i.name)}</button>`).join('')}</div></div>`).join('');
   return h + disclaimer();
