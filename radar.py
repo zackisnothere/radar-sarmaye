@@ -581,7 +581,7 @@ def build_data(state, prices, health):
         fd = feeds.collect(state, ins, health)
     except Exception as e:
         print("feeds", e)
-        fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "macro": [], "signals": []}
+        fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "macro": [], "earnings": [], "signals": []}
     if now.minute < 10 or "news" not in state:
         state["news"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "news")
         state["library"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "library")

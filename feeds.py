@@ -345,6 +345,32 @@ def macro():
     return out or None
 
 
+def earnings(days=10, top=12):
+    """گزارش سود ۱۰ روز آینده‌ی بزرگ‌ترین شرکت‌ها (Nasdaq، رایگان)."""
+    out, ok = [], False
+    for i in range(days):
+        d = (datetime.now(timezone.utc) + timedelta(days=i)).date()
+        if d.weekday() >= 5:
+            continue
+        try:
+            r = requests.get(f"https://api.nasdaq.com/api/calendar/earnings?date={d.isoformat()}", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            rows = (r.json().get("data") or {}).get("rows") or []
+            ok = True
+        except Exception:
+            continue
+        day = []
+        for x in rows:
+            try:
+                cap = float(re.sub(r"[^0-9.]", "", x.get("marketCap") or "") or 0)
+            except Exception:
+                cap = 0
+            if cap >= 5e10:
+                day.append({"date": d.isoformat(), "symbol": x.get("symbol"), "name": x.get("name"), "cap_b": round(cap / 1e9),
+                            "eps": x.get("epsForecast") or None, "time": {"time-pre-market": "قبل از بازار", "time-after-hours": "بعد از بازار"}.get(x.get("time"))})
+        out += sorted(day, key=lambda e: -e["cap_b"])[:top]
+    return out if ok else None
+
+
 def collect(state, insiders, health):
     """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
     now = datetime.now(TEHRAN)
@@ -352,7 +378,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -363,8 +389,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -381,5 +407,6 @@ def collect(state, insiders, health):
         "crypto_flows": cf,
         "unlocks": cache.get("unlocks") or [],
         "macro": cache.get("macro") or [],
+        "earnings": cache.get("earnings") or [],
         "signals": signals(insiders, cache.get("congress"), cache.get("whales"), etf, cache.get("funds")),
     }

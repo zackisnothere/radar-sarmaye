@@ -557,6 +557,9 @@ function viewCal() {
   const mc = S.data.macro || [];
   h += sec('داشبورد کلان آمریکا', 'FRED');
   h += mc.length ? `<div class="card list">${mc.map(m => { const big = Math.abs(m.value) >= 1000; const f = x => faS(big ? Math.round(x).toLocaleString('en-US') : (+x).toFixed(2)); const c = m.chg_period; return `<div class="it"><div class="main"><div>${esc(m.name)}</div><div class="micro">${esc(m.note)} · ${esc(m.date)}</div></div><div style="width:64px">${sparkSVG(m.spark, 64, 24)}</div><div class="end"><span class="num" dir="ltr" style="font-weight:700">${f(m.value)}${big ? '' : '٪'}</span><div class="micro num ${c >= 0 ? 'up' : 'down'}" dir="ltr">${c >= 0 ? '▲' : '▼'} ${f(Math.abs(c))} (ماه)</div></div></div>`; }).join('')}</div>` : `<div class="card empty">داده‌ی کلان ناموجود</div>`;
+  const er = S.data.earnings || [];
+  h += sec('گزارش سود غول‌ها (۱۰ روز آینده)', 'Nasdaq');
+  h += er.length ? `<div class="card list">${er.map(e => `<div class="it"><div class="main"><div>${esc(e.symbol)} · ${esc(e.name)}</div><div class="micro">${jdate(e.date, { day: 'numeric', month: 'long' })}${e.time ? ' · ' + e.time : ''} · ارزش ${fa(e.cap_b)} میلیارد$</div></div><div class="end num" dir="ltr">${e.eps ? 'EPS ' + esc(e.eps) : 'ناموجود'}</div></div>`).join('')}</div>` : `<div class="card empty">ناموجود</div>`;
   h += `<div class="seg" id="calSeg" style="margin-bottom:14px">${KIND.map(([k, l]) => `<button data-k="${k}" class="${S.calFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (!cal.length) return h + `<div class="card empty">رویدادی در این دسته نیست.</div>` + disclaimer();
   const by = {}; cal.forEach(e => (by[e.date] = by[e.date] || []).push(e));
