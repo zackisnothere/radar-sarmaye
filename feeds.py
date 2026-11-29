@@ -371,6 +371,30 @@ def earnings(days=10, top=12):
     return out if ok else None
 
 
+SECTORS = [("XLK", "فناوری"), ("XLF", "مالی"), ("XLE", "انرژی"), ("XLV", "سلامت"), ("XLY", "مصرفی غیرضروری"), ("XLP", "کالای اساسی"),
+           ("XLI", "صنعتی"), ("XLB", "مواد"), ("XLU", "خدمات شهری"), ("XLRE", "املاک"), ("XLC", "ارتباطات")]
+
+
+def sectors():
+    """نقشه‌ی بخش‌های S&P (ETFهای SPDR): بازده ۱ روز/۵ روز/۱ ماه و موقعیت نسبت به MA50؛ پهنای بازار = سهم بخش‌های بالای MA50."""
+    out = []
+    for sym, fa_name in SECTORS:
+        try:
+            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "6mo", "interval": "1d"}, headers=UA, timeout=15)
+            c = [x for x in r.json()["chart"]["result"][0]["indicators"]["quote"][0]["close"] if x]
+            if len(c) < 50:
+                continue
+            ma50 = sum(c[-50:]) / 50
+            out.append({"symbol": sym, "name": fa_name, "price": round(c[-1], 2),
+                        "d1": round((c[-1] / c[-2] - 1) * 100, 2), "d5": round((c[-1] / c[-6] - 1) * 100, 2),
+                        "m1": round((c[-1] / c[-22] - 1) * 100, 2), "above_ma50": c[-1] > ma50})
+        except Exception:
+            continue
+    if len(out) < 6:
+        return None
+    return {"items": out, "breadth": round(100 * sum(1 for x in out if x["above_ma50"]) / len(out))}
+
+
 def collect(state, insiders, health):
     """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
     now = datetime.now(TEHRAN)
@@ -378,7 +402,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -389,8 +413,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -408,5 +432,6 @@ def collect(state, insiders, health):
         "unlocks": cache.get("unlocks") or [],
         "macro": cache.get("macro") or [],
         "earnings": cache.get("earnings") or [],
+        "sectors": cache.get("sectors"),
         "signals": signals(insiders, cache.get("congress"), cache.get("whales"), etf, cache.get("funds")),
     }
