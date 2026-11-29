@@ -470,6 +470,10 @@ def analysis(state, prices):
     state["analysis_hour"] = hour
     state["analysis"] = out
     track_signals(state, out, prices)
+    try:
+        tech_alerts(state, hist)
+    except Exception as e:
+        print("tech alerts", e)
     return out
 
 
@@ -497,6 +501,22 @@ def self_review(state, mc):
         notify("🧪 مرور ماهانه مدل‌ها: " + "؛ ".join(f"{l['label']}: {l['grade']}{(' ' + l['delta']) if l['delta'] else ''}" for l in lines))
     return {"month": ym, "rows": lines, "compared_with": prev[-1] if prev else None}
 
+
+def tech_alerts(state, hist):
+    """هشدار تکنیکال: هر رویداد در هر روز یک بار؛ فقط در صندوق اعلان‌ها."""
+    from analytics.models.techalerts import events
+    today = datetime.now(TEHRAN).strftime("%Y-%m-%d")
+    sent = state.setdefault("tech_sent", {})
+    for k in [k for k, v in sent.items() if v != today]:
+        sent.pop(k)
+    for s, xs in hist.items():
+        if CFG["assets"][s].get("type") in ("fx",) or s in ("DXY", "US10Y"):
+            continue
+        for code, txt in events(xs):
+            key = f"{s}:{code}"
+            if sent.get(key) != today:
+                sent[key] = today
+                notify(f"📐 <b>{CFG['assets'][s]['name']}</b> — {txt}", chart_btn(s))
 
 def track_signals(state, an, prices):
     """کارنامه: هر تغییر برچسب به خرید/فروش ثبت و ۵ روز بعد ارزیابی می‌شه (حتی اشتباه‌ها)."""
