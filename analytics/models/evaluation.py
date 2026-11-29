@@ -1,6 +1,7 @@
 """Scorecard: هر لنز/مدل چقدر در گذشته درست گفته؟ (بک‌تست walk-forward روی همه دارایی‌ها)"""
 import statistics as st
 import engine
+from analytics.models.structure import lens_structure
 
 START = 210
 HZ = (5, 20)
@@ -14,7 +15,11 @@ def _signals(xs):
         t, _ = engine.lens_trend(seg); m, _ = engine.lens_momentum(seg)
         if t is None or m is None:
             continue
-        out.append((i, {"trend": t * 100, "momentum": m * 100, "combo": (t * .55 + m * .45) * 100}))
+        try:
+            s_, _ = lens_structure(seg, "")
+        except Exception:
+            s_ = None
+        out.append((i, {**({"structure": s_ * 100} if s_ is not None else {}), **{"trend": t * 100, "momentum": m * 100, "combo": (t * .55 + m * .45) * 100}}))
     return out
 
 
@@ -33,7 +38,7 @@ def scorecard(hist, markets):
                     a = acc.setdefault(name, {}).setdefault(h, [])
                     a.append(r)
     models = []
-    labels = {"trend": "روند (میانگین‌ها)", "momentum": "مومنتوم (RSI و بازده)", "combo": "ترکیبی (امتیاز اصلی)"}
+    labels = {"trend": "روند (میانگین‌ها)", "momentum": "مومنتوم (RSI و بازده)", "structure": "ساختار قیمت (سقف/کف)", "combo": "ترکیبی (امتیاز اصلی)"}
     for name, byh in acc.items():
         row = {"model": name, "label": labels.get(name, name)}
         for h, rs in byh.items():
@@ -43,5 +48,6 @@ def scorecard(hist, markets):
         row["grade"] = ("خوب" if row.get("hit20", 0) >= .56 and row.get("avg20", 0) > 0
                         else "ضعیف" if row.get("hit20", 0) < .5 or row.get("avg20", 0) < 0 else "متوسط")
         models.append(row)
+    models.sort(key=lambda r: -r.get("avg20", 0))
     return {"models": models, "horizons": list(HZ),
             "note": "سیگنال‌ها فقط وقتی شمرده شدن که |امتیاز| ≥ ۱۵؛ فروش = شکست اگر قیمت بالا رفته. گذشته تضمین آینده نیست."}
