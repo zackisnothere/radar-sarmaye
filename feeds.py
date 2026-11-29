@@ -342,6 +342,19 @@ def macro():
                         "spark": [v for _, v in rows[-40:]]})
         except Exception:
             continue
+    try:  # عرضه‌ی کل استیبل‌کوین‌ها (DefiLlama، رایگان)
+        r = requests.get("https://stablecoins.llama.fi/stablecoins?includePrices=false", headers={"User-Agent": "curl/8.5.0"}, timeout=20)
+        r.raise_for_status()
+        pa = [a for a in r.json()["peggedAssets"] if a.get("pegType") == "peggedUSD"]
+        g = lambda k: sum((a.get(k) or {}).get("peggedUSD") or 0 for a in pa) / 1e9
+        now, d1, w1, m1 = g("circulating"), g("circulatingPrevDay"), g("circulatingPrevWeek"), g("circulatingPrevMonth")
+        if now > 0 and m1 > 0:
+            out.append({"id": "STABLES", "name": "عرضه‌ی استیبل‌کوین‌ها", "unit": "میلیارد$", "note": "افزایش = نقدینگی تازه آماده‌ی ورود به کریپتو",
+                        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "value": round(now, 1),
+                        "chg": round(now - d1, 2), "chg_period": round(now - m1, 2),
+                        "spark": [round(m1, 1), round(w1, 1), round(d1, 1), round(now, 1)]})
+    except Exception:
+        pass
     return out or None
 
 
