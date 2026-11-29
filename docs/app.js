@@ -536,6 +536,7 @@ function viewFolio() {
   const mJ = S.journal.filter(j => j.date && j.date.slice(0, 7).replace('-', '') === monthKey());
   h += sec('مرور ماهانه', JDF({ month: 'long', year: 'numeric' }).format(new Date()));
   h += `<div class="card"><div class="grid3"><div class="kv"><div class="k">معامله</div><div class="v">${fa(mJ.length)}</div></div><div class="kv"><div class="k">با حد ضرر</div><div class="v">${mJ.length ? fa(Math.round(mJ.filter(j => isNum(j.stop)).length / mJ.length * 100)) + '٪' : '—'}</div></div><div class="kv"><div class="k">کاغذی</div><div class="v">${pct((P.equity / 10000 - 1) * 100, 1)}</div></div></div>
+    ${S.data.self_review && S.data.self_review.rows ? `<div class="lbl" style="margin-top:10px">عملکرد مدل‌ها${S.data.self_review.compared_with ? ' نسبت به ماه قبل' : ' (ماه اول؛ مقایسه از ماه بعد)'}</div><div class="list">${S.data.self_review.rows.map(r => `<div class="it"><div class="main"><div>${esc(r.label)}</div><div class="micro">${esc(r.delta || '')}</div></div><div class="end">${esc(r.grade)} · ${isNum(r.hit20) ? fa(Math.round(r.hit20 * 100)) + '٪' : 'ناموجود'}</div></div>`).join('')}</div>` : ''}
     <div class="field"><label>این ماه چه یاد گرفتم؟ چه چیزی را تکرار نمی‌کنم؟</label><textarea id="reviewTxt" placeholder="مثلاً: بدون حد ضرر وارد نشوم.">${esc(S.review)}</textarea></div></div>`;
   h += `<button class="btn wide" data-act="backup" style="width:100%;margin-top:18px">خروجی بکاپ</button>`;
   return h + disclaimer();

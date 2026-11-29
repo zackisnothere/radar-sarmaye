@@ -462,11 +462,40 @@ def analysis(state, prices):
         out["model_card"] = _scd({k: v for k, v in hist.items() if v}, {k: v["market"] for k, v in out["assets"].items()})
     except Exception:
         out["model_card"] = None
+    try:
+        out["self_review"] = self_review(state, out.get("model_card"))
+    except Exception:
+        out["self_review"] = None
     out["regime"] = {"crypto": reg_c, "stocks": reg_s}
     state["analysis_hour"] = hour
     state["analysis"] = out
     track_signals(state, out, prices)
     return out
+
+
+def self_review(state, mc):
+    """مرور ماهانه: وضعیت هر مدل نسبت به ماه قبل؛ در «اعلان‌ها» ثبت می‌شه."""
+    if not mc or not mc.get("models"):
+        return None
+    hist = state.setdefault("model_history", {})
+    ym = datetime.now(TEHRAN).strftime("%Y-%m")
+    snap = {m["model"]: {"hit20": m.get("hit20"), "avg20": m.get("avg20"), "grade": m.get("grade")} for m in mc["models"]}
+    new_month = ym not in hist
+    hist[ym] = snap
+    for k in sorted(hist)[:-12]:
+        hist.pop(k)
+    prev = [k for k in sorted(hist) if k < ym]
+    lines = []
+    for m in mc["models"]:
+        old = hist[prev[-1]].get(m["model"]) if prev else None
+        tag = ""
+        if old and old.get("hit20") is not None and m.get("hit20") is not None:
+            d = round((m["hit20"] - old["hit20"]) * 100, 1)
+            tag = f" ({'+' if d >= 0 else ''}{fa(d)}٪ نسبت به ماه قبل)"
+        lines.append({"label": m["label"], "grade": m["grade"], "hit20": m.get("hit20"), "delta": tag.strip()})
+    if new_month and prev:
+        notify("🧪 مرور ماهانه مدل‌ها: " + "؛ ".join(f"{l['label']}: {l['grade']}{(' ' + l['delta']) if l['delta'] else ''}" for l in lines))
+    return {"month": ym, "rows": lines, "compared_with": prev[-1] if prev else None}
 
 
 def track_signals(state, an, prices):
