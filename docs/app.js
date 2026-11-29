@@ -462,6 +462,23 @@ function viewFolio() {
       <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${esc((r.a && r.a.name) || r.sym)}</div><div class="micro num">${nfmt(r.qty, r.qty < 10 ? 4 : 2)} واحد · میانگین ${isNum(r.cost) ? '$' + price(r.cost) : '—'}</div></div>
       <div style="text-align:left"><div class="num" style="font-weight:700">${usd(r.val)}</div><div style="font-size:12px">${isNum(r.pl) && r.cost ? pct(r.pl / r.cost * 100) : ''}</div></div></div>`).join('')}</div>`
     : `<div class="card empty">هنوز دارایی‌ای ثبت نکرده‌ای.<br><button class="btn primary small" data-act="holding" style="margin:10px auto 0;padding:0 20px">افزودن اولین دارایی</button></div>`;
+  // portfolio intelligence (corr / risk parity)
+  h += sec('هوش سبد', 'همبستگی و توزیع ریسک');
+  const PF = S.data.portfolio, hs = F.rows.filter(r => PF && PF.syms && PF.syms.includes(r.sym) && r.val);
+  if (PF && hs.length >= 2 && F.total) {
+    const ix = hs.map(r => PF.syms.indexOf(r.sym)), tw = hs.reduce((s, r) => s + r.val, 0);
+    const w = hs.map(r => r.val / tw), vol = hs.map(r => PF.vol[r.sym]);
+    let v2 = 0; hs.forEach((_, i) => hs.forEach((_, j) => { const c = PF.matrix[ix[i]][ix[j]]; v2 += w[i] * w[j] * vol[i] * vol[j] * (c == null ? (i === j ? 1 : 0) : c); }));
+    const pvol = Math.sqrt(v2), wavg = w.reduce((s, x, i) => s + x * vol[i], 0), dr = pvol ? wavg / pvol : null;
+    const invs = hs.map((r, i) => 1 / vol[i]), it = invs.reduce((a, b) => a + b, 0);
+    let pairs = []; hs.forEach((a, i) => hs.forEach((b, j) => { if (j > i) { const c = PF.matrix[ix[i]][ix[j]]; if (c != null) pairs.push([a.sym, b.sym, c]); } }));
+    pairs.sort((x, y) => y[2] - x[2]);
+    h += `<div class="card"><div class="grid3"><div class="kv"><div class="k">نوسان سالانه سبد</div><div class="v">${fa(pvol.toFixed(1))}٪</div></div><div class="kv"><div class="k">ضریب تنوع</div><div class="v">${dr ? fa(dr.toFixed(2)) : 'ناموجود'}</div></div><div class="kv"><div class="k">بدترین افت (۶ ماه)</div><div class="v down">${fa(Math.min(...hs.map(r => PF.mdd[r.sym])).toFixed(0))}٪</div></div></div>
+    ${pairs.length ? `<div class="lbl" style="margin-top:10px">هم‌بسته‌ترین‌ها</div>${pairs.slice(0, 3).map(p => `<div class="micro" style="font-size:12px;line-height:22px">${tk(p[0])} ↔ ${tk(p[1])} · ${fa(p[2].toFixed(2))}${p[2] > 0.7 ? ' <span class="warn">تنوع واقعی نیست</span>' : ''}</div>`).join('')}` : ''}
+    <div class="lbl" style="margin-top:10px">وزن پیشنهادی برابری ریسک (در برابر وزن فعلی)</div>
+    ${hs.map((r, i) => { const t = invs[i] / it, d = (t - w[i]) * 100; return `<div class="between micro" style="font-size:12.5px;line-height:26px"><span>${tk(r.sym)}</span><span class="num">${fa(Math.round(w[i] * 100))}٪ ← ${fa(Math.round(t * 100))}٪ <span class="${Math.abs(d) < 5 ? 'dim' : d > 0 ? 'up' : 'down'}">${Math.abs(d) < 5 ? 'تراز' : d > 0 ? 'افزایش' : 'کاهش'}</span></span></div>`; }).join('')}
+    <div class="micro" style="margin-top:6px">قانون بازتراز: اگر وزن هر دارایی بیش از ۵ درصد‌امتیاز از هدف دور شد. این فقط محاسبه است، نه توصیه.</div></div>`;
+  } else h += `<div class="card empty">با ثبت دست‌کم دو دارایی، همبستگی و وزن متعادل نمایش داده می‌شود.</div>`;
   // scenarios
   h += sec('سناریوهای تومانی', 'اگر فردا…');
   if (F.total && isNum(rate)) {

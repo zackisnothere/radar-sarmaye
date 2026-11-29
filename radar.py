@@ -436,6 +436,11 @@ def analysis(state, prices):
         if bt and not bt["passed"] and sc.get("value") is not None:
             sc["note"] = "بک‌تست برای این دارایی قبول نشده؛ با احتیاط نگاه کن"
         out["assets"][s] = {"market": m, "spark": [round(x, 4) for x in xs[-30:]], "score": sc, "backtest": bt}
+    try:
+        from analytics.portfolio import build as _pf
+        out["portfolio"] = _pf(hist)
+    except Exception:
+        out["portfolio"] = None
     out["regime"] = {"crypto": reg_c, "stocks": reg_s}
     state["analysis_hour"] = hour
     state["analysis"] = out
@@ -534,6 +539,7 @@ def build_data(state, prices, health):
         "markets_open": markets_open(now),
         "regime": combine_regime(an.get("regime") or {}),
         "regimes": an.get("regime"),
+        "portfolio": an.get("portfolio"),
         "fng": {"crypto": fng, "crypto_label": fng_label(fng), "crypto_prev": prev,
                 "stocks": an.get("fng_stocks"), "stocks_label": fng_label(an.get("fng_stocks")),
                 "stocks_note": "تخمینی از شاخص VIX", "vix": an.get("vix")},
