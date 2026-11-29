@@ -9,19 +9,19 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-11-29T08:14+03:30",
+ "last_run": "2026-11-29T08:59+03:30",
  "last_prices": {
   "BTC": {
-   "price": 59285,
-   "chg": -1.1754707730945135
+   "price": 59434,
+   "chg": -0.6075428376757415
   },
   "ETH": {
-   "price": 1642.04,
-   "chg": -1.2607253083574652
+   "price": 1646.08,
+   "chg": -0.7076768119936677
   },
   "SOL": {
-   "price": 70.31,
-   "chg": -1.8199490562685372
+   "price": 70.51,
+   "chg": -1.277973698580299
   },
   "GOLD": {
    "price": 3668.5,
@@ -2623,6 +2623,11 @@
  },
  "inbox": [
   {
+   "time": "2026-11-29T08:59+03:30",
+   "text": "☀️ خلاصه صبح — ۲۰۲۶/۱۱/۲۹\n\n📊 بازارها\nبیت‌کوین: ۵۹٬۴۳۴  🔴 ▼ ۰.۶۱٪\nاتریوم: ۱٬۶۴۶  🔴 ▼ ۰.۷۱٪\nسولانا: ۷۰.۵۱  🔴 ▼ ۱.۲۸٪\nطلا (اونس): ۳٬۶۶۸  🟢 ▲ ۳.۷۵٪\nنقره: ۴۳.۷۰  🟢 ▲ ۹.۱۱٪\nنفت برنت: ۹۰.۸۴  🔴 ▼ ۳.۹۸٪\nنفت WTI: ۸۳.۰۸  🔴 ▼ ۰.۷۲٪\nS&P 500: ۷٬۲۹۷  🟢 ▲ ۱.۶۰٪\nنزدک ۱۰۰: ۲۶٬۷۲۶  🟢 ▲ ۲.۶۱٪\nشاخص دلار: ۱۰۴.۰۳  🟢 ▲ ۰.۳۵٪\nبازده اوراق ۱۰ساله: ۴.۹۴  🟢 ▲ ۱.۸۲٪\n\n🧭 ترس و طمع کریپتو: ۱۱ (ترس شدید) — دیروز ۱۰\n\n👔 آخرین خریدهای خوشه‌ای مدیران (فرم ۴)\n• TMS — ۳ مدیر، +$1,180,461 (2026-11-23)\n• HBCP — ۲ مدیر، +$345,638 (2026-11-23)\n• SCM — ۲ مدیر، +$396,932 (2026-11-23)\n• GLXY — ۳ مدیر، +$16,327,911 (2026-11-25)\n• COHR — ۳ مدیر، +$51,091,859 (2026-11-23)\nمنبع: OpenInsider\n\n📚 مطالب تازه\n• The Cost of Human Frailty: Nvidia&#x27;s Jensen Huang Test! — آسواث داموداران\n• The Rocky Road from Aggregate to Per Share Value: Anthropic&#x27;s IPO update — آسواث داموداران\n• The AI Trade Deconstructed: AI Builders, AI Suppliers and AI Product firms! — آسواث داموداران\n• The Anthropic Feedback Loop: The Cost of Capital Delusion and Diversion! — آسواث داموداران\n• The Anthropic Prospectus Arrives: My (but not the) IPO valuation! — آسواث داموداران\n• Books For New Investors — A Wealth of Common Sense\n• Animal Spirits: The Stock Market is Too Big to Fail — A Wealth of Common Sense\n• The Most Powerful Force on Earth — A Wealth of Common Sense\n\n🔔 آلارم‌های فعال: ۰\n⚠️ سیگنال‌اند، نه توصیه خرید و فروش.",
+   "big": false
+  },
+  {
    "time": "2026-11-29T08:14+03:30",
    "text": "🎯 سیگنال جدید — طلا (اونس)\nامتیاز رادار: -۵۳ (فروش قوی)، ۶ از ۷ لنز همسو، اطمینان متوسط\n⚠️ سیگنال‌ه، نه توصیه.",
    "big": true
@@ -2647,5 +2652,47 @@
    "text": "⚡️ حرکت شدید — طلا (اونس)\n۳٬۶۶۸ دلار  🟢 ▲ ۳.۷۵٪ در ۲۴ ساعت",
    "big": false
   }
+ ],
+ "feed_seen": [
+  "https://fs.blog/knowledge-project-podcast/bing-gordon/",
+  "https://fs.blog/knowledge-project-podcast/jon-mcneill/",
+  "https://www.theblock.co/news/business/2026-11-28-cz-says-netflixs-the-altruists-is-basically-defamation-says-he-is-talking-to-lawyers-447599",
+  "https://aswathdamodaran.blogspot.com/2026/10/the-anthropic-prospectus-arrives-ipo.html",
+  "https://awealthofcommonsense.com/2026/11/animal-spirits-the-stock-market-is-too-big-to-fail/",
+  "https://ofdollarsanddata.com/can-you-count-on-social-security-in-retirement/",
+  "https://decrypt.co/384218/could-ai-break-bitcoin-not-yet-research-firm-k33-says",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-rocky-road-from-aggregate-to-per.html",
+  "https://decrypt.co/384221/bank-of-japan-stablecoins-tokenized-finance-banking",
+  "https://www.theblock.co/news/business/2026-11-28-russian-venture-capitalist-revealed-as-multibillion-dollar-stakeholder-in-tether-ft-447607",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-anthropic-feedback-loop-cost-of.html",
+  "https://ofdollarsanddata.com/the-gamble-of-your-life/",
+  "https://decrypt.co/384204/ai-usage-soaring-spending-stalled-openrouter",
+  "https://ofdollarsanddata.com/how-many-americans-are-millionaires/",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-ai-trade-deconstructed-ai-builders.html",
+  "https://fs.blog/knowledge-project-podcast/outliers-kc-irving/",
+  "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://www.coindesk.com/markets/2026/11/28/bitcoin-not-delivering-the-bear-market-has-digital-asset-veteran-questioning-btc-s-value",
+  "https://www.coindesk.com/business/2026/11/28/bybit-s-usd1-4-billion-hack-postmortem-is-ready-you-won-t-get-to-see-it",
+  "https://cointelegraph.com/news/asean3-agrees-on-initiative-to-explore-crypto-payments-cooperation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://cointelegraph.com/news/binance-receives-in-principle-approval-plans-asia-hub-in-bhutan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://www.coindesk.com/business/2026/11/28/latvia-s-central-bank-pushes-back-on-bitcoin-reserve-plans-takes-cautious-line-on-tokenization",
+  "https://awealthofcommonsense.com/2026/11/talk-your-book-stop-handing-the-irs-your-yield-2/",
+  "https://awealthofcommonsense.com/2026/11/books-for-new-investors/",
+  "https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602",
+  "https://awealthofcommonsense.com/2026/11/the-most-powerful-force-on-earth/",
+  "https://fs.blog/knowledge-project-podcast/outliers-david-ogilvy/",
+  "https://cointelegraph.com/news/franklin-templeton-hype-crypto-index-etf?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://fs.blog/knowledge-project-podcast/steven-kotler/",
+  "https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop",
+  "https://ofdollarsanddata.com/how-much-should-you-have-saved-for-retirement-by-age/",
+  "https://decrypt.co/384222/openai-countersuit-apple-trade-secret-theft-claims",
+  "https://www.theblock.co/newsletters/the-daily/2026-11-27-bitcoin-recovery-usdt-supply-ai-threat-bitcoin-more-crypto-news-447571",
+  "https://decrypt.co/384126/russia-pigeons-icyborg-drones-you-can-now-hire-them",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-cost-of-human-frailty-nvidias.html",
+  "https://www.theblock.co/news/markets/2026-11-27-cryptoquant-bitcoin-price-recovery-usdt-supply-growth-447560",
+  "https://ofdollarsanddata.com/is-it-better-to-rent-forever/",
+  "https://cointelegraph.com/news/justin-sun-calls-for-trump-family-linked-wlfi-token-to-be-delisted?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://awealthofcommonsense.com/2026/11/risk-is-a-four-letter-word/",
+  "https://www.coindesk.com/markets/2026/11/28/trump-linked-crypto-token-wlfi-plunges-over-50"
  ]
 }
