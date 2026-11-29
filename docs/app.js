@@ -22,6 +22,7 @@ const FA = '۰۱۲۳۴۵۶۷۸۹';
 const fa = s => String(s).replace(/\d/g, d => FA[d]);
 const NA = '<span class="dim">ناموجود</span>';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const faToEn = s => String(s).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const isNum = x => typeof x === 'number' && isFinite(x);
 function nfmt(x, dec = 0) {
   if (!isNum(x)) return null;
@@ -122,7 +123,7 @@ const Cache = {
 
 /* ---------------- state ---------------- */
 const S = {
-  data: null, tab: 'today', filter: 'all', calFilter: 'all', hub: null, range: 30,
+  data: null, tab: 'today', filter: 'all', preset: 'none', sortBy: 'score', tkq: '', calFilter: 'all', hub: null, range: 30,
   holdings: [], journal: [], paper: { cash: 10000, trades: [] }, rate: null, review: '',
   prevPx: {}, checks: 0, earnedSeen: {},
 };
@@ -376,7 +377,18 @@ function viewToday() {
 function viewRadar() {
   const A = S.data.assets;
   const keys = Object.keys(A).filter(k => S.filter === 'all' || (S.filter === 'stock' ? ['stock', 'index'].includes(A[k].market) : A[k].market === S.filter));
+  const PRE = [['none', 'همه'], ['aligned', 'همسو'], ['oversold', 'فروش‌افراطی'], ['strong', 'امتیاز بالا'], ['weak', 'امتیاز پایین'], ['whale', 'نهنگ مثبت']];
+  const sv = k => { const sc = A[k].score; return sc && isNum(sc.value) ? sc.value : -999; };
+  const rsiOf = k => { const m = (A[k].score && A[k].score.lenses && A[k].score.lenses.momentum); const r = m && /RSI/.test(m.note || '') ? Number(faToEn(m.note).replace(/[^0-9.]/g, '')) : null; return r; };
+  const pf = { aligned: k => /^aligned/.test((A[k].score || {}).state || ''), oversold: k => { const r = rsiOf(k); return r != null && r <= 35; }, strong: k => sv(k) >= 30, weak: k => sv(k) <= -30 && sv(k) > -999, whale: k => isNum(A[k].whale) && A[k].whale > 0 };
+  let ks = keys.filter(k => S.preset === 'none' || (pf[S.preset] && pf[S.preset](k)));
+  const SORT = { score: k => -sv(k), chg: k => -(isNum(A[k].chg) ? A[k].chg : -999), whale: k => -(isNum(A[k].whale) ? A[k].whale : -999) };
+  ks = ks.sort((x, y) => SORT[S.sortBy](x) - SORT[S.sortBy](y));
+  keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
+  h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">چارت و فاندامنتال از TradingView باز می‌شود؛ امتیاز هاب فقط برای نمادهای رادار است.</div></div>`;
+  h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="between micro" style="margin:0 4px 6px"><span>دارایی</span><span>قیمت · امتیاز هاب</span></div>`;
   h += keys.length ? keys.map(trow).join('') : `<div class="card empty">دلار، سکه، طلای ۱۸ و تتر به تومان در کارت «بازار ایران» تب امروز هستن.</div>`;
@@ -849,6 +861,9 @@ document.addEventListener('click', e => {
   const a = t.closest('[data-act]'); if (a) { e.preventDefault(); return act(a.dataset.act, a); }
   const l = t.closest('[data-link]'); if (l && l.dataset.link) return openLink(l.dataset.link);
   const hb = t.closest('[data-hub]'); if (hb) return openHub(hb.dataset.hub);
+  const pb = t.closest('#presetSeg button'); if (pb) { S.preset = pb.dataset.p; H.sel(); render(); return; }
+  const sb = t.closest('#sortSeg button'); if (sb) { S.sortBy = sb.dataset.s; H.sel(); render(); return; }
+  if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (q) openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(q.replace(':', '-')) + '/'); return; }
   const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
   const k = t.closest('#calSeg button'); if (k) { if (S.calFilter !== k.dataset.k) { S.calFilter = k.dataset.k; H.sel(); render(); } return; }
   const r = t.closest('#rangeSeg button'); if (r) { const v = +r.dataset.r; if (S.range !== v) { S.range = v; H.sel(); $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b === r)); $('#hubChart').innerHTML = chartHTML(S.data.assets[S.hub]); } return; }
