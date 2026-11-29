@@ -443,9 +443,9 @@ def analysis(state, prices):
         out["portfolio"] = None
     try:
         from analytics.models.evaluation import scorecard as _scd
-        out["scorecard"] = _scd({k: v for k, v in hist.items() if v}, {k: v["market"] for k, v in out["assets"].items()})
+        out["model_card"] = _scd({k: v for k, v in hist.items() if v}, {k: v["market"] for k, v in out["assets"].items()})
     except Exception:
-        out["scorecard"] = None
+        out["model_card"] = None
     out["regime"] = {"crypto": reg_c, "stocks": reg_s}
     state["analysis_hour"] = hour
     state["analysis"] = out
@@ -544,7 +544,7 @@ def build_data(state, prices, health):
         "markets_open": markets_open(now),
         "regime": combine_regime(an.get("regime") or {}),
         "regimes": an.get("regime"),
-        "portfolio": an.get("portfolio"),
+        "portfolio": an.get("portfolio"), "model_card": an.get("model_card"),
         "fng": {"crypto": fng, "crypto_label": fng_label(fng), "crypto_prev": prev,
                 "stocks": an.get("fng_stocks"), "stocks_label": fng_label(an.get("fng_stocks")),
                 "stocks_note": "تخمینی از شاخص VIX", "vix": an.get("vix")},

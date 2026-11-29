@@ -586,7 +586,7 @@ function viewAsk() {
   h += `<div class="card askbox"><textarea id="askTxt" maxlength="600" placeholder="مثلاً: با ۵۰۰ دلار الان طلا بخرم یا نقره؟"></textarea>
     <div class="sugs">${SUGS.map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <button class="btn primary" data-act="ask" style="width:100%;margin-top:12px">پرسیدن در ربات</button></div>`;
-  const SCD = S.data && S.data.scorecard;
+  const SCD = S.data && S.data.model_card;
   h += sec('کارنامه مدل‌ها', 'بک‌تست walk-forward');
   if (SCD && SCD.models && SCD.models.length) {
     h += SCD.models.map(m => `<div class="card"><div class="between"><b>${esc(m.label)}</b><span class="mut">${esc(m.grade)}</span></div>
