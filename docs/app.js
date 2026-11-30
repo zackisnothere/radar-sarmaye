@@ -563,6 +563,9 @@ function viewCal() {
   const er = S.data.earnings || [];
   h += sec('گزارش سود غول‌ها (۱۰ روز آینده)', 'Nasdaq');
   h += er.length ? `<div class="card list">${er.map(e => `<div class="it"><div class="main"><div>${esc(e.symbol)} · ${esc(e.name)}</div><div class="micro">${jdate(e.date, { day: 'numeric', month: 'long' })}${e.time ? ' · ' + e.time : ''} · ارزش ${fa(e.cap_b)} میلیارد$</div></div><div class="end num" dir="ltr">${e.eps ? 'EPS ' + esc(e.eps) : 'ناموجود'}</div></div>`).join('')}</div>` : `<div class="card empty">ناموجود</div>`;
+  const si = S.data.short_interest || [];
+  h += sec('شورت‌اینترست (فروش استقراضی)', 'Nasdaq');
+  h += si.length ? `<div class="card list">${si.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)}</div><div class="micro">تا ${esc(x.date)} · ${faS(x.shares_m)} میلیون سهم</div></div><div class="end"><span class="num" dir="ltr" style="font-weight:700">${faS(x.dtc)} روز تا پوشش</span><div class="micro num ${x.chg > 0 ? 'down' : 'up'}" dir="ltr">${x.chg == null ? 'ناموجود' : (x.chg > 0 ? '▲ ' : '▼ ') + faS(Math.abs(x.chg)) + '٪'}</div></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">روز تا پوشش بالا = شورت‌های انبوه؛ احتمال فشار صعودی (short squeeze) و ریسک نوسان.</div>` : `<div class="card empty">ناموجود</div>`;
   h += `<div class="seg" id="calSeg" style="margin-bottom:14px">${KIND.map(([k, l]) => `<button data-k="${k}" class="${S.calFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (!cal.length) return h + `<div class="card empty">رویدادی در این دسته نیست.</div>` + disclaimer();
   const by = {}; cal.forEach(e => (by[e.date] = by[e.date] || []).push(e));
