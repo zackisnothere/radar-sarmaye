@@ -404,6 +404,31 @@ def short_interest():
     return sorted(out, key=lambda x: -x["dtc"]) if len(out) >= 5 else None
 
 
+DERIV = [("BTC", "بیت‌کوین"), ("ETH", "اتریوم"), ("SOL", "سولانا"), ("XRP", "ریپل"), ("DOGE", "دوج"), ("BNB", "بایننس‌کوین")]
+
+
+def derivatives():
+    """مشتقات کریپتو (OKX عمومی): نرخ فاندینگ سالانه، اوپن‌اینترست دلاری و نسبت لانگ/شورت."""
+    out = []
+    for sym, fa_name in DERIV:
+        try:
+            inst = f"{sym}-USDT-SWAP"
+            fr = requests.get("https://www.okx.com/api/v5/public/funding-rate", params={"instId": inst}, headers=UA, timeout=15).json()["data"][0]
+            oi = requests.get("https://www.okx.com/api/v5/public/open-interest", params={"instType": "SWAP", "instId": inst}, headers=UA, timeout=15).json()["data"][0]
+            ls = None
+            try:
+                ccy = requests.get("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio", params={"ccy": sym, "period": "1H"}, headers=UA, timeout=15).json()["data"]
+                ls = round(float(ccy[0][1]), 2)
+            except Exception:
+                pass
+            rate = float(fr["fundingRate"])
+            out.append({"symbol": sym, "name": fa_name, "funding_pct": round(rate * 100, 4), "funding_apr": round(rate * 3 * 365 * 100, 1),
+                        "oi_usd_m": round(float(oi["oiUsd"]) / 1e6, 0), "ls": ls})
+        except Exception:
+            continue
+    return out if len(out) >= 3 else None
+
+
 SECTORS = [("XLK", "فناوری"), ("XLF", "مالی"), ("XLE", "انرژی"), ("XLV", "سلامت"), ("XLY", "مصرفی غیرضروری"), ("XLP", "کالای اساسی"),
            ("XLI", "صنعتی"), ("XLB", "مواد"), ("XLU", "خدمات شهری"), ("XLRE", "املاک"), ("XLC", "ارتباطات")]
 
@@ -435,7 +460,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -446,8 +471,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -467,5 +492,6 @@ def collect(state, insiders, health):
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
+        "derivs": cache.get("derivs") or [],
         "signals": signals(insiders, cache.get("congress"), cache.get("whales"), etf, cache.get("funds")),
     }
