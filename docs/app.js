@@ -569,6 +569,9 @@ function viewCal() {
   const dv = S.data.derivs || [];
   h += sec('مشتقات کریپتو (فاندینگ و اوپن‌اینترست)', 'OKX');
   h += dv.length ? `<div class="card list">${dv.map(x => `<div class="it"><div class="main"><div>${esc(x.name)} · ${esc(x.symbol)}</div><div class="micro">اوپن‌اینترست ${faS(x.oi_usd_m)} میلیون$ · لانگ/شورت ${x.ls == null ? 'ناموجود' : faS(x.ls)}</div></div><div class="end"><span class="num ${x.funding_apr > 30 ? 'down' : x.funding_apr < 0 ? 'up' : ''}" dir="ltr" style="font-weight:700">${faS(x.funding_apr)}٪ سالانه</span><div class="micro num" dir="ltr">فاندینگ ${faS(x.funding_pct)}٪</div></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">فاندینگ بسیار مثبت = ازدحام لانگ‌ها و ریسک ریزش ناگهانی؛ منفی = شورت‌های شلوغ و احتمال فشار صعودی.</div>` : `<div class="card empty">ناموجود</div>`;
+  const so = S.data.social || [];
+  h += sec('احساسات معامله‌گران خرد', 'StockTwits');
+  h += so.length ? `<div class="card list">${so.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)}</div><div class="micro">${esc(x.title)} · ${faS(x.n)} پیام دارای موضع</div></div><div class="end"><span class="num ${x.bull_pct >= 70 ? 'down' : x.bull_pct <= 30 ? 'up' : ''}" dir="ltr" style="font-weight:700">${faS(x.bull_pct)}٪ صعودی</span></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">شاخص contrarian: ازدحام بیش از ۷۰٪ صعودی = احتیاط؛ زیر ۳۰٪ = ترس عمومی و فرصت احتمالی.</div>` : `<div class="card empty">ناموجود</div>`;
   h += `<div class="seg" id="calSeg" style="margin-bottom:14px">${KIND.map(([k, l]) => `<button data-k="${k}" class="${S.calFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (!cal.length) return h + `<div class="card empty">رویدادی در این دسته نیست.</div>` + disclaimer();
   const by = {}; cal.forEach(e => (by[e.date] = by[e.date] || []).push(e));
