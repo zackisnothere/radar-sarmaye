@@ -501,6 +501,29 @@ def sectors():
     return {"items": out, "breadth": round(100 * sum(1 for x in out if x["above_ma50"]) / len(out))}
 
 
+UNIVERSE = ["AAPL","MSFT","NVDA","GOOGL","AMZN","META","TSLA","AVGO","BRK-B","JPM","V","MA","UNH","XOM","LLY","COST","WMT","NFLX","AMD","ORCL","CRM","ADBE","BAC","KO","PEP","DIS","INTC","PLTR","COIN","MSTR","MU","UBER","QCOM","CVX","PFE","T","NKE","BA","SHOP","SOFI"]
+
+
+def universe():
+    """اسنپ‌شات تکنیکال سهام بزرگ (Yahoo chart v8): قیمت، بازده، RSI، موقعیت در دامنه ۵۲ هفته، نسبت به MA200."""
+    from engine import rsi
+    out = []
+    for sym in UNIVERSE:
+        try:
+            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "1y", "interval": "1d"}, headers=UA, timeout=15)
+            c = [x for x in r.json()["chart"]["result"][0]["indicators"]["quote"][0]["close"] if x]
+            if len(c) < 200:
+                continue
+            hi, lo = max(c), min(c)
+            out.append({"symbol": sym, "price": round(c[-1], 2), "d1": round((c[-1] / c[-2] - 1) * 100, 2),
+                        "m1": round((c[-1] / c[-22] - 1) * 100, 1), "m3": round((c[-1] / c[-64] - 1) * 100, 1),
+                        "rsi": round(rsi(c) or 0), "pos52": round(100 * (c[-1] - lo) / (hi - lo)) if hi > lo else None,
+                        "above_ma200": c[-1] > sum(c[-200:]) / 200})
+        except Exception:
+            continue
+    return out if len(out) >= 15 else None
+
+
 def collect(state, insiders, health):
     """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
     now = datetime.now(TEHRAN)
@@ -508,7 +531,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -519,8 +542,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -538,6 +561,7 @@ def collect(state, insiders, health):
         "unlocks": cache.get("unlocks") or [],
         "macro": cache.get("macro") or [],
         "fed": cache.get("fed") or [],
+        "universe": cache.get("universe") or [],
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
