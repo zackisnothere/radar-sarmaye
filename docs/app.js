@@ -394,7 +394,7 @@ function viewRadar() {
   ks = ks.sort((x, y) => SORT[S.sortBy](x) - SORT[S.sortBy](y));
   keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
-  h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">چارت و فاندامنتال از TradingView باز می‌شود؛ امتیاز هاب فقط برای نمادهای رادار است.</div></div>`;
+  h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${tkResCard()}`;
   h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -853,6 +853,24 @@ function sheetBackup() {
 
 /* ---------------- actions ---------------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+async function cgLookup(q) {
+  try {
+    const sr = await (await fetch('https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(q))).json();
+    const c = (sr.coins || []).find(x => x.symbol.toUpperCase() === q) || (sr.coins || [])[0];
+    if (!c) { S.tkres = { none: true, q }; render(); return; }
+    const m = (await (await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&price_change_percentage=24h,7d,30d&ids=' + c.id)).json())[0];
+    S.tkres = m ? { q, m } : { none: true, q };
+  } catch (e) { S.tkres = { none: true, q }; }
+  render();
+}
+function tkResCard() {
+  const r = S.tkres; if (!r) return '';
+  if (r.loading) return '<div class="card" style="margin-bottom:10px"><div class="micro">در حال جستجو…</div></div>';
+  const tv = `<button class="chip" data-tvopen="${esc(S.tkq)}">TradingView</button>`;
+  if (r.none) return `<div class="card" style="margin-bottom:10px"><div class="micro">در ارزهای دیجیتال پیدا نشد (سهام: از TradingView ببین).</div><div style="margin-top:8px">${tv}</div></div>`;
+  const m = r.m, ath = isNum(m.ath) && isNum(m.current_price) ? (m.current_price / m.ath - 1) * 100 : null;
+  return `<div class="card" style="margin-bottom:10px"><div class="row"><b>${esc(m.name)} <span dir="ltr" class="mut">${esc((m.symbol || '').toUpperCase())}</span></b><span dir="ltr" class="num">$${priceH(m.current_price)}</span></div><div class="micro" style="margin-top:6px">۲۴س ${pct(m.price_change_percentage_24h_in_currency)} · ۷روز ${pct(m.price_change_percentage_7d_in_currency)} · ۳۰روز ${pct(m.price_change_percentage_30d_in_currency)}</div><div class="micro" style="margin-top:4px">رتبه ${isNum(m.market_cap_rank) ? nfmt(m.market_cap_rank, 0) : NA} · فاصله تا سقف تاریخی ${pct(ath, 1)}</div><div style="margin-top:8px">${tv}</div></div>`;
+}
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 1800); }
 function openLink(u) { if (!u) return; H.imp('light'); if (inTG) try { TG.openLink(u); return; } catch (e) {} window.open(u, '_blank', 'noopener'); }
 function saveFolio() { Store.setJSON('holdings', S.holdings); Store.setJSON('journal', S.journal); Store.setJSON('paper', S.paper); }
@@ -920,7 +938,8 @@ document.addEventListener('click', e => {
   const hb = t.closest('[data-hub]'); if (hb) return openHub(hb.dataset.hub);
   const pb = t.closest('#presetSeg button'); if (pb) { S.preset = pb.dataset.p; H.sel(); render(); return; }
   const sb = t.closest('#sortSeg button'); if (sb) { S.sortBy = sb.dataset.s; H.sel(); render(); return; }
-  if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (q) openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(q.replace(':', '-')) + '/'); return; }
+  if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (!q) return; S.tkres = { loading: true }; render(); cgLookup(q); return; }
+  if (t.closest('[data-tvopen]')) { openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(t.closest('[data-tvopen]').dataset.tvopen.replace(':', '-')) + '/'); return; }
   const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
   const k = t.closest('#calSeg button'); if (k) { if (S.calFilter !== k.dataset.k) { S.calFilter = k.dataset.k; H.sel(); render(); } return; }
   const r = t.closest('#rangeSeg button'); if (r) { const v = +r.dataset.r; if (S.range !== v) { S.range = v; H.sel(); $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b === r)); $('#hubChart').innerHTML = chartHTML(S.data.assets[S.hub]); } return; }
