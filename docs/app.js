@@ -572,6 +572,9 @@ function viewCal() {
   const so = S.data.social || [];
   h += sec('احساسات معامله‌گران خرد', 'StockTwits');
   h += so.length ? `<div class="card list">${so.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)}</div><div class="micro">${esc(x.title)} · ${faS(x.n)} پیام دارای موضع</div></div><div class="end"><span class="num ${x.bull_pct >= 70 ? 'down' : x.bull_pct <= 30 ? 'up' : ''}" dir="ltr" style="font-weight:700">${faS(x.bull_pct)}٪ صعودی</span></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">شاخص contrarian: ازدحام بیش از ۷۰٪ صعودی = احتیاط؛ زیر ۳۰٪ = ترس عمومی و فرصت احتمالی.</div>` : `<div class="card empty">ناموجود</div>`;
+  const fe = S.data.fed || [];
+  h += sec('فدرال رزرو: آخرین بیانیه‌ها', 'Fed');
+  h += fe.length ? `<div class="card list">${fe.map(x => `<div class="it"><div class="main"><div dir="ltr" style="text-align:left">${esc(x.title)}</div><div class="micro">${jdate(x.date, { day: 'numeric', month: 'long' })}${x.monetary ? ' · سیاست پولی' : ''}</div></div></div>`).join('')}</div>` : `<div class="card empty">ناموجود</div>`;
   h += `<div class="seg" id="calSeg" style="margin-bottom:14px">${KIND.map(([k, l]) => `<button data-k="${k}" class="${S.calFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (!cal.length) return h + `<div class="card empty">رویدادی در این دسته نیست.</div>` + disclaimer();
   const by = {}; cal.forEach(e => (by[e.date] = by[e.date] || []).push(e));

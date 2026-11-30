@@ -452,6 +452,31 @@ def stocktwits():
     return sorted(out, key=lambda x: -x["bull_pct"]) if len(out) >= 4 else None
 
 
+def fed_press(limit=6):
+    """بیانیه‌های سیاست پولی فدرال رزرو (RSS رسمی)؛ عنوان انگلیسی با تاریخ."""
+    try:
+        import xml.etree.ElementTree as ET
+        from email.utils import parsedate_to_datetime
+        out = []
+        for feed in ("press_monetary", "press_all"):
+            r = requests.get(f"https://www.federalreserve.gov/feeds/{feed}.xml", headers=UA, timeout=15)
+            for it in ET.fromstring(r.content).iter("item"):
+                t = (it.findtext("title") or "").strip()
+                try:
+                    d = parsedate_to_datetime(it.findtext("pubDate")).date().isoformat()
+                except Exception:
+                    continue
+                if t and not any(o["title"] == t for o in out):
+                    out.append({"title": t, "date": d, "url": (it.findtext("link") or "").strip(), "monetary": feed == "press_monetary"})
+        out.sort(key=lambda x: (not x["monetary"], x["date"]), reverse=False)
+        mon = sorted([o for o in out if o["monetary"]], key=lambda x: x["date"], reverse=True)[:3]
+        oth = sorted([o for o in out if not o["monetary"]], key=lambda x: x["date"], reverse=True)[:limit - len(mon)]
+        res = mon + oth
+        return res or None
+    except Exception:
+        return None
+
+
 SECTORS = [("XLK", "فناوری"), ("XLF", "مالی"), ("XLE", "انرژی"), ("XLV", "سلامت"), ("XLY", "مصرفی غیرضروری"), ("XLP", "کالای اساسی"),
            ("XLI", "صنعتی"), ("XLB", "مواد"), ("XLU", "خدمات شهری"), ("XLRE", "املاک"), ("XLC", "ارتباطات")]
 
@@ -483,7 +508,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -494,8 +519,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -512,6 +537,7 @@ def collect(state, insiders, health):
         "crypto_flows": cf,
         "unlocks": cache.get("unlocks") or [],
         "macro": cache.get("macro") or [],
+        "fed": cache.get("fed") or [],
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
