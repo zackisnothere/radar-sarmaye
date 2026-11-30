@@ -524,6 +524,50 @@ def universe():
     return out if len(out) >= 15 else None
 
 
+SEC_UA = {"User-Agent": "RadarSarmaye personal zackisnothere@gmail.com"}
+
+
+def fundamentals():
+    """بنیادی سهام بزرگ از SEC XBRL (سالانه 10-K): درآمد، رشد، حاشیه‌ی سود، جریان نقد آزاد."""
+    try:
+        tk = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA, timeout=20).json()
+    except Exception:
+        return None
+    cik = {v["ticker"].upper(): v["cik_str"] for v in tk.values()}
+    def annual(g, names):
+        best = None
+        for n in names:
+            rows = [x for x in g.get(n, {}).get("units", {}).get("USD", []) if x.get("fp") == "FY" and x.get("form") == "10-K" and x.get("start") and x.get("end") and 330 <= (datetime.fromisoformat(x["end"]) - datetime.fromisoformat(x["start"])).days <= 380]
+            d = {}
+            for x in rows:
+                d[x["end"]] = x["val"]
+            if len(d) >= 2 and (best is None or max(d) > best[-1][0]):
+                best = sorted(d.items())
+        return best
+    out = []
+    for sym in UNIVERSE:
+        c = cik.get(sym.replace("-B", "").upper() if sym != "BRK-B" else "BRK-B") or cik.get(sym.replace("-", "."))
+        if not c:
+            continue
+        try:
+            g = requests.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(c):010d}.json", headers=SEC_UA, timeout=25).json()["facts"]["us-gaap"]
+            rev = annual(g, ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"])
+            ni = annual(g, ["NetIncomeLoss"])
+            cfo = annual(g, ["NetCashProvidedByUsedInOperatingActivities"])
+            cap = annual(g, ["PaymentsToAcquirePropertyPlantAndEquipment"])
+            if not rev or rev[-1][0] < (datetime.now() - timedelta(days=600)).strftime("%Y-%m-%d"):
+                continue
+            r1, r0 = rev[-1][1], rev[-2][1]
+            row = {"symbol": sym, "fy": rev[-1][0][:4], "rev_b": round(r1 / 1e9, 1), "rev_g": round((r1 / r0 - 1) * 100, 1) if r0 > 0 else None,
+                   "margin": round(ni[-1][1] / r1 * 100, 1) if ni and ni[-1][0] == rev[-1][0] and r1 > 0 else None,
+                   "fcf_b": round((cfo[-1][1] - (cap[-1][1] if cap and cap[-1][0] == cfo[-1][0] else 0)) / 1e9, 1) if cfo else None}
+            out.append(row)
+        except Exception:
+            continue
+        time.sleep(0.15)
+    return out if len(out) >= 15 else None
+
+
 def collect(state, insiders, health):
     """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
     now = datetime.now(TEHRAN)
@@ -531,7 +575,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("fundamentals", fundamentals, "SEC XBRL")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -542,8 +586,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "SEC XBRL": "fundamentals"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -562,6 +606,7 @@ def collect(state, insiders, health):
         "macro": cache.get("macro") or [],
         "fed": cache.get("fed") or [],
         "universe": cache.get("universe") or [],
+        "fundamentals": cache.get("fundamentals") or [],
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
