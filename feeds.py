@@ -550,7 +550,14 @@ def fundamentals():
         if not c:
             continue
         try:
-            g = requests.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(c):010d}.json", headers=SEC_UA, timeout=25).json()["facts"]["us-gaap"]
+            allf = requests.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(c):010d}.json", headers=SEC_UA, timeout=25).json()["facts"]
+            g = allf["us-gaap"]
+            sh = None
+            try:
+                shr = sorted((x["end"], x["val"]) for x in allf["dei"]["EntityCommonStockSharesOutstanding"]["units"]["shares"])
+                sh = shr[-1][1]
+            except Exception:
+                pass
             rev = annual(g, ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"])
             ni = annual(g, ["NetIncomeLoss"])
             cfo = annual(g, ["NetCashProvidedByUsedInOperatingActivities"])
@@ -560,6 +567,8 @@ def fundamentals():
             r1, r0 = rev[-1][1], rev[-2][1]
             row = {"symbol": sym, "fy": rev[-1][0][:4], "rev_b": round(r1 / 1e9, 1), "rev_g": round((r1 / r0 - 1) * 100, 1) if r0 > 0 else None,
                    "margin": round(ni[-1][1] / r1 * 100, 1) if ni and ni[-1][0] == rev[-1][0] and r1 > 0 else None,
+                   "ni_b": round(ni[-1][1] / 1e9, 1) if ni and ni[-1][0] == rev[-1][0] else None,
+                   "shares_b": round(sh / 1e9, 3) if sh else None,
                    "fcf_b": round((cfo[-1][1] - (cap[-1][1] if cap and cap[-1][0] == cfo[-1][0] else 0)) / 1e9, 1) if cfo else None}
             out.append(row)
         except Exception:
