@@ -9,35 +9,35 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-11-30T08:25+03:30",
+ "last_run": "2026-11-30T09:14+03:30",
  "last_prices": {
   "BTC": {
-   "price": 60296,
-   "chg": 1.6777261354285078
+   "price": 60047,
+   "chg": 1.0602091751964504
   },
   "ETH": {
-   "price": 1677.61,
-   "chg": 2.086979242246569
+   "price": 1672.77,
+   "chg": 1.614379523712966
   },
   "SOL": {
-   "price": 71.89,
-   "chg": 2.1815042228567156
+   "price": 71.75,
+   "chg": 1.738772364260283
   },
   "GOLD": {
-   "price": 3702.2,
-   "chg": 1.7199664980793283
+   "price": 3680.2,
+   "chg": 1.1155044855036156
   },
   "SILVER": {
-   "price": 44.645,
-   "chg": 3.423912223167802
+   "price": 44.22,
+   "chg": 2.439363837125752
   },
   "BRENT": {
-   "price": 91.84,
-   "chg": -3.772005814455426
+   "price": 91.85,
+   "chg": -3.7615280276320995
   },
   "WTI": {
-   "price": 84.09,
-   "chg": 1.2156934842143752
+   "price": 84.1,
+   "chg": 1.2277300751864395
   },
   "SPX": {
    "price": 7297.49,
@@ -48,15 +48,15 @@
    "chg": 2.608711974111011
   },
   "DXY": {
-   "price": 104.109,
-   "chg": 0.09518109964063992
+   "price": 104.148,
+   "chg": 0.13267749344796353
   },
   "US10Y": {
    "price": 4.936,
    "chg": 1.8151804766660007
   }
  },
- "analysis_hour": "2026-11-30T08",
+ "analysis_hour": "2026-11-30T09",
  "analysis": {
   "assets": {
    "BTC": {
@@ -91,10 +91,10 @@
      60494.7109,
      59866.3711,
      59321.4219,
-     60217.5703
+     60071.6719
     ],
     "score": {
-     "value": -47,
+     "value": -48,
      "label": "فروش",
      "state": "mixed",
      "confidence": "بالا",
@@ -107,8 +107,8 @@
        "w": 0.241
       },
       "momentum": {
-       "v": -0.86,
-       "note": "RSI 31، بازده ۲۰ روزه -19.9%",
+       "v": -0.88,
+       "note": "RSI 30، بازده ۲۰ روزه -20.1%",
        "w": 0.163
       },
       "valuation": {
@@ -118,12 +118,12 @@
       },
       "risk": {
        "v": -0.26,
-       "note": "افت از قله -30٪، نوسان در صدک 75",
+       "note": "افت از قله -31٪، نوسان در صدک 74",
        "w": 0.074
       },
       "structure": {
        "v": -0.6,
-       "note": "بدون سقف و بدون کف بالاتر، -30٪ از سقف سالانه",
+       "note": "بدون سقف و بدون کف بالاتر، -31٪ از سقف سالانه",
        "w": 0.074
       },
       "classm": {
@@ -142,7 +142,7 @@
        "w": 0.111
       },
       "macro": {
-       "v": -0.73,
+       "v": -0.74,
        "note": "دلار قوی‌تر شده (۲۰ روز)",
        "w": 0.074
       }
@@ -163,46 +163,46 @@
       "coverage": 0.89
      },
      "plan": {
-      "stop": 58321.3002,
-      "target": 63061.9754,
+      "stop": 58196.2444,
+      "target": 62884.8131,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -47 و فاصله از میانگین ۵۰ روزه -18٪",
+      "summary": "تمایل به کاهش؛ امتیاز -48 و فاصله از میانگین ۵۰ روزه -18٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 62679.403,
+        "price": 62468.4682,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 58412.7953,
+        "price": 58248.7564,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 54146.1876,
+        "price": 54029.0446,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 73323.9564 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 73321.0384 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (86480.3047) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -47 (فروش) با اطمینان بالا. بیشترین حمایت از روند و مومنتوم می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط."
+     "explain": "امتیاز -48 (فروش) با اطمینان بالا. بیشترین حمایت از روند و مومنتوم می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط."
     },
     "backtest": {
      "years": 1.4,
      "hit_rate": 0.47,
      "strategy_ret": 0.138,
-     "bh_ret": -0.439,
+     "bh_ret": -0.44,
      "max_dd": -0.184,
      "bh_max_dd": -0.531,
      "passed": true
@@ -240,7 +240,7 @@
      1687.7418,
      1661.0833,
      1645.991,
-     1676.16
+     1674.24
     ],
     "score": {
      "value": -47,
@@ -256,8 +256,8 @@
        "w": 0.241
       },
       "momentum": {
-       "v": -0.82,
-       "note": "RSI 33، بازده ۲۰ روزه -21.4%",
+       "v": -0.83,
+       "note": "RSI 32، بازده ۲۰ روزه -21.5%",
        "w": 0.163
       },
       "valuation": {
@@ -267,7 +267,7 @@
       },
       "risk": {
        "v": -0.27,
-       "note": "افت از قله -40٪، نوسان در صدک 46",
+       "note": "افت از قله -40٪، نوسان در صدک 45",
        "w": 0.074
       },
       "structure": {
@@ -276,7 +276,7 @@
        "w": 0.074
       },
       "classm": {
-       "v": -0.4,
+       "v": -0.41,
        "note": "-20٪ نسبت به میانگین ۲۰۰ روزه",
        "w": 0.074
       },
@@ -291,7 +291,7 @@
        "w": 0.111
       },
       "macro": {
-       "v": -0.73,
+       "v": -0.74,
        "note": "دلار قوی‌تر شده (۲۰ روز)",
        "w": 0.074
       }
@@ -312,8 +312,8 @@
       "coverage": 0.89
      },
      "plan": {
-      "stop": 1610.9486,
-      "target": 1773.9771,
+      "stop": 1609.3029,
+      "target": 1771.6456,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -323,22 +323,22 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 1760.8207,
+        "price": 1758.5446,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 1614.0951,
+        "price": 1612.4361,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 1467.3695,
+        "price": 1466.3276,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 2117.6126 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 2117.5742 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (2726.509) به بالا = لغو"
       ],
       "entries": null,
@@ -351,7 +351,7 @@
      "years": 1.4,
      "hit_rate": 0.48,
      "strategy_ret": 1.001,
-     "bh_ret": -0.312,
+     "bh_ret": -0.313,
      "max_dd": -0.225,
      "bh_max_dd": -0.676,
      "passed": true
@@ -389,7 +389,7 @@
      70.9328,
      71.5803,
      70.4583,
-     71.81
+     71.83
     ],
     "score": {
      "value": -42,
@@ -440,7 +440,7 @@
        "w": 0.111
       },
       "macro": {
-       "v": -0.73,
+       "v": -0.74,
        "note": "دلار قوی‌تر شده (۲۰ روز)",
        "w": 0.074
       }
@@ -461,8 +461,8 @@
       "coverage": 0.89
      },
      "plan": {
-      "stop": 68.7915,
-      "target": 76.3378,
+      "stop": 68.8086,
+      "target": 76.3621,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -472,22 +472,22 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 76.0344,
+        "price": 76.0584,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 69.2427,
+        "price": 69.2603,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 62.4511,
+        "price": 62.4622,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 88.9817 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 88.9821 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (121.5286) به بالا = لغو"
       ],
       "entries": null,
@@ -538,10 +538,10 @@
      3561.8999,
      3535.8,
      3639.6001,
-     3702.3999
+     3680.3
     ],
     "score": {
-     "value": -51,
+     "value": -52,
      "label": "فروش قوی",
      "state": "mixed",
      "confidence": "متوسط",
@@ -554,28 +554,28 @@
        "w": 0.176
       },
       "momentum": {
-       "v": -0.68,
-       "note": "RSI 30، بازده ۲۰ روزه -5.0%",
+       "v": -0.74,
+       "note": "RSI 29، بازده ۲۰ روزه -5.6%",
        "w": 0.094
       },
       "valuation": {
-       "v": 0.48,
-       "note": "در 10٪ دامنه یک‌ساله",
+       "v": 0.49,
+       "note": "در 9٪ دامنه یک‌ساله",
        "w": 0.078
       },
       "risk": {
-       "v": -0.97,
-       "note": "افت از قله -30٪، نوسان در صدک 92",
+       "v": -0.98,
+       "note": "افت از قله -31٪، نوسان در صدک 91",
        "w": 0.063
       },
       "structure": {
        "v": -0.6,
-       "note": "بدون سقف و بدون کف بالاتر، -30٪ از سقف سالانه",
+       "note": "بدون سقف و بدون کف بالاتر، -31٪ از سقف سالانه",
        "w": 0.063
       },
       "classm": {
-       "v": -0.38,
-       "note": "-16٪ از میانگین ۲۰۰ روزه، نوسان سالانه 25٪",
+       "v": -0.4,
+       "note": "-17٪ از میانگین ۲۰۰ روزه، نوسان سالانه 25٪",
        "w": 0.078
       },
       "flow": {
@@ -610,46 +610,46 @@
       "coverage": 0.79
      },
      "plan": {
-      "stop": 3553.5857,
-      "target": 3925.6213,
+      "stop": 3534.6429,
+      "target": 3898.7857,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -51 و فاصله از میانگین ۵۰ روزه -8٪",
+      "summary": "تمایل به کاهش؛ امتیاز -52 و فاصله از میانگین ۵۰ روزه -9٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 3883.544,
+        "price": 3854.6516,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 3548.712,
+        "price": 3526.9231,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 3213.8799,
+        "price": 3199.1946,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 4034.748 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 4034.306 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (4476.6001) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -51 (فروش قوی) با اطمینان متوسط. بیشترین حمایت از روند و ریسک می‌آید. اما ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
+     "explain": "امتیاز -52 (فروش قوی) با اطمینان متوسط. بیشترین حمایت از روند و ریسک می‌آید. اما ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
     },
     "backtest": {
      "years": 1.2,
      "hit_rate": 0.56,
-     "strategy_ret": 0.231,
-     "bh_ret": -0.05,
+     "strategy_ret": 0.241,
+     "bh_ret": -0.049,
      "max_dd": -0.125,
      "bh_max_dd": -0.339,
      "passed": true
@@ -687,10 +687,10 @@
      40.76,
      40.052,
      43.167,
-     44.645
+     44.225
     ],
     "score": {
-     "value": -65,
+     "value": -66,
      "label": "فروش قوی",
      "state": "mixed",
      "confidence": "بالا",
@@ -703,8 +703,8 @@
        "w": 0.246
       },
       "momentum": {
-       "v": -0.76,
-       "note": "RSI 33، بازده ۲۰ روزه -9.1%",
+       "v": -0.82,
+       "note": "RSI 32، بازده ۲۰ روزه -9.9%",
        "w": 0.125
       },
       "valuation": {
@@ -714,17 +714,17 @@
       },
       "risk": {
        "v": -1,
-       "note": "افت از قله -61٪، نوسان در صدک 88",
+       "note": "افت از قله -62٪، نوسان در صدک 89",
        "w": 0.061
       },
       "structure": {
        "v": -0.8,
-       "note": "بدون سقف و بدون کف بالاتر، -61٪ از سقف سالانه",
+       "note": "بدون سقف و بدون کف بالاتر، -62٪ از سقف سالانه",
        "w": 0.061
       },
       "classm": {
        "v": -0.6,
-       "note": "-33٪ از میانگین ۲۰۰ روزه، نوسان سالانه 47٪",
+       "note": "-34٪ از میانگین ۲۰۰ روزه، نوسان سالانه 47٪",
        "w": 0.076
       },
       "flow": {
@@ -759,46 +759,46 @@
       "coverage": 0.81
      },
      "plan": {
-      "stop": 41.2314,
-      "target": 49.7654,
+      "stop": 40.8714,
+      "target": 49.2554,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -65 و فاصله از میانگین ۵۰ روزه -18٪",
+      "summary": "تمایل به کاهش؛ امتیاز -66 و فاصله از میانگین ۵۰ روزه -18٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 47.8324,
+        "price": 47.2885,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 40.1519,
+        "price": 39.743,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 32.4714,
+        "price": 32.1974,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 54.1563 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 54.1479 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (67.942) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -65 (فروش قوی) با اطمینان بالا. بیشترین حمایت از روند و ریسک می‌آید. اما ارزش‌گذاری مخالف است؛ این یعنی احتیاط."
+     "explain": "امتیاز -66 (فروش قوی) با اطمینان بالا. بیشترین حمایت از روند و ریسک می‌آید. اما ارزش‌گذاری مخالف است؛ این یعنی احتیاط."
     },
     "backtest": {
      "years": 1.2,
      "hit_rate": 0.52,
-     "strategy_ret": 0.281,
-     "bh_ret": -0.056,
+     "strategy_ret": 0.317,
+     "bh_ret": -0.039,
      "max_dd": -0.473,
      "bh_max_dd": -0.652,
      "passed": true
@@ -836,7 +836,7 @@
      91.4,
      94.61,
      95.44,
-     91.83
+     91.85
     ],
     "score": {
      "value": -39,
@@ -853,7 +853,7 @@
       },
       "momentum": {
        "v": -0.44,
-       "note": "RSI 48، بازده ۲۰ روزه -21.9%",
+       "note": "RSI 49، بازده ۲۰ روزه -21.9%",
        "w": 0.129
       },
       "valuation": {
@@ -862,8 +862,8 @@
        "w": 0.081
       },
       "risk": {
-       "v": -0.6,
-       "note": "افت از قله -22٪، نوسان در صدک 83",
+       "v": -0.58,
+       "note": "افت از قله -22٪، نوسان در صدک 81",
        "w": 0.065
       },
       "structure": {
@@ -887,7 +887,7 @@
        "w": 0.048
       },
       "macro": {
-       "v": -0.73,
+       "v": -0.74,
        "note": "دلار قوی‌تر شده (۲۰ روز)",
        "w": 0.194
       }
@@ -908,8 +908,8 @@
       "coverage": 0.83
      },
      "plan": {
-      "stop": 88.37,
-      "target": 97.02,
+      "stop": 88.3929,
+      "target": 97.0357,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -919,22 +919,22 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 96.8825,
+        "price": 96.8983,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 89.0975,
+        "price": 89.1197,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 81.3125,
+        "price": 81.3411,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 102.0244 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 102.0248 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (117.64) به بالا = لغو"
       ],
       "entries": null,
@@ -947,7 +947,7 @@
      "years": 1.2,
      "hit_rate": 0.6,
      "strategy_ret": 0.787,
-     "bh_ret": 0.405,
+     "bh_ret": 0.433,
      "max_dd": -0.236,
      "bh_max_dd": -0.395,
      "passed": true
@@ -985,7 +985,7 @@
      82.05,
      83.68,
      83.08,
-     84.09
+     84.1
     ],
     "score": {
      "value": -37,
@@ -1036,7 +1036,7 @@
        "w": 0.041
       },
       "macro": {
-       "v": -0.73,
+       "v": -0.74,
        "note": "دلار قوی‌تر شده (۲۰ روز)",
        "w": 0.164
       }
@@ -1057,8 +1057,8 @@
       "coverage": 0.84
      },
      "plan": {
-      "stop": 81.33,
-      "target": 88.23,
+      "stop": 81.3386,
+      "target": 88.2421,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -1068,22 +1068,22 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 88.2321,
+        "price": 88.2442,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 82.0221,
+        "price": 82.031,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 75.8121,
+        "price": 75.8178,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 92.1732 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 92.1734 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (105.83) به بالا = لغو"
       ],
       "entries": null,
@@ -1096,7 +1096,7 @@
      "years": 1.2,
      "hit_rate": 0.55,
      "strategy_ret": 0.349,
-     "bh_ret": 0.361,
+     "bh_ret": 0.391,
      "max_dd": -0.258,
      "bh_max_dd": -0.393,
      "passed": true
@@ -1434,7 +1434,7 @@
      103.81,
      103.67,
      104.01,
-     104.108
+     104.148
     ],
     "score": {
      "value": 47,
@@ -1456,7 +1456,7 @@
       },
       "valuation": {
        "v": -0.57,
-       "note": "در 97٪ دامنه یک‌ساله",
+       "note": "در 98٪ دامنه یک‌ساله",
        "w": 0.151
       },
       "flow": {
@@ -1488,8 +1488,8 @@
       "coverage": 0.78
      },
      "plan": {
-      "stop": 103.5283,
-      "target": 104.9776,
+      "stop": 103.5626,
+      "target": 105.0262,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -1499,39 +1499,39 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 105.9641,
+        "price": 106.0224,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 104.6597,
+        "price": 104.7052,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 103.3554,
+        "price": 103.388,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن زیر 102.2872 (میانگین ۵۰ روزه) نظر خرید رو ضعیف می‌کنه",
-       "شکست 100.1831 (میانگین ۲۰۰ روزه) به سمت پایین = لغو کامل",
+       "بسته شدن زیر 102.288 (میانگین ۵۰ روزه) نظر خرید رو ضعیف می‌کنه",
+       "شکست 100.1833 (میانگین ۲۰۰ روزه) به سمت پایین = لغو کامل",
        "رسیدن به کف ۶۰ روزه (98.77) یعنی روند خراب شده"
       ],
       "entries": [
        {
         "label": "پله ۱ (الان)",
-        "price": 104.108,
+        "price": 104.148,
         "pct": 40
        },
        {
         "label": "پله ۲ (پولبک)",
-        "price": 103.6732,
+        "price": 103.7089,
         "pct": 30
        },
        {
         "label": "پله ۳ (تایید)",
-        "price": 103.2384,
+        "price": 103.2699,
         "pct": 30
        }
       ],
@@ -1544,8 +1544,8 @@
     "backtest": {
      "years": 1.2,
      "hit_rate": 0.51,
-     "strategy_ret": 0.022,
-     "bh_ret": 0.065,
+     "strategy_ret": 0.023,
+     "bh_ret": 0.064,
      "max_dd": -0.04,
      "bh_max_dd": -0.04,
      "passed": false
@@ -1705,8 +1705,8 @@
      1.0,
      0.91,
      0.85,
-     0.01,
-     -0.01,
+     0.0,
+     -0.02,
      0.11,
      0.09,
      0.04,
@@ -1718,14 +1718,14 @@
      0.91,
      1.0,
      0.85,
+     -0.0,
      0.0,
-     0.01,
      0.12,
      0.1,
      0.08,
      0.09,
      -0.06,
-     -0.03
+     -0.04
     ],
     [
      0.85,
@@ -1741,37 +1741,37 @@
      0.09
     ],
     [
-     0.01,
      0.0,
+     -0.0,
      -0.02,
      1.0,
      0.89,
-     -0.29,
+     -0.28,
      -0.26,
      -0.03,
      -0.03,
      -0.33,
-     -0.05
+     -0.06
     ],
     [
-     -0.01,
-     0.01,
+     -0.02,
+     0.0,
      -0.03,
      0.89,
      1.0,
-     -0.27,
-     -0.23,
-     -0.01,
+     -0.26,
+     -0.24,
+     -0.02,
      -0.01,
      -0.24,
-     -0.09
+     -0.1
     ],
     [
      0.11,
      0.12,
      0.14,
-     -0.29,
-     -0.27,
+     -0.28,
+     -0.26,
      1.0,
      0.92,
      0.04,
@@ -1784,7 +1784,7 @@
      0.1,
      0.13,
      -0.26,
-     -0.23,
+     -0.24,
      0.92,
      1.0,
      0.01,
@@ -1797,7 +1797,7 @@
      0.08,
      0.08,
      -0.03,
-     -0.01,
+     -0.02,
      0.04,
      0.01,
      1.0,
@@ -1833,10 +1833,10 @@
     ],
     [
      0.01,
-     -0.03,
+     -0.04,
      0.09,
-     -0.05,
-     -0.09,
+     -0.06,
+     -0.1,
      0.01,
      0.03,
      0.06,
@@ -1849,8 +1849,8 @@
     "BTC": 34.7,
     "ETH": 47.7,
     "SOL": 49.4,
-    "GOLD": 25.1,
-    "SILVER": 44.8,
+    "GOLD": 25.0,
+    "SILVER": 44.6,
     "BRENT": 51.7,
     "WTI": 48.6,
     "SPX": 17.0,
@@ -1862,13 +1862,13 @@
     "BTC": 0.0541,
     "ETH": 0.0393,
     "SOL": 0.038,
-    "GOLD": 0.0748,
-    "SILVER": 0.0419,
+    "GOLD": 0.075,
+    "SILVER": 0.0421,
     "BRENT": 0.0363,
     "WTI": 0.0386,
-    "SPX": 0.1104,
-    "NDX": 0.0678,
-    "DXY": 0.383,
+    "SPX": 0.1103,
+    "NDX": 0.0677,
+    "DXY": 0.3828,
     "US10Y": 0.1158
    },
    "mdd": {
@@ -1891,32 +1891,32 @@
     {
      "model": "momentum",
      "label": "مومنتوم (RSI و بازده)",
-     "n5": 2630,
+     "n5": 2626,
      "hit5": 0.513,
      "avg5": 0.0052,
-     "n20": 2630,
-     "hit20": 0.534,
+     "n20": 2626,
+     "hit20": 0.533,
      "avg20": 0.0212,
      "grade": "متوسط"
     },
     {
      "model": "combo",
      "label": "ترکیبی (امتیاز اصلی)",
-     "n5": 2812,
+     "n5": 2808,
      "hit5": 0.525,
      "avg5": 0.0055,
-     "n20": 2812,
-     "hit20": 0.528,
+     "n20": 2808,
+     "hit20": 0.527,
      "avg20": 0.0166,
      "grade": "متوسط"
     },
     {
      "model": "trend",
      "label": "روند (میانگین‌ها)",
-     "n5": 2228,
+     "n5": 2224,
      "hit5": 0.527,
      "avg5": 0.0055,
-     "n20": 2228,
+     "n20": 2224,
      "hit20": 0.513,
      "avg20": 0.0132,
      "grade": "متوسط"
@@ -1924,10 +1924,10 @@
     {
      "model": "structure",
      "label": "ساختار قیمت (سقف/کف)",
-     "n5": 2894,
-     "hit5": 0.494,
-     "avg5": -0.0003,
-     "n20": 2894,
+     "n5": 2890,
+     "hit5": 0.493,
+     "avg5": -0.0004,
+     "n20": 2890,
      "hit20": 0.46,
      "avg20": -0.0104,
      "grade": "ضعیف"
@@ -1945,13 +1945,13 @@
     {
      "label": "مومنتوم (RSI و بازده)",
      "grade": "متوسط",
-     "hit20": 0.534,
+     "hit20": 0.533,
      "delta": ""
     },
     {
      "label": "ترکیبی (امتیاز اصلی)",
      "grade": "متوسط",
-     "hit20": 0.528,
+     "hit20": 0.527,
      "delta": ""
     },
     {
@@ -2203,7 +2203,7 @@
    "source": "Farnam Street"
   }
  ],
- "feeds_hour": "2026-11-30T08",
+ "feeds_hour": "2026-11-30T09",
  "feeds": {
   "congress": [
    {
@@ -2351,7 +2351,7 @@
     "link": "https://www.capitoltrades.com/trades/20003804264"
    }
   ],
-  "congress_at": "2026-11-30T08:25+03:30",
+  "congress_at": "2026-11-30T09:14+03:30",
   "funds": [
    {
     "manager": "Warren Buffett",
@@ -2462,7 +2462,7 @@
     "link": "https://www.dataroma.com/m/allact.php?typ=a"
    }
   ],
-  "funds_at": "2026-11-30T08:25+03:30",
+  "funds_at": "2026-11-30T09:14+03:30",
   "etf": [
    {
     "date": "2026-11-27",
@@ -2525,7 +2525,7 @@
     "net_musd": -131.2
    }
   ],
-  "etf_at": "2026-11-30T08:25+03:30",
+  "etf_at": "2026-11-30T09:14+03:30",
   "unlocks": [
    {
     "date": "2026-12-01",
@@ -2533,7 +2533,7 @@
     "name": "Pearl",
     "amount": "5.8M PEARL",
     "pct_supply": 1.5,
-    "usd": "$9.7M",
+    "usd": "$9.6M",
     "link": "https://defillama.com/unlocks"
    },
    {
@@ -2560,7 +2560,7 @@
     "name": "Stable",
     "amount": "888.9M STABLE",
     "pct_supply": 4.9,
-    "usd": "$21M",
+    "usd": "$22M",
     "link": "https://defillama.com/unlocks/stable"
    },
    {
@@ -2600,7 +2600,7 @@
     "link": "https://defillama.com/unlocks/layerzero"
    }
   ],
-  "unlocks_at": "2026-11-30T08:25+03:30",
+  "unlocks_at": "2026-11-30T09:14+03:30",
   "whales": [
    {
     "time": "2026-11-30T07:17+03:30",
@@ -3038,8 +3038,8 @@
     "note": "افزایش = نقدینگی تازه آماده‌ی ورود به کریپتو",
     "date": "2026-11-30",
     "value": 281.9,
-    "chg": 0.43,
-    "chg_period": -14.97,
+    "chg": 0.45,
+    "chg_period": -14.96,
     "spark": [
      296.9,
      283.3,
@@ -3048,7 +3048,7 @@
     ]
    }
   ],
-  "macro_at": "2026-11-30T08:25+03:30",
+  "macro_at": "2026-11-30T09:14+03:30",
   "earnings": [
    {
     "date": "2026-12-01",
@@ -3155,7 +3155,7 @@
     "time": "بعد از بازار"
    }
   ],
-  "earnings_at": "2026-11-30T08:25+03:30",
+  "earnings_at": "2026-11-30T09:14+03:30",
   "sectors": {
    "items": [
     {
@@ -3260,9 +3260,14 @@
    ],
    "breadth": 64
   },
-  "sectors_at": "2026-11-30T08:25+03:30"
+  "sectors_at": "2026-11-30T09:14+03:30"
  },
  "inbox": [
+  {
+   "time": "2026-11-30T09:14+03:30",
+   "text": "☀️ خلاصه صبح — ۲۰۲۶/۱۱/۳۰\n\n📊 بازارها\nبیت‌کوین: ۶۰٬۰۴۷  🟢 ▲ ۱.۰۶٪\nاتریوم: ۱٬۶۷۳  🟢 ▲ ۱.۶۱٪\nسولانا: ۷۱.۷۵  🟢 ▲ ۱.۷۴٪\nطلا (اونس): ۳٬۶۸۰  🟢 ▲ ۱.۱۲٪\nنقره: ۴۴.۲۲  🟢 ▲ ۲.۴۴٪\nنفت برنت: ۹۱.۸۵  🔴 ▼ ۳.۷۶٪\nنفت WTI: ۸۴.۱۰  🟢 ▲ ۱.۲۳٪\nS&P 500: ۷٬۲۹۷  🟢 ▲ ۱.۶۰٪\nنزدک ۱۰۰: ۲۶٬۷۲۶  🟢 ▲ ۲.۶۱٪\nشاخص دلار: ۱۰۴.۱۵  🟢 ▲ ۰.۱۳٪\nبازده اوراق ۱۰ساله: ۴.۹۴  🟢 ▲ ۱.۸۲٪\n\n🧭 ترس و طمع کریپتو: ۱۹ (ترس شدید) — دیروز ۱۱\n\n👔 آخرین خریدهای خوشه‌ای مدیران (فرم ۴)\n• TMS — ۳ مدیر، +$1,180,461 (2026-11-23)\n• HBCP — ۲ مدیر، +$345,638 (2026-11-23)\n• SCM — ۲ مدیر، +$396,932 (2026-11-23)\n• GLXY — ۳ مدیر، +$16,327,911 (2026-11-25)\n• COHR — ۳ مدیر، +$51,091,859 (2026-11-23)\nمنبع: OpenInsider\n\n📚 مطالب تازه\n• Is It Harder to be a Long-Term Investor Today? — A Wealth of Common Sense\n• Ripple&#x27;s lending system wins enough votes to bring interest payments to XRP Ledger — CoinDesk\n• Bitcoin climbs back above $60,000 as AI rebound lifts Asian stocks — CoinDesk\n• Russia&#x27;s crypto pivot shows sanctions work as evasion networks evolve, Latvia FIU says — CoinDesk\n• Prediction market court moves will take some time: State of Crypto — CoinDesk\n• Top cryptographers form review group as rumors swirl over AI breakthroughs in encryption — CoinDesk\n• Buda says hacker accessed 190K customers’ data by guessing a password — Cointelegraph\n• SpaceX, Tesla merger could come as early as year-end: WSJ — Cointelegraph\n\n🔔 آلارم‌های فعال: ۰\n⚠️ سیگنال‌اند، نه توصیه خرید و فروش.",
+   "big": false
+  },
   {
    "time": "2026-11-30T05:20+03:30",
    "text": "🎯 سیگنال جدید — طلا (اونس)\nامتیاز رادار: -۵۲ (فروش قوی)، ۶ از ۷ لنز همسو، اطمینان متوسط\n⚠️ سیگنال‌ه، نه توصیه.",
@@ -3350,56 +3355,71 @@
   }
  ],
  "feed_seen": [
-  "https://fs.blog/knowledge-project-podcast/bing-gordon/",
-  "https://fs.blog/knowledge-project-podcast/jon-mcneill/",
-  "https://www.theblock.co/news/business/2026-11-28-cz-says-netflixs-the-altruists-is-basically-defamation-says-he-is-talking-to-lawyers-447599",
-  "https://aswathdamodaran.blogspot.com/2026/10/the-anthropic-prospectus-arrives-ipo.html",
-  "https://awealthofcommonsense.com/2026/11/animal-spirits-the-stock-market-is-too-big-to-fail/",
-  "https://ofdollarsanddata.com/can-you-count-on-social-security-in-retirement/",
-  "https://decrypt.co/384218/could-ai-break-bitcoin-not-yet-research-firm-k33-says",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-rocky-road-from-aggregate-to-per.html",
-  "https://decrypt.co/384221/bank-of-japan-stablecoins-tokenized-finance-banking",
-  "https://www.theblock.co/news/business/2026-11-28-russian-venture-capitalist-revealed-as-multibillion-dollar-stakeholder-in-tether-ft-447607",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-anthropic-feedback-loop-cost-of.html",
-  "https://ofdollarsanddata.com/the-gamble-of-your-life/",
   "https://decrypt.co/384204/ai-usage-soaring-spending-stalled-openrouter",
-  "https://ofdollarsanddata.com/how-many-americans-are-millionaires/",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-ai-trade-deconstructed-ai-builders.html",
-  "https://fs.blog/knowledge-project-podcast/outliers-kc-irving/",
+  "https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption",
   "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-  "https://www.coindesk.com/markets/2026/11/28/bitcoin-not-delivering-the-bear-market-has-digital-asset-veteran-questioning-btc-s-value",
-  "https://www.coindesk.com/business/2026/11/28/bybit-s-usd1-4-billion-hack-postmortem-is-ready-you-won-t-get-to-see-it",
-  "https://cointelegraph.com/news/asean3-agrees-on-initiative-to-explore-crypto-payments-cooperation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-  "https://cointelegraph.com/news/binance-receives-in-principle-approval-plans-asia-hub-in-bhutan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-  "https://www.coindesk.com/business/2026/11/28/latvia-s-central-bank-pushes-back-on-bitcoin-reserve-plans-takes-cautious-line-on-tokenization",
-  "https://awealthofcommonsense.com/2026/11/talk-your-book-stop-handing-the-irs-your-yield-2/",
-  "https://awealthofcommonsense.com/2026/11/books-for-new-investors/",
-  "https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602",
-  "https://awealthofcommonsense.com/2026/11/the-most-powerful-force-on-earth/",
-  "https://fs.blog/knowledge-project-podcast/outliers-david-ogilvy/",
-  "https://cointelegraph.com/news/franklin-templeton-hype-crypto-index-etf?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-  "https://fs.blog/knowledge-project-podcast/steven-kotler/",
-  "https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop",
-  "https://ofdollarsanddata.com/how-much-should-you-have-saved-for-retirement-by-age/",
+  "https://decrypt.co/384229/bitcoin-etfs-worst-month-ever-outflows-top-5-billion",
+  "https://www.theblock.co/news/deals/2026-11-29-cz-backed-yzi-labs-sent-more-capital-to-robotics-startups-than-crypto-firms-over-the-last-two-years-447626",
+  "https://fs.blog/knowledge-project-podcast/bing-gordon/",
+  "https://decrypt.co/resources/what-is-qwen-guide-alibaba-ai-model-family",
   "https://decrypt.co/384222/openai-countersuit-apple-trade-secret-theft-claims",
+  "https://fs.blog/knowledge-project-podcast/outliers-kc-irving/",
+  "https://cointelegraph.com/news/crypto-atm-kiosks-face-potential-january-deadline-in-massachusetts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
   "https://www.theblock.co/newsletters/the-daily/2026-11-27-bitcoin-recovery-usdt-supply-ai-threat-bitcoin-more-crypto-news-447571",
-  "https://decrypt.co/384126/russia-pigeons-icyborg-drones-you-can-now-hire-them",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-cost-of-human-frailty-nvidias.html",
-  "https://www.theblock.co/news/markets/2026-11-27-cryptoquant-bitcoin-price-recovery-usdt-supply-growth-447560",
-  "https://ofdollarsanddata.com/is-it-better-to-rent-forever/",
+  "https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop",
+  "https://www.coindesk.com/business/2026/11/28/bybit-s-usd1-4-billion-hack-postmortem-is-ready-you-won-t-get-to-see-it",
+  "https://ofdollarsanddata.com/can-you-count-on-social-security-in-retirement/",
   "https://cointelegraph.com/news/justin-sun-calls-for-trump-family-linked-wlfi-token-to-be-delisted?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://cointelegraph.com/news/asean3-agrees-on-initiative-to-explore-crypto-payments-cooperation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://www.theblock.co/news/ecosystems/2026-11-29-leading-cryptography-researchers-launch-group-for-disclosing-cryptographic-breaks-447622",
+  "https://cointelegraph.com/opinion/ai-agents-can-already-move-money-who-is-accountable-when-they-get-it-wrong?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://awealthofcommonsense.com/2026/11/is-it-harder-to-be-a-long-term-investor-today/",
+  "https://cointelegraph.com/magazine/anthropic-lattice-breakthrough-report-but-many-rumors-wrong-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://cointelegraph.com/news/franklin-templeton-hype-crypto-index-etf?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://awealthofcommonsense.com/2026/11/animal-spirits-the-stock-market-is-too-big-to-fail/",
+  "https://decrypt.co/384218/could-ai-break-bitcoin-not-yet-research-firm-k33-says",
+  "https://www.theblock.co/news/business/2026-11-28-russian-venture-capitalist-revealed-as-multibillion-dollar-stakeholder-in-tether-ft-447607",
+  "https://www.coindesk.com/policy/2026/11/29/prediction-market-court-moves-will-take-some-time-state-of-crypto",
+  "https://cointelegraph.com/news/binance-receives-in-principle-approval-plans-asia-hub-in-bhutan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://www.coindesk.com/tech/2026/11/30/ripple-s-lending-system-wins-enough-votes-to-bring-interest-payments-to-xrp-ledger",
+  "https://www.coindesk.com/business/2026/11/28/latvia-s-central-bank-pushes-back-on-bitcoin-reserve-plans-takes-cautious-line-on-tokenization",
+  "https://ofdollarsanddata.com/how-much-should-you-have-saved-for-retirement-by-age/",
+  "https://ofdollarsanddata.com/how-many-americans-are-millionaires/",
+  "https://awealthofcommonsense.com/2026/11/talk-your-book-stop-handing-the-irs-your-yield-2/",
+  "https://www.coindesk.com/markets/2026/11/28/trump-linked-crypto-token-wlfi-plunges-over-50",
   "https://awealthofcommonsense.com/2026/11/risk-is-a-four-letter-word/",
-  "https://www.coindesk.com/markets/2026/11/28/trump-linked-crypto-token-wlfi-plunges-over-50"
+  "https://www.theblock.co/news/markets/2026-11-27-cryptoquant-bitcoin-price-recovery-usdt-supply-growth-447560",
+  "https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-cost-of-human-frailty-nvidias.html",
+  "https://aswathdamodaran.blogspot.com/2026/10/the-anthropic-prospectus-arrives-ipo.html",
+  "https://awealthofcommonsense.com/2026/11/the-most-powerful-force-on-earth/",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-anthropic-feedback-loop-cost-of.html",
+  "https://fs.blog/knowledge-project-podcast/jon-mcneill/",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-ai-trade-deconstructed-ai-builders.html",
+  "https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602",
+  "https://www.theblock.co/news/business/2026-11-28-cz-says-netflixs-the-altruists-is-basically-defamation-says-he-is-talking-to-lawyers-447599",
+  "https://fs.blog/knowledge-project-podcast/steven-kotler/",
+  "https://cointelegraph.com/news/spacex-tesla-merger-could-come-as-early-as-year-end-wsj?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "https://www.coindesk.com/markets/2026/11/30/bitcoin-climbs-back-above-usd60-000-as-ai-rebound-lifts-asian-stocks",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-rocky-road-from-aggregate-to-per.html",
+  "https://ofdollarsanddata.com/the-gamble-of-your-life/",
+  "https://ofdollarsanddata.com/is-it-better-to-rent-forever/",
+  "https://awealthofcommonsense.com/2026/11/books-for-new-investors/",
+  "https://www.coindesk.com/policy/2026/11/28/russia-s-crypto-pivot-shows-sanctions-work-as-evasion-networks-evolve-latvia-fiu-says",
+  "https://www.coindesk.com/markets/2026/11/28/bitcoin-not-delivering-the-bear-market-has-digital-asset-veteran-questioning-btc-s-value",
+  "https://decrypt.co/384221/bank-of-japan-stablecoins-tokenized-finance-banking",
+  "https://decrypt.co/384126/russia-pigeons-icyborg-drones-you-can-now-hire-them",
+  "https://fs.blog/knowledge-project-podcast/outliers-david-ogilvy/"
  ],
  "model_history": {
   "2026-11": {
    "momentum": {
-    "hit20": 0.534,
+    "hit20": 0.533,
     "avg20": 0.0212,
     "grade": "متوسط"
    },
    "combo": {
-    "hit20": 0.528,
+    "hit20": 0.527,
     "avg20": 0.0166,
     "grade": "متوسط"
    },
