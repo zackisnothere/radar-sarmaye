@@ -9,35 +9,35 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-11-30T15:02+03:30",
+ "last_run": "2026-11-30T15:48+03:30",
  "last_prices": {
   "BTC": {
-   "price": 59643,
-   "chg": 1.4030701719805565
+   "price": 59269,
+   "chg": 0.48506433169220364
   },
   "ETH": {
-   "price": 1662.06,
-   "chg": 2.2301595849449645
+   "price": 1650.59,
+   "chg": 0.9462098911299522
   },
   "SOL": {
-   "price": 71.49,
-   "chg": 2.2864984599047027
+   "price": 71.04,
+   "chg": 0.8309106319037193
   },
   "GOLD": {
-   "price": 3690.5,
-   "chg": 1.3985026095731712
+   "price": 3668.2,
+   "chg": 0.7857979331896026
   },
   "SILVER": {
-   "price": 44.225,
-   "chg": 2.4509467593144985
+   "price": 43.82,
+   "chg": 1.5127300620273898
   },
   "BRENT": {
-   "price": 88.42,
-   "chg": -7.355408908037342
+   "price": 88.66,
+   "chg": -7.1039420242772096
   },
   "WTI": {
-   "price": 83.5,
-   "chg": 0.5055346168616914
+   "price": 83.58,
+   "chg": 0.6018273446383171
   },
   "SPX": {
    "price": 7297.49,
@@ -48,8 +48,8 @@
    "chg": 2.608711974111011
   },
   "DXY": {
-   "price": 104.328,
-   "chg": 0.3057377725586674
+   "price": 104.283,
+   "chg": 0.26247270278099144
   },
   "US10Y": {
    "price": 4.936,
@@ -2603,6 +2603,46 @@
   "unlocks_at": "2026-11-30T15:02+03:30",
   "whales": [
    {
+    "time": "2026-11-30T15:45+03:30",
+    "asset": "USDT",
+    "amount": "247,000,000 USDT",
+    "usd": "$247M",
+    "from": "کیف ناشناس",
+    "to": "Bitfinex",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/ethereum/0xf0a679d2fc947f71a6a474a333d444f27514e60605ba5c96b29c6bf0d05a90fd"
+   },
+   {
+    "time": "2026-11-30T15:39+03:30",
+    "asset": "USDT",
+    "amount": "200,100,000 USDT",
+    "usd": "$200M",
+    "from": "Cumberland",
+    "to": "کیف ناشناس",
+    "dir": "neu",
+    "link": "https://whale-alert.io/transaction/ethereum/0xd6759b53d6dc78a013a92800b25d68425814ade0fee02517cf05d65801b227e8"
+   },
+   {
+    "time": "2026-11-30T15:34+03:30",
+    "asset": "BTC",
+    "amount": "1,287 BTC",
+    "usd": "$76M",
+    "from": "کیف ناشناس",
+    "to": "Bitfinex",
+    "dir": "down",
+    "link": "https://whale-alert.io/transaction/bitcoin/9abe6f8c134e1d165b0bfab4b6ca121c499b2078892904bee3d4e3671cb18b71"
+   },
+   {
+    "time": "2026-11-30T15:12+03:30",
+    "asset": "BTC",
+    "amount": "866 BTC",
+    "usd": "$52M",
+    "from": "Coinbase Institutional",
+    "to": "کیف ناشناس",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/bitcoin/387e50f26be104b827ce280fdaa7f44fafc96cea6c13233353e0b266e6e0005b"
+   },
+   {
     "time": "2026-11-30T11:01+03:30",
     "asset": "BTC",
     "amount": "2,200 BTC",
@@ -2661,46 +2701,6 @@
     "to": "Coinbase Institutional",
     "dir": "down",
     "link": "https://whale-alert.io/transaction/bitcoin/d8ab42d33635be22e8facb44061592b7981f0bb46d72bdc3c8af3c969f3fe27c"
-   },
-   {
-    "time": "2026-11-30T00:17+03:30",
-    "asset": "BTC",
-    "amount": "1,182 BTC",
-    "usd": "$71M",
-    "from": "کیف ناشناس",
-    "to": "Bitfinex",
-    "dir": "down",
-    "link": "https://whale-alert.io/transaction/bitcoin/0bff8c77be8e32432e76218a96a9d9678172c0702322226dda29547fd3c93c6b"
-   },
-   {
-    "time": "2026-11-29T03:44+03:30",
-    "asset": "BTC",
-    "amount": "5,024 BTC",
-    "usd": "$298M",
-    "from": "کیف ناشناس",
-    "to": "Kraken",
-    "dir": "down",
-    "link": "https://whale-alert.io/transaction/bitcoin/82d4a709fee2526dfa2d72922fe52342426b17cf67f31ed89ad4e00c66a22300"
-   },
-   {
-    "time": "2026-11-29T03:44+03:30",
-    "asset": "BTC",
-    "amount": "7,004 BTC",
-    "usd": "$415M",
-    "from": "کیف ناشناس",
-    "to": "Kraken",
-    "dir": "down",
-    "link": "https://whale-alert.io/transaction/bitcoin/4c1469bc6f8b75c14bdb19363e646f2c031cff7d0869c5da381a051c4e0dc18e"
-   },
-   {
-    "time": "2026-11-29T03:21+03:30",
-    "asset": "WLFI",
-    "amount": "3,583,585,650 WLFI",
-    "usd": "$61M",
-    "from": "کیف ناشناس",
-    "to": "کیف ناشناس",
-    "dir": "neu",
-    "link": "https://whale-alert.io/transaction/ethereum/0x6e4139f4387ed6feb89bfb89b2d13f712dd6cb609a01329444f144fd397153c3"
    }
   ],
   "macro": [
