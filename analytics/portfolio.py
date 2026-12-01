@@ -41,4 +41,20 @@ def build(hist, tail=120):
     t = sum(inv.values()) or 1
     rp = {s: round(v / t, 4) for s, v in inv.items()}  # inverse-vol approx of risk parity
     dd = {s: round(max_drawdown([x for x in hist[s] if x][-tail:]) * 100, 1) for s in syms}
-    return {"syms": syms, "matrix": matrix, "vol": vol, "rp": rp, "mdd": dd, "days": tail}
+    beta, ret = {}, {}
+    if "SPX" in R:
+        m = R["SPX"]
+        for s in syms:
+            n = min(len(m), len(R[s]))
+            if n < 20:
+                continue
+            a, b = R[s][-n:], m[-n:]
+            mb = sum(b) / n; ma = sum(a) / n
+            vb = sum((y - mb) ** 2 for y in b)
+            if vb > 0:
+                beta[s] = round(sum((x - ma) * (y - mb) for x, y in zip(a, b)) / vb, 2)
+    for s in syms:
+        xs = [x for x in hist[s] if x][-tail:]
+        if len(xs) > 1 and xs[0]:
+            ret[s] = round((xs[-1] / xs[0] - 1) * 100, 1)
+    return {"syms": syms, "matrix": matrix, "vol": vol, "rp": rp, "mdd": dd, "days": tail, "beta": beta, "ret": ret}
