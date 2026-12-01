@@ -602,6 +602,12 @@ def build_data(state, prices, health):
     except Exception as e:
         print("feeds", e)
         fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "macro": [], "earnings": [], "sectors": None, "short_interest": [], "derivs": [], "social": [], "fed": [], "universe": [], "fundamentals": [], "analysts": [], "signals": []}
+    try:
+        from analytics.models import quant
+        fd["quant"] = quant.compute(fd.get("universe"), fd.get("fundamentals"), fd.get("analysts"))
+    except Exception as e:
+        print("quant", e)
+        fd["quant"] = []
     if now.minute < 10 or "news" not in state:
         state["news"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "news")
         state["library"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "library")
