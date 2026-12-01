@@ -532,6 +532,32 @@ def eia_stocks():
     return out if len(out) >= 2 else None
 
 
+def gld_holdings():
+    """ذخیره‌ی طلای صندوق SPDR GLD (تن) با تغییر ۱ و ۴ هفته و صدک ۵ ساله."""
+    try:
+        import io, openpyxl
+        from datetime import datetime
+        r = requests.get("https://api.spdrgoldshares.com/api/v1/historical-archive?exchange=NYSE&lang=en&product=gld", headers=UA, timeout=60)
+        wb = openpyxl.load_workbook(io.BytesIO(r.content), data_only=True, read_only=True)
+        ws = wb["US GLD Historical Archive"]
+        pts = []
+        for row in ws.iter_rows(min_row=2, values_only=True):
+            try:
+                pts.append((datetime.strptime(str(row[0]), "%d-%b-%Y").date().isoformat(), float(row[9]), float(row[1])))
+            except Exception:
+                continue
+        pts.sort()
+        if len(pts) < 300:
+            return None
+        t = [p[1] for p in pts]
+        cur = t[-1]
+        yr = t[-1260:]
+        return {"date": pts[-1][0], "tonnes": round(cur, 1), "price": pts[-1][2], "chg_1w": round(cur - t[-6], 1), "chg_4w": round(cur - t[-21], 1),
+                "pctile": round(100 * sum(1 for v in yr if v <= cur) / len(yr)), "spark": [round(v, 1) for v in t[-130::5]]}
+    except Exception:
+        return None
+
+
 ST_SYMS = ["NVDA", "TSLA", "AAPL", "MSFT", "AMD", "PLTR", "COIN", "MSTR", "GME", "BTC.X", "ETH.X", "SOL.X"]
 
 
@@ -725,7 +751,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA"), ("gld", gld_holdings, "GLD")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -737,7 +763,7 @@ def collect(state, insiders, health):
         state["feeds_hour"] = hour
     else:
         for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts", "CFTC COT", "EIA"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts", "CFTC COT": "cot", "EIA": "eia"}[hname]
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts", "CFTC COT": "cot", "EIA": "eia", "GLD": "gld"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -761,6 +787,7 @@ def collect(state, insiders, health):
         "analysts": cache.get("analysts") or [],
         "cot": cache.get("cot") or [],
         "eia": cache.get("eia") or [],
+        "gld": cache.get("gld"),
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
