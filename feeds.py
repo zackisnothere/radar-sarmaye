@@ -594,6 +594,15 @@ def fundamentals():
             if len(d) >= 2 and (best is None or max(d) > best[-1][0]):
                 best = sorted(d.items())
         return best
+    def latest(g, names):
+        best = None
+        for n in names:
+            rows = [x for x in g.get(n, {}).get("units", {}).get("USD", []) if not x.get("start") and x.get("end")]
+            if rows:
+                r = max(rows, key=lambda x: x["end"])
+                if best is None or r["end"] > best[0]:
+                    best = (r["end"], r["val"])
+        return best if best and best[0] >= (datetime.now() - timedelta(days=500)).strftime("%Y-%m-%d") else None
     out = []
     for sym in UNIVERSE:
         c = cik.get(sym.replace("-B", "").upper() if sym != "BRK-B" else "BRK-B") or cik.get(sym.replace("-", "."))
@@ -612,6 +621,10 @@ def fundamentals():
             ni = annual(g, ["NetIncomeLoss"])
             cfo = annual(g, ["NetCashProvidedByUsedInOperatingActivities"])
             cap = annual(g, ["PaymentsToAcquirePropertyPlantAndEquipment"])
+            opi = annual(g, ["OperatingIncomeLoss"])
+            da = annual(g, ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet"])
+            debt = latest(g, ["LongTermDebt", "LongTermDebtNoncurrent"])
+            cash = latest(g, ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsAndShortTermInvestments"])
             if not rev or rev[-1][0] < (datetime.now() - timedelta(days=600)).strftime("%Y-%m-%d"):
                 continue
             r1, r0 = rev[-1][1], rev[-2][1]
@@ -619,6 +632,8 @@ def fundamentals():
                    "margin": round(ni[-1][1] / r1 * 100, 1) if ni and ni[-1][0] == rev[-1][0] and r1 > 0 else None,
                    "ni_b": round(ni[-1][1] / 1e9, 1) if ni and ni[-1][0] == rev[-1][0] else None,
                    "shares_b": round(sh / 1e9, 3) if sh else None,
+                   "ebitda_b": round((opi[-1][1] + da[-1][1]) / 1e9, 1) if opi and da and opi[-1][0] == rev[-1][0] and da[-1][0] == rev[-1][0] else None,
+                   "net_debt_b": round((debt[1] - (cash[1] if cash else 0)) / 1e9, 1) if debt else None,
                    "fcf_b": round((cfo[-1][1] - (cap[-1][1] if cap and cap[-1][0] == cfo[-1][0] else 0)) / 1e9, 1) if cfo else None}
             out.append(row)
         except Exception:
