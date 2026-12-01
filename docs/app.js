@@ -638,6 +638,11 @@ const SITES_FORUM = {
   'کلان، نفت و طلا': [['Kitco', 'https://www.kitco.com'], ['OilPrice', 'https://oilprice.com'], ['TreasuryDirect', 'https://www.treasurydirect.gov'], ['Treasury Yields', 'https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics']],
   'بازار ایران': [['Sahamyab', 'https://sahamyab.com']]
 };
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['Stock Rover', 'https://www.stockrover.com'], ['Gurufocus Screener', 'https://www.gurufocus.com/screener'], ['Earnings Whispers', 'https://www.earningswhispers.com'], ['MarketBeat', 'https://www.marketbeat.com'], ['Visual Capitalist', 'https://www.visualcapitalist.com'], ['SEC Full-Text Search', 'https://efts.sec.gov/LATEST/search-index?q=']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Dune', 'https://dune.com'], ['Blockchain.com Explorer', 'https://www.blockchain.com/explorer'], ['CryptoQuant', 'https://cryptoquant.com'], ['Santiment', 'https://app.santiment.net']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['Trading Economics', 'https://tradingeconomics.com'], ['BLS', 'https://www.bls.gov'], ['BEA', 'https://www.bea.gov'], ['World Gold Council', 'https://www.gold.org'], ['GoldPrice.org', 'https://goldprice.org']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const SUGS = ['الان بیت‌کوین بخرم یا صبر کنم؟', 'حباب سکه امروز چقدره؟', 'چرا نفت امروز ریخت؟', 'سبد من بیش از حد طلاست؟', 'هفته‌ی بعد چه رویدادهایی مهمه؟'];
 function viewAsk() {
