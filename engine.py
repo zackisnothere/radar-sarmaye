@@ -270,9 +270,16 @@ def stock_fng_from_vix(v):
     return int(clip((35 - v) / 25, 0, 1) * 100)  # تخمینی: VIX پایین = طمع
 
 
+# تاریخ تصمیم‌گیری نشست‌های FOMC سال ۲۰۲۶ (روز دوم نشست؛ برنامه رسمی فدرال رزرو)
+FOMC_DECISIONS = ["2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09"]
+
+
 def calendar(now):
     """رویدادهای دوره‌ای (تاریخ دقیق رسمی رو چک کن)."""
     ev = []
+    for fd in FOMC_DECISIONS:
+        if 0 <= (datetime.fromisoformat(fd).date() - now.date()).days <= 45:
+            ev.append({"date": fd, "title": "تصمیم نرخ بهره فدرال رزرو (FOMC)", "market": "macro", "time": "۲۲:۳۰ تهران"})
     for d in range(0, 21):
         day = (now + timedelta(days=d)).date()
         wd = day.weekday()  # Mon=0
