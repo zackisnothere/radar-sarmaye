@@ -404,6 +404,33 @@ def short_interest():
     return sorted(out, key=lambda x: -x["dtc"]) if len(out) >= 5 else None
 
 
+ANALYST_SYMS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AMD", "AVGO", "NFLX", "JPM", "COIN", "PLTR", "MSTR"]
+
+
+def analysts():
+    """اجماع تحلیلگران (Nasdaq): هدف قیمتی، توزیع خرید/نگه‌دار/فروش، و EPS فصل بعد با تعداد بازبینی‌ها."""
+    out = []
+    for sym in ANALYST_SYMS:
+        try:
+            r = requests.get(f"https://api.nasdaq.com/api/analyst/{sym}/targetprice", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            c = (r.json().get("data") or {}).get("consensusOverview") or {}
+            if not c.get("priceTarget"):
+                continue
+            item = {"symbol": sym, "target": c["priceTarget"], "low": c.get("lowPriceTarget"), "high": c.get("highPriceTarget"),
+                    "buy": c.get("buy"), "hold": c.get("hold"), "sell": c.get("sell"), "eps_up": None, "eps_down": None}
+            try:
+                e = requests.get(f"https://api.nasdaq.com/api/analyst/{sym}/earnings-forecast", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+                row = (((e.json().get("data") or {}).get("quarterlyForecast") or {}).get("rows") or [None])[0]
+                if row:
+                    item.update({"eps_up": row.get("up"), "eps_down": row.get("down"), "eps_next": row.get("consensusEPSForecast")})
+            except Exception:
+                pass
+            out.append(item)
+        except Exception:
+            continue
+    return out if len(out) >= 5 else None
+
+
 DERIV = [("BTC", "بیت‌کوین"), ("ETH", "اتریوم"), ("SOL", "سولانا"), ("XRP", "ریپل"), ("DOGE", "دوج"), ("BNB", "بایننس‌کوین")]
 
 
@@ -584,7 +611,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("fundamentals", fundamentals, "SEC XBRL")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -595,8 +622,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "SEC XBRL": "fundamentals"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -616,6 +643,7 @@ def collect(state, insiders, health):
         "fed": cache.get("fed") or [],
         "universe": cache.get("universe") or [],
         "fundamentals": cache.get("fundamentals") or [],
+        "analysts": cache.get("analysts") or [],
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
