@@ -551,6 +551,29 @@ def universe():
     return out if len(out) >= 15 else None
 
 
+def screener():
+    """اسکرینر سهام آمریکا: ۳۰۰ شرکت بزرگ از TradingView scanner (غیررسمی، رایگان)."""
+    body = {"filter": [{"left": "market_cap_basic", "operation": "greater", "right": 5e9}, {"left": "type", "operation": "equal", "right": "stock"}],
+            "columns": ["name", "close", "change", "market_cap_basic", "price_earnings_ttm", "RSI", "sector", "Perf.1M", "Perf.Y", "price_52_week_high", "price_52_week_low", "dividend_yield_recent"],
+            "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}, "range": [0, 300]}
+    try:
+        r = requests.post("https://scanner.tradingview.com/america/scan", json=body, headers=UA, timeout=25).json()
+    except Exception:
+        return None
+    out = []
+    for row in r.get("data") or []:
+        d = row.get("d") or []
+        if len(d) < 12 or not d[0] or d[1] is None:
+            continue
+        def n(i, k=1):
+            return round(d[i], k) if isinstance(d[i], (int, float)) else None
+        hi, lo = d[9], d[10]
+        pos = round(100 * (d[1] - lo) / (hi - lo)) if isinstance(hi, (int, float)) and isinstance(lo, (int, float)) and hi > lo else None
+        out.append({"symbol": d[0], "price": n(1, 2), "d1": n(2, 2), "mcap_b": n(3, 0) and round(d[3] / 1e9), "pe": n(4), "rsi": n(5, 0),
+                    "sector": d[6], "m1": n(7), "y1": n(8), "pos52": pos, "div": n(11, 2)})
+    return out if len(out) >= 100 else None
+
+
 SEC_UA = {"User-Agent": "RadarSarmaye personal zackisnothere@gmail.com"}
 
 
@@ -611,7 +634,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -623,7 +646,7 @@ def collect(state, insiders, health):
         state["feeds_hour"] = hour
     else:
         for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts"}[hname]
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -642,6 +665,7 @@ def collect(state, insiders, health):
         "macro": cache.get("macro") or [],
         "fed": cache.get("fed") or [],
         "universe": cache.get("universe") or [],
+        "screener": cache.get("screener") or [],
         "fundamentals": cache.get("fundamentals") or [],
         "analysts": cache.get("analysts") or [],
         "earnings": cache.get("earnings") or [],

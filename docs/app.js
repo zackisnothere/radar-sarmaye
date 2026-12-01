@@ -586,6 +586,15 @@ function viewCal() {
   const QF = { value: 'ارزش', growth: 'رشد', profit: 'سودآوری', momentum: 'مومنتوم', revisions: 'بازبینی' };
   h += sec('نمره‌ی کمّی سهام بزرگ (رتبه نسبت به بقیه)', 'محاسبه‌ی رادار');
   h += qu.length ? `<div class="card list">${qu.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)}</div><div class="micro">${Object.entries(QF).map(([k, l]) => `${l} ${x.factors && x.factors[k] && x.factors[k].grade ? esc(x.factors[k].grade) : 'ناموجود'}`).join(' · ')}</div></div><div class="end"><span class="num ${x.total >= 65 ? 'up' : x.total <= 35 ? 'down' : ''}" dir="ltr" style="font-weight:700">${x.grade || 'ناموجود'}</span><div class="micro num">${x.total == null ? 'ناموجود' : faS(x.total) + '/۱۰۰'}</div></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">هر عامل بر اساس رتبه‌ی صدکی بین همین ۴۰ سهم است، نه معیار مطلق؛ سیگنال است نه توصیه.</div>` : `<div class="card empty">ناموجود</div>`;
+  const scr0 = S.data.screener || [];
+  const SCR = { oversold: ['فروش‌ِ بیش‌ازحد (RSI زیر ۳۵)', x => x.rsi != null && x.rsi < 35, (p, q) => p.rsi - q.rsi], cheap: ['ارزان (P/E ۰ تا ۱۵)', x => x.pe != null && x.pe > 0 && x.pe < 15, (p, q) => p.pe - q.pe], mom: ['مومنتوم ماهانه', x => x.m1 != null && x.m1 > 8, (p, q) => q.m1 - p.m1], high: ['نزدیک سقف ۵۲ هفته', x => x.pos52 != null && x.pos52 >= 95, (p, q) => q.mcap_b - p.mcap_b], low: ['نزدیک کف ۵۲ هفته', x => x.pos52 != null && x.pos52 <= 10, (p, q) => p.pos52 - q.pos52], div: ['سود نقدی بالا (۳٪+)', x => x.div != null && x.div >= 3, (p, q) => q.div - p.div], day: ['بیشترین رشد امروز', x => x.d1 != null, (p, q) => q.d1 - p.d1] };
+  h += sec('اسکرینر سهام آمریکا (۳۰۰ شرکت بزرگ)', 'TradingView Scanner');
+  if (scr0.length) {
+    const cur = SCR[S.scr] ? S.scr : 'oversold';
+    const rows = scr0.filter(SCR[cur][1]).sort(SCR[cur][2]).slice(0, 15);
+    h += `<div class="seg" id="scrSeg" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(SCR).map(([k, v]) => `<button data-k="${k}" class="${cur === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>`;
+    h += rows.length ? `<div class="card list">${rows.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)} <span class="micro">${esc(x.sector || 'ناموجود')}</span></div><div class="micro">ارزش بازار ${x.mcap_b == null ? 'ناموجود' : faS(x.mcap_b) + ' میلیارد$'} · P/E ${x.pe == null ? 'ناموجود' : faS(x.pe)} · RSI ${x.rsi == null ? 'ناموجود' : faS(x.rsi)} · ماه ${x.m1 == null ? 'ناموجود' : faS(x.m1) + '٪'} · سال ${x.y1 == null ? 'ناموجود' : faS(x.y1) + '٪'}</div></div><div class="end"><span class="num" dir="ltr" style="font-weight:700">$${faS(x.price)}</span><div class="micro ${x.d1 >= 0 ? 'up' : 'down'}" dir="ltr">${x.d1 == null ? 'ناموجود' : (x.d1 >= 0 ? '+' : '') + faS(x.d1) + '٪'}</div></div></div>`).join('')}</div>` : `<div class="card empty">سهمی با این شرط نیست.</div>`;
+  } else h += `<div class="card empty">ناموجود</div>`;
   const fe = S.data.fed || [];
   h += sec('فدرال رزرو: آخرین بیانیه‌ها', 'Fed');
   h += fe.length ? `<div class="card list">${fe.map(x => `<div class="it"><div class="main"><div dir="ltr" style="text-align:left">${esc(x.title)}</div><div class="micro">${jdate(x.date, { day: 'numeric', month: 'long' })}${x.monetary ? ' · سیاست پولی' : ''}</div></div></div>`).join('')}</div>` : `<div class="card empty">ناموجود</div>`;
@@ -955,6 +964,7 @@ document.addEventListener('click', e => {
   if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (!q) return; S.tkres = { loading: true }; render(); cgLookup(q); return; }
   if (t.closest('[data-tvopen]')) { openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(t.closest('[data-tvopen]').dataset.tvopen.replace(':', '-')) + '/'); return; }
   const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
+  const sk = t.closest('#scrSeg button'); if (sk) { S.scr = sk.dataset.k; H.sel(); render(); return; }
   const k = t.closest('#calSeg button'); if (k) { if (S.calFilter !== k.dataset.k) { S.calFilter = k.dataset.k; H.sel(); render(); } return; }
   const r = t.closest('#rangeSeg button'); if (r) { const v = +r.dataset.r; if (S.range !== v) { S.range = v; H.sel(); $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b === r)); $('#hubChart').innerHTML = chartHTML(S.data.assets[S.hub]); } return; }
   const sg = t.closest('[data-sug]'); if (sg) { $('#askTxt').value = sg.dataset.sug; H.sel(); return; }
