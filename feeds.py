@@ -473,6 +473,30 @@ def derivatives():
     return out if len(out) >= 3 else None
 
 
+COT = [("088691", "طلا"), ("084691", "نقره"), ("067651", "نفت WTI"), ("085692", "مس"), ("023651", "گاز طبیعی")]
+
+
+def cot():
+    """موقعیت‌های هفتگی COT (CFTC، سازمان‌های عمومی): خالص مدیران پول (Managed Money) و صدک ۳ ساله."""
+    out = []
+    for code, name in COT:
+        try:
+            rows = requests.get("https://publicreporting.cftc.gov/resource/72hh-3qpy.json", params={
+                "$limit": 160, "$where": f"cftc_contract_market_code='{code}'", "$order": "report_date_as_yyyy_mm_dd DESC",
+                "$select": "report_date_as_yyyy_mm_dd,open_interest_all,m_money_positions_long_all,m_money_positions_short_all"}, headers=UA, timeout=25).json()
+            nets = [(r["report_date_as_yyyy_mm_dd"][:10], float(r["m_money_positions_long_all"]) - float(r["m_money_positions_short_all"]), float(r["open_interest_all"])) for r in rows]
+            if len(nets) < 20:
+                continue
+            cur = nets[0][1]
+            vals = [n[1] for n in nets]
+            pct = round(100 * sum(1 for v in vals if v <= cur) / len(vals))
+            out.append({"name": name, "date": nets[0][0], "net": int(cur), "net_pct_oi": round(100 * cur / nets[0][2], 1),
+                        "chg_w": int(cur - nets[1][1]), "pctile": pct, "weeks": len(vals), "spark": [int(v) for v in vals[:26][::-1]]})
+        except Exception:
+            continue
+    return out if len(out) >= 2 else None
+
+
 ST_SYMS = ["NVDA", "TSLA", "AAPL", "MSFT", "AMD", "PLTR", "COIN", "MSTR", "GME", "BTC.X", "ETH.X", "SOL.X"]
 
 
@@ -666,7 +690,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -677,8 +701,8 @@ def collect(state, insiders, health):
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
         state["feeds_hour"] = hour
     else:
-        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts"}[hname]
+        for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts", "CFTC COT"):
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts", "CFTC COT": "cot"}[hname]
             health[hname] = cache.get(k) is not None
     wh = whales()
     health["Whale Alert"] = wh is not None
@@ -700,6 +724,7 @@ def collect(state, insiders, health):
         "screener": cache.get("screener") or [],
         "fundamentals": cache.get("fundamentals") or [],
         "analysts": cache.get("analysts") or [],
+        "cot": cache.get("cot") or [],
         "earnings": cache.get("earnings") or [],
         "sectors": cache.get("sectors"),
         "short_interest": cache.get("short_interest") or [],
