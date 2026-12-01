@@ -355,6 +355,23 @@ def macro():
                         "spark": [round(m1, 1), round(w1, 1), round(d1, 1), round(now, 1)]})
     except Exception:
         pass
+    try:  # ساختار زمانی VIX (CBOE، رایگان): VIX/VIX3M بالای ۱ = ترس کوتاه‌مدت بیشتر از میان‌مدت
+        def _cb(n):
+            t = requests.get(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{n}_History.csv", headers=UA, timeout=20).text.strip().splitlines()[1:]
+            rows = [l.split(",") for l in t if l.count(",") >= 4]
+            return [(datetime.strptime(r[0], "%m/%d/%Y").strftime("%Y-%m-%d"), float(r[4])) for r in rows][-45:]
+        v, v3 = _cb("VIX"), _cb("VIX3M")
+        d3 = dict(v3)
+        pairs = [(d, a, d3[d]) for d, a in v if d in d3 and d3[d] > 0]
+        if len(pairs) > 22:
+            d, a, b = pairs[-1]
+            sp = [round(x / y, 3) for _, x, y in pairs[-40:]]
+            out.append({"id": "VIX", "name": "شاخص ترس VIX", "unit": "نقطه", "nopct": True, "note": "بالای ۲۵ = ترس بالا؛ زیر ۱۵ = آرام", "date": d, "value": a,
+                        "chg": round(a - pairs[-2][1], 2), "chg_period": round(a - pairs[-22][1], 2), "spark": [x for _, x, _ in pairs[-40:]]})
+            out.append({"id": "VIXTS", "name": "ساختار زمانی VIX (VIX÷VIX3M)", "unit": "نسبت", "nopct": True, "note": "بالای ۱ = ترس حاد (اغلب نزدیک کف بازار)؛ زیر ۰٫۸ = آرامش زیاد", "date": d,
+                        "value": round(a / b, 3), "chg": round(sp[-1] - sp[-2], 3), "chg_period": round(sp[-1] - sp[-22], 3), "spark": sp})
+    except Exception:
+        pass
     return out or None
 
 
