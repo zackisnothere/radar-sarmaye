@@ -366,6 +366,19 @@ def send_digest(state, prices):
     notify("\n".join(parts))
 
 
+def health_track(state, health):
+    """per-source last-ok time + consecutive-fail count (for the source-health card)"""
+    ht = state.setdefault("health_track", {})
+    now = datetime.now(TEHRAN).isoformat(timespec="minutes")
+    for k, ok in health.items():
+        r = ht.setdefault(k, {"last_ok": None, "fails": 0})
+        if ok:
+            r["last_ok"], r["fails"] = now, 0
+        else:
+            r["fails"] = r.get("fails", 0) + 1
+    return {k: ht[k] for k in health if k in ht}
+
+
 def health_check(state, health):
     bad = [k for k, ok in health.items() if not ok]
     prev = set(state.get("bad_sources", []))
@@ -629,7 +642,7 @@ def build_data(state, prices, health):
                 "stocks_note": "تخمینی از شاخص VIX", "vix": an.get("vix")},
         "assets": assets, "iran": iran, "insiders": ins or [],
         "news": state.get("news", []), "library": state.get("library", []),
-        "calendar": engine.calendar(now) + engine.econ_calendar(now, state), "scorecard": scorecard(state), "health": health,
+        "calendar": engine.calendar(now) + engine.econ_calendar(now, state), "scorecard": scorecard(state), "health": health, "health_detail": health_track(state, health),
         "alerts": state.get("alerts", []),
         "inbox": state.get("inbox", []),
         **fd,

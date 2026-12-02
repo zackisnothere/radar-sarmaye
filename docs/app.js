@@ -383,6 +383,9 @@ function viewToday() {
     h += `<div class="card"><table style="width:100%;font-size:12px;text-align:center"><tr><th>رویداد</th><th>تعداد</th><th>بیت‌کوین</th><th>S&amp;P</th><th>طلا</th><th>برنت</th></tr>${d.impact.map(r => `<tr><td>#${esc(r.tag)}</td><td>${faS(r.done)}/${faS(r.n)}</td><td>${pc(r.BTC)}</td><td>${pc(r.SPX)}</td><td>${pc(r.GOLD)}</td><td>${pc(r.BRENT)}</td></tr>`).join('')}</table></div>`;
   }
   const hl = d.health || {};
+  const hd = d.health_detail || {};
+  const bad = Object.entries(hl).filter(([k, v]) => !v);
+  if (bad.length) h += `<div class="card"><div class="micro" style="text-align:center">منابع ناپاسخ‌گو: ${bad.map(([k]) => { const r = hd[k] || {}; return `${esc(k)} (${r.fails ? faS(r.fails) + ' بار پیاپی' : ''}${r.last_ok ? '، آخرین موفقیت ' + age(r.last_ok, 30) : ''})`; }).join(' · ')}</div></div>`;
   h += `<div class="micro" style="margin-top:18px;text-align:center">منابع: ${Object.entries(hl).map(([k, v]) => `<span style="white-space:nowrap"><span class="${v ? 'up' : 'down'}">●</span> ${esc(k)}</span>`).join(' · ')}<br>به‌روزرسانی ${age(d.updated, 30)}</div>`;
   return h + disclaimer();
 }
