@@ -11,51 +11,51 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-12-02T19:00+03:30",
+ "last_run": "2026-12-02T19:07+03:30",
  "last_prices": {
   "BTC": {
-   "price": 59411,
-   "chg": -2.3817634197461155
+   "price": 59415,
+   "chg": -2.4082557743118227
   },
   "ETH": {
-   "price": 1663.66,
-   "chg": -1.9281608569081163
+   "price": 1662.5,
+   "chg": -2.0266657280551565
   },
   "SOL": {
-   "price": 71.88,
-   "chg": -1.6680370201188524
+   "price": 71.82,
+   "chg": -1.8711694139461152
   },
   "GOLD": {
-   "price": 3672.2,
-   "chg": 1.2266739098350632
+   "price": 3667.6,
+   "chg": 1.0998718021107523
   },
   "SILVER": {
-   "price": 44.51,
-   "chg": 4.000186108879578
+   "price": 44.385,
+   "chg": 3.708116388286231
   },
   "BRENT": {
-   "price": 93.49,
-   "chg": -1.3714536374842434
+   "price": 93.31,
+   "chg": -1.5613470843261812
   },
   "WTI": {
-   "price": 87.96,
-   "chg": 1.793769554682112
+   "price": 87.78,
+   "chg": 1.5854603400409006
   },
   "SPX": {
-   "price": 7387.33,
-   "chg": -0.22784628815385455
+   "price": 7394.22,
+   "chg": -0.13479099766667835
   },
   "NDX": {
-   "price": 27253.996,
-   "chg": -0.9801474719649317
+   "price": 27302.566,
+   "chg": -0.8036818176334837
   },
   "DXY": {
-   "price": 104.761,
-   "chg": 0.03915085830688003
+   "price": 104.709,
+   "chg": -0.010505367241098185
   },
   "US10Y": {
-   "price": 5.076,
-   "chg": 0.4353007442395862
+   "price": 5.068,
+   "chg": 0.277010278133627
   }
  },
  "analysis_hour": "2026-12-02T19",
@@ -2135,6 +2135,11 @@
  },
  "news": [
   {
+   "title": "SBI-backed B2C2 wins New York crypto license as it expands on Wall Street",
+   "link": "https://www.coindesk.com/policy/2026/12/02/sbi-backed-b2c2-wins-new-york-crypto-license-as-it-expands-on-wall-street",
+   "source": "CoinDesk"
+  },
+  {
    "title": "Why crypto companies are rushing to get national bank status",
    "link": "https://www.coindesk.com/news-analysis/2026/12/01/why-crypto-companies-are-rushing-to-get-national-bank-status",
    "source": "CoinDesk"
@@ -2147,11 +2152,6 @@
   {
    "title": "Trump-linked USD1’s administrator moves $28 million out of Binance hacker’s wallet",
    "link": "https://www.coindesk.com/markets/2026/12/02/trump-linked-usd1-s-administrator-moves-usd28-million-out-of-binance-hacker-s-wallet",
-   "source": "CoinDesk"
-  },
-  {
-   "title": "Live updates: Bitcoin holding near $60,000 with interest rates back on the rise",
-   "link": "https://www.coindesk.com/tech/2026/12/02/live-updates-bitcoin-holding-near-usd60-000-with-interest-rates-back-on-the-rise",
    "source": "CoinDesk"
   },
   {
