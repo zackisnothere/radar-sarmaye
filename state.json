@@ -11,51 +11,51 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-12-02T21:01+03:30",
+ "last_run": "2026-12-02T21:06+03:30",
  "last_prices": {
   "BTC": {
-   "price": 59401,
-   "chg": -2.0198589510928917
+   "price": 59480,
+   "chg": -1.746489756674722
   },
   "ETH": {
-   "price": 1663.81,
-   "chg": -1.329294110606057
+   "price": 1666.72,
+   "chg": -1.0563779345917852
   },
   "SOL": {
-   "price": 72.17,
-   "chg": -1.4232485909981567
+   "price": 72.23,
+   "chg": -1.3101673841813448
   },
   "GOLD": {
-   "price": 3668.0,
-   "chg": 1.1108980723476547
+   "price": 3670.3,
+   "chg": 1.1742991262098101
   },
   "SILVER": {
-   "price": 44.415,
-   "chg": 3.778213121228635
+   "price": 44.47,
+   "chg": 3.906723798289713
   },
   "BRENT": {
-   "price": 92.13,
-   "chg": -2.806204124734446
+   "price": 92.25,
+   "chg": -2.67960849350648
   },
   "WTI": {
-   "price": 86.45,
-   "chg": 0.04628669852513312
+   "price": 86.61,
+   "chg": 0.23145044487287159
   },
   "SPX": {
-   "price": 7412.1,
-   "chg": 0.10669355877899189
+   "price": 7413.88,
+   "chg": 0.1307339676421604
   },
   "NDX": {
-   "price": 27417.902,
-   "chg": -0.3846403783093755
+   "price": 27434.686,
+   "chg": -0.3236603589085285
   },
   "DXY": {
-   "price": 104.878,
-   "chg": 0.15087736578982547
+   "price": 104.875,
+   "chg": 0.14801258354668612
   },
   "US10Y": {
-   "price": 5.066,
-   "chg": 0.23743766160713164
+   "price": 5.068,
+   "chg": 0.277010278133627
   }
  },
  "analysis_hour": "2026-12-02T21",
@@ -2119,7 +2119,10 @@
   {
    "title": "Binance CEO Teng apologizes for $6.3 billion North Korea hack, leaves safety fund timeline open",
    "link": "https://www.coindesk.com/business/2026/12/02/binance-ceo-teng-apologizes-for-usd6-3-billion-north-korea-hack-leaves-safety-fund-timeline-open",
-   "source": "CoinDesk"
+   "source": "CoinDesk",
+   "tags": [
+    "هک/امنیت"
+   ]
   },
   {
    "title": "Crypto Long & Short: Stablecoin supply is flat, but payments are up 45%",
@@ -2144,7 +2147,10 @@
   {
    "title": "EXCLUSIVE: How THORChain reopened Ether trading after the $1.5B Bybit hack",
    "link": "https://cointelegraph.com/features/exclusive-how-thorchain-reopened-ether-trading-after-bybit-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph"
+   "source": "Cointelegraph",
+   "tags": [
+    "هک/امنیت"
+   ]
   },
   {
    "title": "Here’s what happened in crypto today",
@@ -2159,7 +2165,10 @@
   {
    "title": "Bitcoin Slips Below $60K as Extreme Fear Persists and Fed Rate Hike Looms",
    "link": "https://decrypt.co/384419/bitcoin-price-slips-extreme-fear-persists-fed-rate-hike-looms",
-   "source": "Decrypt"
+   "source": "Decrypt",
+   "tags": [
+    "فد/نرخ بهره"
+   ]
   },
   {
    "title": "Why GTA 6's Unofficial PC Ports Only Run Well on High-End Machines",
