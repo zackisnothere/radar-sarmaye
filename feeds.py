@@ -353,10 +353,28 @@ def macro():
         g = lambda k: sum((a.get(k) or {}).get("peggedUSD") or 0 for a in pa) / 1e9
         now, d1, w1, m1 = g("circulating"), g("circulatingPrevDay"), g("circulatingPrevWeek"), g("circulatingPrevMonth")
         if now > 0 and m1 > 0:
-            out.append({"id": "STABLES", "name": "عرضه‌ی استیبل‌کوین‌ها", "unit": "میلیارد$", "note": "افزایش = نقدینگی تازه آماده‌ی ورود به کریپتو",
+            out.append({"id": "STABLES", "nopct": True, "name": "عرضه‌ی استیبل‌کوین‌ها", "unit": "میلیارد$", "note": "افزایش = نقدینگی تازه آماده‌ی ورود به کریپتو",
                         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "value": round(now, 1),
                         "chg": round(now - d1, 2), "chg_period": round(now - m1, 2),
                         "spark": [round(m1, 1), round(w1, 1), round(d1, 1), round(now, 1)]})
+    except Exception:
+        pass
+    try:  # TVL کل دیفای (DefiLlama، رایگان)
+        r = requests.get("https://api.llama.fi/v2/historicalChainTvl", headers={"User-Agent": "curl/8.5.0"}, timeout=20)
+        r.raise_for_status()
+        h = [(datetime.fromtimestamp(x["date"], timezone.utc).strftime("%Y-%m-%d"), x["tvl"] / 1e9) for x in r.json() if x.get("tvl")]
+        if len(h) > 35:
+            out.append({"id": "DEFITVL", "nopct": True, "name": "ارزش قفل‌شده در دیفای (TVL)", "unit": "میلیارد$", "note": "رشد = ورود سرمایه به پروتکل‌های دیفای",
+                        "date": h[-1][0], "value": round(h[-1][1], 1), "chg": round(h[-1][1] - h[-2][1], 2),
+                        "chg_period": round(h[-1][1] - h[-31][1], 2), "spark": [round(v, 1) for _, v in h[-40:]]})
+    except Exception:
+        pass
+    try:  # دامیننس بیت‌کوین (CoinGecko، رایگان)
+        g = requests.get("https://api.coingecko.com/api/v3/global", headers=UA, timeout=20).json()["data"]
+        dom = g["market_cap_percentage"]["btc"]
+        out.append({"id": "BTCDOM", "name": "دامیننس بیت‌کوین", "unit": "٪", "note": "افزایش = پول از آلت‌کوین‌ها به بیت‌کوین می‌رود",
+                    "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "value": round(dom, 2),
+                    "chg": 0, "chg_period": None, "spark": [round(dom, 2)] * 2})
     except Exception:
         pass
     try:  # ساختار زمانی VIX (CBOE، رایگان): VIX/VIX3M بالای ۱ = ترس کوتاه‌مدت بیشتر از میان‌مدت
