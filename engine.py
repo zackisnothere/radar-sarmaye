@@ -387,6 +387,18 @@ def _news_key(title):
     return set(w)
 
 
+SOURCE_TIER = {"reuters": 3, "bloomberg": 3, "wsj": 3, "cnbc": 3, "fed": 3, "sec": 3, "coindesk": 2, "cointelegraph": 2,
+               "decrypt": 2, "marketwatch": 2, "yahoo": 2}
+
+
+def source_tier(name):
+    n = (name or "").lower()
+    for k, v in SOURCE_TIER.items():
+        if k in n:
+            return v
+    return 1
+
+
 def news_items(feeds, get_feed_items, kind):
     out = []
     keys = []
@@ -402,9 +414,12 @@ def news_items(feeds, get_feed_items, kind):
                     dup = True
                     break
             if dup:
+                o_item = out[keys.index(o)]
+                if f["name"] != o_item["source"] and f["name"] not in o_item.setdefault("also", []):
+                    o_item["also"].append(f["name"])
                 continue
             keys.append(k)
-            item = {"title": t, "link": l, "source": f["name"]}
+            item = {"title": t, "link": l, "source": f["name"], "tier": source_tier(f["name"])}
             if kind == "news":
                 tg = news_tags(t)
                 if tg:
