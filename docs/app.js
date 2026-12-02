@@ -653,6 +653,15 @@ Object.assign(SITES_FORUM, {
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['Trading Economics', 'https://tradingeconomics.com'], ['BLS', 'https://www.bls.gov'], ['BEA', 'https://www.bea.gov'], ['World Gold Council', 'https://www.gold.org'], ['GoldPrice.org', 'https://goldprice.org']])
 });
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
+const PRO_USE = [
+  ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
+  ['StockAnalysis', 'صورت‌های مالی و نسبت‌ها بدون ثبت‌نام'], ['Macrotrends', 'تاریخچه‌ی ۲۰ ساله‌ی مالی و ارزش‌گذاری'], ['OpenInsider', 'خرید و فروش مدیران داخلی شرکت‌ها'],
+  ['Dataroma', 'پرتفوی سرمایه‌گذاران بزرگ (۱۳F)'], ['Capitol Trades', 'معاملات نمایندگان کنگره'], ['SEC EDGAR', 'منبع اصلی گزارش‌های رسمی شرکت‌ها'],
+  ['CoinGlass', 'فاندینگ، اوپن‌اینترست و لیکوئید شدن'], ['DefiLlama', 'TVL، استیبل‌کوین و آنلاک توکن'], ['Farside', 'جریان ورود و خروج ETFهای بیت‌کوین/اتریوم'],
+  ['FRED', 'هزاران سری داده‌ی اقتصادی فدرال رزرو'], ['EIA', 'موجودی هفتگی نفت و بنزین آمریکا'], ['CFTC COT', 'موقعیت‌گیری بزرگ‌ها در طلا، نفت و ارز'],
+  ['FedWatch', 'احتمال تغییر نرخ بهره‌ی فدرال رزرو'], ['TGJU', 'قیمت لحظه‌ای دلار، سکه و طلا در ایران'], ['Damodaran', 'ارزش‌گذاری و داده‌ی صنایع'],
+  ['Portfolio Visualizer', 'بک‌تست سبد و همبستگی دارایی‌ها'], ['Kitco', 'قیمت و تحلیل فلزات گران‌بها'], ['StockCharts', 'نمودارهای کلاسیک و breadth بازار'], ['CryptoQuant', 'آن‌چین و جریان صرافی‌ها']
+];
 const SUGS = ['الان بیت‌کوین بخرم یا صبر کنم؟', 'حباب سکه امروز چقدره؟', 'چرا نفت امروز ریخت؟', 'سبد من بیش از حد طلاست؟', 'هفته‌ی بعد چه رویدادهایی مهمه؟'];
 function viewAsk() {
   const groups = (S.data && S.data.sites) || SITES.map(x => ({ group: x.g, items: x.s.map(([name, url]) => ({ name, url })) }));
@@ -667,6 +676,7 @@ function viewAsk() {
     h += SCD.models.map(m => `<div class="card"><div class="between"><b>${esc(m.label)}</b><span class="mut">${esc(m.grade)}</span></div>
       <div class="note">${SCD.horizons.map(z => `${fa(z)} روزه: درستی ${fa(Math.round((m['hit' + z] || 0) * 100))}٪ · میانگین ${fa(((m['avg' + z] || 0) * 100).toFixed(2))}٪ (${fa(m['n' + z])} سیگنال)`).join('<br>')}</div></div>`).join('') + `<div class="note">${esc(SCD.note)}</div>`;
   } else h += `<div class="card"><span class="mut">ناموجود</span></div>`;
+  h += sec('ابزار حرفه‌ای‌ها', 'هر سایت برای چه کاری'); h += `<div class="card">${PRO_USE.map(([n, d]) => { const it = groups.flatMap(g => g.items).find(i => i.name === n); return `<div class="feed pressable" data-link="${esc(it ? it.url : '')}"><div style="flex:1;min-width:0"><div class="who">${esc(n)}</div><div class="s">${esc(d)}</div></div></div>`; }).join('')}</div>`;
   h += sec('یادگیری', `${fa(total)} سایت در ${fa(groups.length)} دسته`);
   h += groups.map(g => `<div class="card"><div class="lbl" style="color:var(--t1);font-weight:700">${esc(g.group)}</div><div class="sites">${g.items.map(i => `<button data-link="${esc(i.url)}">${esc(i.name)}</button>`).join('')}</div></div>`).join('');
   return h + disclaimer();
