@@ -276,9 +276,27 @@ FOMC_DECISIONS = ["2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-
                   "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-10-27"]
 
 
+# برنامه رسمی BLS (bls.gov/schedule؛ ساعت ۰۸:۳۰ شرق آمریکا) — تأیید ۲۰۲۶-۱۲-۰۲
+BLS_CPI = ["2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10",
+           "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]
+BLS_NFP = ["2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04",
+           "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"]
+
+
+def _bls_tehran(day):
+    """ساعت ۰۸:۳۰ نیویورک به وقت تهران (با احتساب ساعت تابستانی آمریکا)."""
+    from zoneinfo import ZoneInfo
+    d = datetime.fromisoformat(day).replace(hour=8, minute=30, tzinfo=ZoneInfo("America/New_York"))
+    return d.astimezone(ZoneInfo("Asia/Tehran")).strftime("%H:%M") + " تهران"
+
+
 def calendar(now):
     """رویدادهای دوره‌ای (تاریخ دقیق رسمی رو چک کن)."""
     ev = []
+    for lst, title in ((BLS_CPI, "گزارش تورم CPI آمریکا (BLS)"), (BLS_NFP, "گزارش اشتغال NFP آمریکا (BLS)")):
+        for bd in lst:
+            if 0 <= (datetime.fromisoformat(bd).date() - now.date()).days <= 45:
+                ev.append({"date": bd, "title": title, "market": "macro", "time": _bls_tehran(bd)})
     for fd in FOMC_DECISIONS:
         if 0 <= (datetime.fromisoformat(fd).date() - now.date()).days <= 45:
             ev.append({"date": fd, "title": "تصمیم نرخ بهره فدرال رزرو (FOMC)", "market": "macro", "time": "۲۲:۳۰ تهران"})
