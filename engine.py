@@ -363,12 +363,51 @@ def econ_calendar(now, state=None):
     return out
 
 
+NEWS_TAGS = [
+    ("فد/نرخ بهره", ("fed ", "federal reserve", "fomc", "powell", "rate cut", "rate hike", "interest rate")),
+    ("تورم/اقتصاد", ("inflation", "cpi", "pce", "jobs report", "payroll", "gdp", "recession", "unemployment")),
+    ("هک/امنیت", ("hack", "exploit", "stolen", "breach", "drained")),
+    ("تحریم/جنگ", ("sanction", "war ", "missile", "iran", "israel", "ukraine", "russia", "tariff")),
+    ("ETF", ("etf",)),
+    ("قانون‌گذاری", ("sec ", "lawsuit", "regulat", "ban ", "congress", "senate", "bill ")),
+    ("سود شرکت‌ها", ("earnings", "revenue", "guidance", "quarterly")),
+    ("نفت/انرژی", ("oil", "opec", "crude", "brent")),
+    ("طلا", ("gold",)),
+]
+
+
+def news_tags(title):
+    t = " " + (title or "").lower() + " "
+    return [name for name, kws in NEWS_TAGS if any(k in t for k in kws)][:3]
+
+
+def _news_key(title):
+    import re
+    w = [x for x in re.findall(r"[a-z0-9\u0600-\u06ff]+", (title or "").lower()) if len(x) > 3]
+    return set(w)
+
+
 def news_items(feeds, get_feed_items, kind):
     out = []
+    keys = []
     for f in feeds:
         if f.get("kind", "news") != kind:
             continue
         items = get_feed_items(f["url"]) or []
         for t, l in items[:4]:
-            out.append({"title": t, "link": l, "source": f["name"]})
+            k = _news_key(t)
+            dup = False
+            for o in keys:
+                if k and o and len(k & o) / max(1, min(len(k), len(o))) >= 0.7:
+                    dup = True
+                    break
+            if dup:
+                continue
+            keys.append(k)
+            item = {"title": t, "link": l, "source": f["name"]}
+            if kind == "news":
+                tg = news_tags(t)
+                if tg:
+                    item["tags"] = tg
+            out.append(item)
     return out[:20]

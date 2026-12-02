@@ -376,7 +376,7 @@ function viewToday() {
   h += sec('کتابخانه', 'نامه‌ها و یادداشت‌های تازه');
   h += d.library && d.library.length ? `<div class="card">${d.library.map(l => `<div class="feed lib pressable" data-link="${esc(l.link || '')}"><div style="flex:1;min-width:0"><div class="who">${esc(l.source)}</div><div class="t">${esc(l.title)}</div>${l.summary ? `<div class="s">${esc(l.summary)}</div>` : ''}</div></div>`).join('')}</div>` : soon('نامه‌های بافت، مارکس، دالیو، دامودران و هاوسل');
   h += sec('اخبار');
-  h += d.news && d.news.length ? `<div class="card">${d.news.map(n => `<div class="feed pressable" data-link="${esc(n.link || '')}"><div style="flex:1;min-width:0"><div class="t" dir="auto" style="text-align:right">${esc(n.title)}</div><div class="m"><span class="micro">${esc(n.source || '')}</span>${n.time ? age(n.time, 24 * 60) : ''}</div></div></div>`).join('')}</div>` : soon('اخبار');
+  h += d.news && d.news.length ? `<div class="card">${d.news.map(n => `<div class="feed pressable" data-link="${esc(n.link || '')}"><div style="flex:1;min-width:0"><div class="t" dir="auto" style="text-align:right">${esc(n.title)}</div><div class="m"><span class="micro">${esc(n.source || '')}</span>${(n.tags || []).map(x => `<span class="micro" style="color:var(--accent,#14f195);margin-inline-start:6px">#${esc(x)}</span>`).join('')}${n.time ? age(n.time, 24 * 60) : ''}</div></div></div>`).join('')}</div>` : soon('اخبار');
   const hl = d.health || {};
   h += `<div class="micro" style="margin-top:18px;text-align:center">منابع: ${Object.entries(hl).map(([k, v]) => `<span style="white-space:nowrap"><span class="${v ? 'up' : 'down'}">●</span> ${esc(k)}</span>`).join(' · ')}<br>به‌روزرسانی ${age(d.updated, 30)}</div>`;
   return h + disclaimer();
