@@ -282,6 +282,10 @@ BLS_CPI = ["2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13",
 BLS_NFP = ["2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04",
            "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"]
 
+# برنامه رسمی BEA (bea.gov/news/schedule؛ ساعت ۰۸:۳۰ شرق آمریکا) — PCE و GDP در یک روز منتشر می‌شن؛ تأیید ۲۰۲۶-۱۲-۰۲
+BEA_PCE_GDP = ["2026-12-23", "2027-01-28", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25",
+               "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"]
+
 
 def _bls_tehran(day):
     """ساعت ۰۸:۳۰ نیویورک به وقت تهران (با احتساب ساعت تابستانی آمریکا)."""
@@ -297,6 +301,9 @@ def calendar(now):
         for bd in lst:
             if 0 <= (datetime.fromisoformat(bd).date() - now.date()).days <= 45:
                 ev.append({"date": bd, "title": title, "market": "macro", "time": _bls_tehran(bd)})
+    for bd in BEA_PCE_GDP:
+        if 0 <= (datetime.fromisoformat(bd).date() - now.date()).days <= 45:
+            ev.append({"date": bd, "title": "تورم PCE و رشد GDP آمریکا (BEA)", "market": "macro", "time": _bls_tehran(bd)})
     for fd in FOMC_DECISIONS:
         if 0 <= (datetime.fromisoformat(fd).date() - now.date()).days <= 45:
             ev.append({"date": fd, "title": "تصمیم نرخ بهره فدرال رزرو (FOMC)", "market": "macro", "time": "۲۲:۳۰ تهران"})
