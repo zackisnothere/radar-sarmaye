@@ -11,51 +11,51 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-12-02T22:05+03:30",
+ "last_run": "2026-12-02T22:57+03:30",
  "last_prices": {
   "BTC": {
-   "price": 59321,
-   "chg": -2.048665442308694
+   "price": 59700,
+   "chg": -1.6762072334614821
   },
   "ETH": {
-   "price": 1662.54,
-   "chg": -1.3052113361276234
+   "price": 1676.02,
+   "chg": -0.792657098924085
   },
   "SOL": {
-   "price": 71.82,
-   "chg": -1.918052734514748
+   "price": 72.52,
+   "chg": -1.445927224865517
   },
   "GOLD": {
-   "price": 3677.7,
-   "chg": 1.3782851255923934
+   "price": 3689.1,
+   "chg": 1.6925338273439783
   },
   "SILVER": {
-   "price": 44.71,
-   "chg": 4.467497661828945
+   "price": 44.82,
+   "chg": 4.724519015951079
   },
   "BRENT": {
-   "price": 92.38,
-   "chg": -2.5424632263428615
+   "price": 92.69,
+   "chg": -2.215424512337305
   },
   "WTI": {
-   "price": 86.67,
-   "chg": 0.30088684975329016
+   "price": 87.12,
+   "chg": 0.8216598863563851
   },
   "SPX": {
-   "price": 7412.2,
-   "chg": 0.10804414354659286
+   "price": 7416.07,
+   "chg": 0.16031177405244623
   },
   "NDX": {
-   "price": 27418.148,
-   "chg": -0.3837466053844052
+   "price": 27456.07,
+   "chg": -0.24596751245550275
   },
   "DXY": {
-   "price": 104.805,
-   "chg": 0.08116766453978297
+   "price": 104.833,
+   "chg": 0.10790563214253535
   },
   "US10Y": {
-   "price": 5.072,
-   "chg": 0.3561555111866177
+   "price": 5.076,
+   "chg": 0.4353007442395862
   }
  },
  "analysis_hour": "2026-12-02T22",
@@ -2729,6 +2729,16 @@
   "unlocks_at": "2026-12-02T22:05+03:30",
   "whales": [
    {
+    "time": "2026-12-02T22:25+03:30",
+    "asset": "USDT",
+    "amount": "139,900,000 USDT",
+    "usd": "$140M",
+    "from": "کیف ناشناس",
+    "to": "Bitfinex",
+    "dir": "up",
+    "link": "https://whale-alert.io/transaction/ethereum/0x81baf1bef439949a9040431289f43287cdc4ad0f0d4173c13bd48f78d46be966"
+   },
+   {
     "time": "2026-12-02T20:55+03:30",
     "asset": "USDT",
     "amount": "152,543,656 USDT",
@@ -2817,16 +2827,6 @@
     "to": "Coinbase Institutional",
     "dir": "neu",
     "link": "https://whale-alert.io/transaction/bitcoin/1b2af75be3ac7876a753092a8d0a0bd9ad4ad61c8049e38c934d25a3d41d403f"
-   },
-   {
-    "time": "2026-12-02T19:01+03:30",
-    "asset": "BTC",
-    "amount": "4,526 BTC",
-    "usd": "$269M",
-    "from": "Coinbase Institutional",
-    "to": "کیف ناشناس",
-    "dir": "up",
-    "link": "https://whale-alert.io/transaction/bitcoin/5ed5b38436fb58a6e1a387efdba12bd06185a01bc3457156af1225b83cfe608b"
    }
   ],
   "macro": [
