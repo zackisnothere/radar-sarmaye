@@ -611,6 +611,13 @@ def build_data(state, prices, health):
     if now.minute < 10 or "news" not in state:
         state["news"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "news")
         state["library"] = engine.news_items(CFG.get("feeds", []), get_feed_items, "library")
+    try:
+        from analytics.models import impact
+        impact.update(state, state.get("news"), prices)
+        fd["impact"] = impact.table(state)
+    except Exception as e:
+        print("impact", e)
+        fd["impact"] = []
     data = {
         "updated": now.isoformat(timespec="minutes"), "jalali": fa(jalali(now)),
         "markets_open": markets_open(now),

@@ -377,6 +377,11 @@ function viewToday() {
   h += d.library && d.library.length ? `<div class="card">${d.library.map(l => `<div class="feed lib pressable" data-link="${esc(l.link || '')}"><div style="flex:1;min-width:0"><div class="who">${esc(l.source)}</div><div class="t">${esc(l.title)}</div>${l.summary ? `<div class="s">${esc(l.summary)}</div>` : ''}</div></div>`).join('')}</div>` : soon('نامه‌های بافت، مارکس، دالیو، دامودران و هاوسل');
   h += sec('اخبار');
   h += d.news && d.news.length ? `<div class="card">${d.news.map(n => `<div class="feed pressable" data-link="${esc(n.link || '')}"><div style="flex:1;min-width:0"><div class="t" dir="auto" style="text-align:right">${esc(n.title)}</div><div class="m"><span class="micro">${esc(n.source || '')}</span>${n.also && n.also.length ? `<span class="micro" style="color:var(--accent,#14f195);margin-inline-start:6px">✓ تأیید ${faS(n.also.length + 1)} منبع</span>` : ''}${(n.tags || []).map(x => `<span class="micro" style="color:var(--accent,#14f195);margin-inline-start:6px">#${esc(x)}</span>`).join('')}${n.time ? age(n.time, 24 * 60) : ''}</div></div></div>`).join('')}</div>` : soon('اخبار');
+  if (d.impact && d.impact.length) {
+    const pc = v => isNum(v) ? `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${faS(v.toFixed(1))}٪</span>` : 'ناموجود';
+    h += sec('اثر تاریخی خبرها', 'میانگین حرکت ۲۴ ساعت بعد از خبر (از شروع ثبت)');
+    h += `<div class="card"><table style="width:100%;font-size:12px;text-align:center"><tr><th>رویداد</th><th>تعداد</th><th>بیت‌کوین</th><th>S&amp;P</th><th>طلا</th><th>برنت</th></tr>${d.impact.map(r => `<tr><td>#${esc(r.tag)}</td><td>${faS(r.done)}/${faS(r.n)}</td><td>${pc(r.BTC)}</td><td>${pc(r.SPX)}</td><td>${pc(r.GOLD)}</td><td>${pc(r.BRENT)}</td></tr>`).join('')}</table></div>`;
+  }
   const hl = d.health || {};
   h += `<div class="micro" style="margin-top:18px;text-align:center">منابع: ${Object.entries(hl).map(([k, v]) => `<span style="white-space:nowrap"><span class="${v ? 'up' : 'down'}">●</span> ${esc(k)}</span>`).join(' · ')}<br>به‌روزرسانی ${age(d.updated, 30)}</div>`;
   return h + disclaimer();
