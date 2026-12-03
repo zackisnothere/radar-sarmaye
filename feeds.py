@@ -697,11 +697,14 @@ def sectors():
 UNIVERSE = ["AAPL","MSFT","NVDA","GOOGL","AMZN","META","TSLA","AVGO","BRK-B","JPM","V","MA","UNH","XOM","LLY","COST","WMT","NFLX","AMD","ORCL","CRM","ADBE","BAC","KO","PEP","DIS","INTC","PLTR","COIN","MSTR","MU","UBER","QCOM","CVX","PFE","T","NKE","BA","SHOP","SOFI"]
 
 
+WATCH = []  # نمادهای اضافه‌ی کاربر (از /watch در ربات؛ radar.py پر می‌کند)
+
+
 def universe():
     """اسنپ‌شات تکنیکال سهام بزرگ (Yahoo chart v8): قیمت، بازده، RSI، موقعیت در دامنه ۵۲ هفته، نسبت به MA200."""
     from engine import rsi
     out = []
-    for sym in UNIVERSE:
+    for sym in UNIVERSE + [w for w in WATCH if w not in UNIVERSE]:
         try:
             r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "1y", "interval": "1d"}, headers=UA, timeout=15)
             c = [x for x in r.json()["chart"]["result"][0]["indicators"]["quote"][0]["close"] if x]

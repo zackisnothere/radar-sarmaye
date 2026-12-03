@@ -214,6 +214,9 @@ HELP = (
     "/add GOLD below 3000 — آلارم زیر قیمت\n"
     "/alerts — لیست آلارم‌ها\n"
     "/del 2 — حذف آلارم شماره ۲\n"
+    "/watch NET — افزودن یک سهام/ETF آمریکایی به لیست پایش (تکنیکال در تب تقویم)\n"
+    "/unwatch NET — حذف از لیست پایش\n"
+    "/watchlist — لیست پایش\n"
     "/digest — خلاصه همین الان\n"
     "/insiders — آخرین خرید خوشه‌ای مدیران\n\n"
     "نمادها: " + "، ".join(CFG["assets"].keys()) +
@@ -267,6 +270,28 @@ def handle_commands(state, prices):
             if 0 <= i < len(alerts):
                 alerts.pop(i)
                 send("🗑 حذف شد.")
+        elif cmd == "/watch" and len(parts) == 2:
+            s = parts[1].upper()
+            w = state.setdefault("watch", [])
+            if not re.fullmatch(r"[A-Z]{1,5}([.-][A-Z])?", s):
+                send("نماد نامعتبر. مثال: /watch NET")
+            elif s in w:
+                send("از قبل در لیست پایش هست.")
+            elif len(w) >= 20:
+                send("سقف ۲۰ نماد پر شده؛ با /unwatch یکی رو حذف کن.")
+            else:
+                w.append(s.replace(".", "-"))
+                send(f"✅ {s} به لیست پایش اضافه شد؛ در به‌روزرسانی بعدی تکنیکالش تو تب تقویم میاد.")
+        elif cmd == "/unwatch" and len(parts) == 2:
+            w = state.setdefault("watch", [])
+            s = parts[1].upper().replace(".", "-")
+            if s in w:
+                w.remove(s)
+                send("🗑 از لیست پایش حذف شد.")
+            else:
+                send("توی لیست پایش نبود.")
+        elif cmd == "/watchlist":
+            send("لیست پایش: " + ("، ".join(state.get("watch", [])) or "خالی — با /watch NET اضافه کن."))
         elif cmd == "/digest":
             send_digest(state, prices)
         elif cmd == "/insiders":
@@ -615,6 +640,7 @@ def build_data(state, prices, health):
     health["tgju"] = iran is not None
     ins = get_cluster_buys(10)
     health["OpenInsider"] = ins is not None
+    feeds.WATCH = list(state.get("watch", []))
     try:
         fd = feeds.collect(state, ins, health)
     except Exception as e:
