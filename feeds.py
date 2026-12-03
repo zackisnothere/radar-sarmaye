@@ -599,6 +599,52 @@ def stocktwits():
     return sorted(out, key=lambda x: -x["bull_pct"]) if len(out) >= 4 else None
 
 
+TG_CH = [("tradingview_persian", "تریدینگ‌ویو فارسی"), ("arzdigital", "ارز دیجیتال")]
+TG_COINS = {"BTC": ["بیت کوین", "بیت‌کوین", "bitcoin", "#btc", "btc"], "ETH": ["اتریوم", "ethereum", "#eth", "eth"],
+            "SOL": ["سولانا", "solana", "#sol"], "XRP": ["ریپل", "xrp"], "DOGE": ["دوج", "dogecoin", "doge"],
+            "TON": ["تون کوین", "toncoin", "#ton"], "GOLD": ["طلا", "gold", "انس"], "USDT": ["تتر", "usdt"]}
+TG_BULL = ["صعود", "رشد", "سبز", "پامپ", "جهش", "رکورد", "bullish", "pump", "اوج", "خرید", "بهبود"]
+TG_BEAR = ["نزول", "ریزش", "سقوط", "قرمز", "افت", "کاهش", "bearish", "dump", "هک", "فروش", "اصلاح"]
+TG_PUMP = ["پامپ", "pump", "۱۰۰٪", "100%", "x10", "جهش", "ترکید", "moon", "گم نشو"]
+
+
+def tg_sentiment(limit=40):
+    """احساسات کانال‌های عمومی تلگرام فارسی (صفحه‌ی عمومی t.me/s): شمارش کلمات صعودی/نزولی، ذکر ارزها و هشدار پامپ."""
+    chans, coins, pump = [], {k: {"coin": k, "n": 0, "bull": 0, "bear": 0} for k in TG_COINS}, []
+    for ch, name in TG_CH:
+        try:
+            h = _get(f"https://t.me/s/{ch}").text
+            posts = []
+            for blk in h.split('class="tgme_widget_message_wrap')[1:]:
+                tx = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', blk, re.S)
+                if tx:
+                    posts.append(_txt(tx.group(1)).lower())
+            posts = posts[-limit:]
+            if len(posts) < 5:
+                continue
+            bu = be = 0
+            for p in posts:
+                b = sum(w in p for w in TG_BULL)
+                r = sum(w in p for w in TG_BEAR)
+                bu += b > r
+                be += r > b
+                for k, ws in TG_COINS.items():
+                    if any(w in p for w in ws):
+                        c = coins[k]
+                        c["n"] += 1
+                        c["bull"] += b > r
+                        c["bear"] += r > b
+                if sum(w in p for w in TG_PUMP) >= 2:
+                    pump.append({"channel": name, "text": p[:90]})
+            chans.append({"name": name, "n": len(posts), "bull": bu, "bear": be})
+        except Exception as e:
+            print("tg_sentiment", ch, e)
+    if not chans:
+        return None
+    cl = sorted([c for c in coins.values() if c["n"] >= 2], key=lambda c: -c["n"])
+    return {"channels": chans, "coins": cl, "pump": pump[:5]}
+
+
 def fed_press(limit=6):
     """بیانیه‌های سیاست پولی فدرال رزرو (RSS رسمی)؛ عنوان انگلیسی با تاریخ."""
     try:
@@ -787,7 +833,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("cryptomap", cryptomap, "CoinGecko Map"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA"), ("gld", gld_holdings, "GLD")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("cryptomap", cryptomap, "CoinGecko Map"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("tgsent", tg_sentiment, "Telegram FA"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA"), ("gld", gld_holdings, "GLD")):
             v = fn()
             health[hname] = v is not None
             if v is not None:
@@ -830,5 +876,6 @@ def collect(state, insiders, health):
         "short_interest": cache.get("short_interest") or [],
         "derivs": cache.get("derivs") or [],
         "social": cache.get("social") or [],
+        "tgsent": cache.get("tgsent"),
         "signals": signals(insiders, cache.get("congress"), cache.get("whales"), etf, cache.get("funds")),
     }
