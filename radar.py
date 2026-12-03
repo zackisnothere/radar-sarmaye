@@ -379,12 +379,17 @@ def health_track(state, health):
     return {k: ht[k] for k in health if k in ht}
 
 
-def health_check(state, health):
-    bad = [k for k, ok in health.items() if not ok]
+def health_check(state, health=None):
+    """هشدار خطا: فقط وقتی منبعی ۳ بار پشت‌سرهم خراب بود (اعلان در اپ)، و اعلان بازیابی وقتی برگشت."""
+    ht = state.get("health_track", {})
+    bad = sorted(k for k, r in ht.items() if r.get("fails", 0) >= 3)
     prev = set(state.get("bad_sources", []))
     newly = [b for b in bad if b not in prev]
+    back = [p for p in prev if p not in bad]
     if newly:
-        notify("⚠️ این منابع الان جواب ندادن: " + "، ".join(newly) + "\nداده‌شون «ناموجود» نشون داده می‌شه.")
+        notify("⚠️ این منابع چند بار پشت‌سرهم جواب ندادن: " + "، ".join(newly) + "\nداده‌شون «ناموجود» نشون داده می‌شه.")
+    if back:
+        notify("✅ منابع برگشتن: " + "، ".join(back))
     state["bad_sources"] = bad
 
 
@@ -665,11 +670,12 @@ def main():
         send_digest(state, prices)
     else:
         check_alerts(state, prices)
-        health_check(state, health)
     state["last_run"] = datetime.now(TEHRAN).isoformat(timespec="minutes")
     state["last_prices"] = prices
     save_state(state)
     build_data(state, prices, health)
+    if mode != "digest":
+        health_check(state)
     save_state(state)
 
 if __name__ == "__main__":
