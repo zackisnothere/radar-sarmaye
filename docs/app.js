@@ -507,6 +507,15 @@ function viewFolio() {
     <div class="lbl" style="margin-top:10px">وزن پیشنهادی برابری ریسک (در برابر وزن فعلی)</div>
     ${hs.map((r, i) => { const t = invs[i] / it, d = (t - w[i]) * 100; return `<div class="between micro" style="font-size:12.5px;line-height:26px"><span>${tk(r.sym)}</span><span class="num">${fa(Math.round(w[i] * 100))}٪ ← ${fa(Math.round(t * 100))}٪ <span class="${Math.abs(d) < 5 ? 'dim' : d > 0 ? 'up' : 'down'}">${Math.abs(d) < 5 ? 'تراز' : d > 0 ? 'افزایش' : 'کاهش'}</span></span></div>`; }).join('')}
     <div class="micro" style="margin-top:6px">قانون بازتراز: اگر وزن هر دارایی بیش از ۵ درصد‌امتیاز از هدف دور شد. این فقط محاسبه است، نه توصیه.</div></div>`;
+    if (PF.ret && hs.every(r => PF.ret[r.sym] !== undefined)) {
+      const pr = hs.reduce((a, r, i) => a + w[i] * PF.ret[r.sym], 0), ann = pr * 252 / (PF.days || 120);
+      const sh = pvol ? ann / pvol : null, pdd = PF.mdd ? hs.reduce((a, r, i) => a + w[i] * (PF.mdd[r.sym] || 0), 0) : null;
+      const bm = [['SPX', 'S&P 500'], ['GOLD', 'طلا'], ['BTC', 'بیت‌کوین']].filter(b => PF.ret[b[0]] !== undefined);
+      h += `<div class="lbl" style="margin-top:10px">عملکرد ${fa(PF.days || 120)} روز اخیر در برابر شاخص‌ها</div>
+      <div class="grid3"><div class="kv"><div class="k">بازده سبد</div><div class="v ${pr >= 0 ? 'up' : 'down'}">${pct(pr, 1)}</div></div><div class="kv"><div class="k">نسبت شارپ (تقریبی)</div><div class="v">${sh == null ? 'ناموجود' : fa(sh.toFixed(2))}</div></div><div class="kv"><div class="k">افت تقریبی از سقف</div><div class="v down">${pdd == null ? 'ناموجود' : fa(pdd.toFixed(1)) + '٪'}</div></div></div>
+      ${bm.map(b => { const d = pr - PF.ret[b[0]]; return `<div class="between micro" style="font-size:12.5px;line-height:26px"><span>${b[1]} ${pct(PF.ret[b[0]], 1)}</span><span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? 'جلوتر' : 'عقب‌تر'} ${fa(Math.abs(d).toFixed(1))} درصدامتیاز</span></div>`; }).join('')}
+      <div class="micro">تقریبی: وزن فعلی روی تاریخچه‌ی هر دارایی؛ ریسک‌فری صفر.</div>`;
+    }
   } else h += `<div class="card empty">با ثبت دست‌کم دو دارایی، همبستگی و وزن متعادل نمایش داده می‌شود.</div>`;
   // scenarios
   h += sec('سناریوهای تومانی', 'اگر فردا…');
