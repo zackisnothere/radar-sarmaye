@@ -36,6 +36,18 @@ def events(xs):
             ev.append(("golden", "تقاطع طلایی: میانگین ۵۰ روزه از ۲۰۰ روزه بالاتر رفت"))
         if ma(50, 1) >= ma(200, 1) and ma(50) < ma(200):
             ev.append(("death", "تقاطع مرگ: میانگین ۵۰ روزه زیر ۲۰۰ روزه رفت"))
+    # باندهای بولینگر (۲۰ روزه، ۲ انحراف معیار)
+    def _bb(seg):
+        m = sum(seg) / len(seg)
+        sd = (sum((x - m) ** 2 for x in seg) / len(seg)) ** 0.5
+        return m, sd
+    m1, s1 = _bb(xs[-20:])
+    m0, s0 = _bb(xs[-21:-1])
+    if s1 > 0 and s0 > 0:
+        if xs[-2] <= m0 + 2 * s0 and xs[-1] > m1 + 2 * s1:
+            ev.append(("bb_up", "شکست باند بالایی بولینگر (شتاب صعودی یا اشباع کوتاه‌مدت)"))
+        if xs[-2] >= m0 - 2 * s0 and xs[-1] < m1 - 2 * s1:
+            ev.append(("bb_dn", "شکست باند پایینی بولینگر (فشار فروش یا اشباع کوتاه‌مدت)"))
     win = xs[-253:-1]
     if len(win) > 200:
         if xs[-1] > max(win):
