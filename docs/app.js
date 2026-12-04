@@ -524,6 +524,10 @@ function viewFolio() {
     const sc = [['دلار ۲۰٪ گران شود', F.total * rate * 1.2], ['کریپتو ۳۰٪ بریزد', (F.total - F.crypto * 0.3) * rate], ['هر دو با هم', (F.total - F.crypto * 0.3) * rate * 1.2], ['دلار ۱۵٪ ارزان شود', F.total * rate * 0.85]];
     h += `<div class="card list">${sc.map(([l, v]) => `<div class="it"><div class="main"><div>${l}</div></div><div class="end num" style="font-weight:700">${toman(v)} <span class="micro">تومان</span></div><div style="width:64px;text-align:left">${pct((v / base - 1) * 100, 1)}</div></div>`).join('')}</div>`;
   } else h += `<div class="card empty">برای دیدن سناریوها، دارایی و نرخ دلار را وارد کن.</div>`;
+  // alerts
+  { const al = (S.data.alerts || []); h += sec('آلارم‌های قیمت', `${fa(al.length)} فعال`);
+    h += `<div class="card list">${al.length ? al.map((a, i) => `<div class="it"><div class="main"><div>${esc((S.data.assets[a.sym] || {}).name || a.sym)} ${a.dir === 'above' ? 'بالای' : 'زیر'} <span class="num">${priceH(a.level)}</span></div></div><button class="btn small" data-act="al-del" data-i="${i + 1}">حذف</button></div>`).join('') : '<div class="empty">آلارمی نداری.</div>'}</div>`;
+    h += `<div class="btns"><button class="btn primary" data-act="alert-new">آلارم جدید</button></div>`; }
   // journal
   h += sec('ژورنال معاملات', `${fa(S.journal.length)} مورد`);
   h += `<div class="btns"><button class="btn" data-act="checklist">چک‌لیست پیش از معامله</button><button class="btn primary" data-act="journal">ثبت معامله</button></div>`;
@@ -892,6 +896,17 @@ function sheetChecklist(sym) {
   });
   S.checks = 0;
 }
+function tgSend(text) { const u = `https://t.me/${BOT}?text=${encodeURIComponent(text)}`; H.imp('medium'); if (inTG && ver('6.1')) TG.openTelegramLink(u); else window.open(u, '_blank', 'noopener'); }
+function sheetAlert(sym) {
+  sym = sym || 'BTC'; const a = S.data.assets[sym];
+  openSheet(`<div class="between"><span class="h2">آلارم قیمت جدید</span></div>
+    <div class="field"><div class="toggle" id="alDir"><button class="on b" data-s="above">بالای</button><button data-s="below" class="s">زیر</button></div></div>
+    <div class="f2"><div class="field"><label>دارایی</label><select id="alSym">${assetOpts(sym, () => true)}</select></div><div class="field"><label>قیمت (دلار)</label><input id="alPx" class="ltr num" inputmode="decimal" value="${a && isNum(a.price) ? a.price : ''}"></div></div>
+    <div class="micro">با «ارسال به ربات» دستور آماده در چت باز می‌شود؛ فقط دکمه‌ی ارسال را بزن. آلارم در به‌روزرسانی بعدی اینجا دیده می‌شود.</div>
+    <div class="btns" style="margin-top:14px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="al-save">ارسال به ربات</button></div>`, true);
+  $('#alDir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#alDir button').forEach(x => x.classList.toggle('on', x === b)); H.sel(); });
+  $('#alSym').addEventListener('change', () => { const x = S.data.assets[$('#alSym').value]; if (x && isNum(x.price)) $('#alPx').value = x.price; });
+}
 function sheetJournal(sym) {
   sym = sym || 'BTC'; const a = S.data.assets[sym];
   openSheet(`<div class="between"><span class="h2">ثبت معامله</span><span class="chip ${S.checks === CHECKS.length ? 'up' : 'warn'}">چک‌لیست ${fa(S.checks)} از ${fa(CHECKS.length)}</span></div>
@@ -970,6 +985,9 @@ async function act(name, el) {
     case 'rate-save': { const v = numIn($('#rateIn').value); if (!isNum(v) || v <= 0) { toast('نرخ معتبر نیست'); return; } S.rate = v; Store.set('toman_rate', String(v)); closeSheet(); H.note('success'); render(); break; }
     case 'checklist': H.imp('light'); sheetChecklist(sym); break;
     case 'ck-go': { const s = el.dataset.sym; closeSheet(); setTimeout(() => sheetJournal(s), 340); break; }
+    case 'alert-new': sheetAlert(sym); break;
+    case 'al-save': { const px = numIn($('#alPx').value); if (!isNum(px) || px <= 0) { toast('قیمت را درست وارد کن'); return; } const d = $('#alDir .on').dataset.s; tgSend(`/add ${$('#alSym').value} ${d} ${px}`); closeSheet(); break; }
+    case 'al-del': tgSend(`/del ${el.dataset.i}`); break;
     case 'journal': S.checks = S.checks || 0; sheetJournal(sym); break;
     case 'j-save': {
       const s = $('#jSym').value, a = S.data.assets[s];
