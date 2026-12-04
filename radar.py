@@ -632,6 +632,8 @@ def build_data(state, prices, health):
         if c is not None and abs(c) >= 2:
             drv = sorted([(abs(v["v"]), k, v) for k, v in lz.items() if v.get("v") is not None], reverse=True)[:2]
             explain = f"{'رشد' if c > 0 else 'افت'} {abs(c):.1f}٪ در ۲۴ ساعت. " + "؛ ".join(f"{LN.get(k, k)}: {v.get('note', '')}" for _, k, v in drv)
+        elif c is not None and sc.get("explain"):
+            explain = f"حرکت ۲۴ ساعته آرام ({c:+.1f}٪). " + sc["explain"]
         assets[s] = {"bull": bull, "bear": bear, "explain": explain, "name": a["name"], "market": ad.get("market", market_of(s, a)), "chart": a.get("chart"),
                      "price": p.get("price"), "chg": p.get("chg"), "spark": ad.get("spark", []),
                      "asof": now.isoformat(timespec="minutes"), "score": ad.get("score"), "backtest": ad.get("backtest"),
