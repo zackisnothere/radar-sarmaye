@@ -12,39 +12,40 @@
   "BTC:down": "2026-12-04",
   "ETH:down": "2026-12-03",
   "WTI:down": "2026-12-04",
-  "SILVER:down": "2026-12-04"
+  "SILVER:down": "2026-12-04",
+  "GOLD:down": "2026-12-04"
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-12-04T09:08+03:30",
+ "last_run": "2026-12-04T09:59+03:30",
  "last_prices": {
   "BTC": {
-   "price": 51534,
-   "chg": -10.609972768318345
+   "price": 51755,
+   "chg": -9.529636060941337
   },
   "ETH": {
-   "price": 1566.52,
-   "chg": -3.1817868353481145
+   "price": 1553.67,
+   "chg": -2.88674089138412
   },
   "SOL": {
-   "price": 67.04,
-   "chg": -2.693870530706514
+   "price": 67.01,
+   "chg": -1.9309299446947659
   },
   "GOLD": {
-   "price": 3689.7,
-   "chg": -2.153329561818429
+   "price": 3667.7,
+   "chg": -2.7367446767708636
   },
   "SILVER": {
-   "price": 44.215,
-   "chg": -3.72555575628829
+   "price": 43.53,
+   "chg": -5.217085651277387
   },
   "BRENT": {
-   "price": 89.32,
-   "chg": -3.8949885370279325
+   "price": 89.89,
+   "chg": -3.2816896506206894
   },
   "WTI": {
-   "price": 83.52,
-   "chg": -0.9957332909839911
+   "price": 83.96,
+   "chg": -0.47415908897289194
   },
   "SPX": {
    "price": 7405.98,
@@ -55,8 +56,8 @@
    "chg": 0.8894890456460303
   },
   "DXY": {
-   "price": 105.091,
-   "chg": 0.04855206019434011
+   "price": 105.068,
+   "chg": 0.02665563997392706
   },
   "US10Y": {
    "price": 5.0759997,
@@ -9526,6 +9527,11 @@
  },
  "inbox": [
   {
+   "time": "2026-12-04T09:59+03:30",
+   "text": "⚡️ حرکت شدید — طلا (اونس)\n۳٬۶۶۸ دلار  🔴 ▼ ۲.۷۴٪ در ۲۴ ساعت",
+   "big": false
+  },
+  {
    "time": "2026-12-04T09:08+03:30",
    "text": "☀️ خلاصه صبح — ۲۰۲۶/۱۲/۰۴\n\n📊 بازارها\nبیت‌کوین: ۵۱٬۵۳۴  🔴 ▼ ۱۰.۶۱٪\nاتریوم: ۱٬۵۶۷  🔴 ▼ ۳.۱۸٪\nسولانا: ۶۷.۰۴  🔴 ▼ ۲.۶۹٪\nطلا (اونس): ۳٬۶۹۰  🔴 ▼ ۲.۱۵٪\nنقره: ۴۴.۲۲  🔴 ▼ ۳.۷۳٪\nنفت برنت: ۸۹.۳۲  🔴 ▼ ۳.۸۹٪\nنفت WTI: ۸۳.۵۲  🔴 ▼ ۱.۰۰٪\nS&P 500: ۷٬۴۰۶  🟢 ▲ ۰.۰۶٪\nنزدک ۱۰۰: ۲۷٬۶۱۱  🟢 ▲ ۰.۸۹٪\nشاخص دلار: ۱۰۵.۰۹  🟢 ▲ ۰.۰۵٪\nبازده اوراق ۱۰ساله: ۵.۰۸  🔴 ▼ ۰.۰۰٪\n\n🧭 ترس و طمع کریپتو: ۶ (ترس شدید) — دیروز ۱۳\n\n👔 آخرین خریدهای خوشه‌ای مدیران (فرم ۴)\n• RMIX — ۵ مدیر، +$1,965,837 (2026-12-01)\n• FUN — ۳ مدیر، +$39,031,370 (2026-12-01)\n• FIVN — ۲ مدیر، +$1,783,772 (2026-11-27)\n• CGON — ۲ مدیر، +$4,371,986 (2026-12-03)\n• BMNR — ۲ مدیر، +$198,767 (2026-12-02)\nمنبع: OpenInsider\n\n📚 مطالب تازه\n• Do Retirees Have Too Much Money in the Stock Market? — A Wealth of Common Sense\n• Ripple makes XRP Ledger&#x27;s quantum defenses a 2027 priority after U.S. warning — CoinDesk\n• Japan&#x27;s Metaplanet may sell $400 million bitcoin, abandons 100,000 BTC target — CoinDesk\n• Bitcoin Core developers promise quantum fix proposals by end of January 2027 — CoinDesk\n• CFTC proposes new protections for retail investors as it embraces prediction markets — CoinDesk\n• Bitcoin slid on a cryptography warning that never said which systems were at risk — CoinDesk\n• Satoshi-era Bitcoin awakenings hit 2.3K BTC amid ‘cryptographic war mode’ — Cointelegraph\n• Trump signs law making data centers pay their own grid costs — Cointelegraph\n\n🔔 آلارم‌های فعال: ۰\n⚠️ سیگنال‌اند، نه توصیه خرید و فروش.",
    "big": false
@@ -9819,11 +9825,6 @@
    "time": "2026-12-01T13:04+03:30",
    "text": "📐 نقره — MACD سیگنال را رو به بالا قطع کرد",
    "big": false
-  },
-  {
-   "time": "2026-12-01T13:04+03:30",
-   "text": "🎯 سیگنال جدید — شاخص دلار\nامتیاز رادار: ۵۸ (خرید قوی)، ۲ از ۳ لنز همسو، اطمینان بالا\n⚠️ سیگنال‌ه، نه توصیه.",
-   "big": true
   }
  ],
  "feed_seen": [
@@ -10013,7 +10014,7 @@
   }
  },
  "econ_cal": {
-  "ts": 1796353800.2372983,
+  "ts": 1796365794.100504,
   "data": [
    {
     "date": "2026-11-29",
@@ -10375,67 +10376,67 @@
  ],
  "health_track": {
   "CoinGecko": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Yahoo": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "tgju": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "OpenInsider": {
    "last_ok": "2026-12-04T09:08+03:30",
-   "fails": 0
+   "fails": 1
   },
   "Capitol Trades": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Dataroma": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Farside": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "DefiLlama": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "FRED": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Nasdaq": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Yahoo Sectors": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Nasdaq SI": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "OKX": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "StockTwits": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Fed": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Yahoo Universe": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "TV Screener": {
@@ -10443,19 +10444,19 @@
    "fails": 0
   },
   "SEC XBRL": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Nasdaq Analysts": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "CFTC COT": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "EIA": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "GLD": {
@@ -10463,11 +10464,11 @@
    "fails": 0
   },
   "Whale Alert": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "CoinGecko Map": {
-   "last_ok": "2026-12-04T09:08+03:30",
+   "last_ok": "2026-12-04T09:59+03:30",
    "fails": 0
   },
   "Telegram FA": {
