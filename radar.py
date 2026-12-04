@@ -647,7 +647,7 @@ def build_data(state, prices, health):
         fd = feeds.collect(state, ins, health)
     except Exception as e:
         print("feeds", e)
-        fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "macro": [], "earnings": [], "sectors": None, "cryptomap": None, "short_interest": [], "derivs": [], "social": [], "tgsent": None, "fed": [], "universe": [], "screener": [], "fundamentals": [], "analysts": [], "cot": [], "eia": [], "gld": None, "signals": []}
+        fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "macro": [], "earnings": [], "sectors": None, "cryptomap": None, "short_interest": [], "derivs": [], "social": [], "tgsent": None, "fed": [], "universe": [], "screener": [], "fundamentals": [], "analysts": [], "cot": [], "eia": [], "gld": None, "onchain": [], "signals": []}
     try:
         from analytics.models import quant
         fd["quant"] = quant.compute(fd.get("universe"), fd.get("fundamentals"), fd.get("analysts"))
