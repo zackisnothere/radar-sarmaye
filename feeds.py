@@ -508,7 +508,16 @@ def onchain():
             cur = vals[-1]
             pct = round(100 * sum(1 for v in vals if v <= cur) / len(vals))
             zone = "ارزان (زیر قیمت تحقق‌یافته)" if cur < 1 else "منطقه‌ی داغ" if cur > 3 else "میانه"
-            out.append({"symbol": a.upper(), "name": nm, "mvrv": round(cur, 2), "chg_30d": round((cur / vals[-31] - 1) * 100, 1) if len(vals) > 31 else None,
+            nf7 = nf30 = None
+            try:
+                fr = requests.get("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics",
+                                  params={"assets": a, "metrics": "FlowInExNtv,FlowOutExNtv", "frequency": "1d", "page_size": 31, "paging_from": "end"}, headers=UA, timeout=25).json()["data"]
+                nets = [float(x["FlowInExNtv"]) - float(x["FlowOutExNtv"]) for x in fr if x.get("FlowInExNtv") and x.get("FlowOutExNtv")]
+                if len(nets) >= 8:
+                    nf7, nf30 = round(sum(nets[-7:])), round(sum(nets[-30:]))
+            except Exception:
+                pass
+            out.append({"symbol": a.upper(), "name": nm, "netflow_7d": nf7, "netflow_30d": nf30, "mvrv": round(cur, 2), "chg_30d": round((cur / vals[-31] - 1) * 100, 1) if len(vals) > 31 else None,
                         "pctile": pct, "zone": zone, "spark": [round(v, 3) for v in vals[-120::4]]})
         except Exception:
             continue
