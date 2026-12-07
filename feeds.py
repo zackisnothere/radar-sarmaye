@@ -487,8 +487,23 @@ def derivatives():
                 ls = round(float(ccy[0][1]), 2)
             except Exception:
                 pass
+            liq_l = liq_s = None
+            try:
+                ct = float(requests.get("https://www.okx.com/api/v5/public/instruments", params={"instType": "SWAP", "instId": inst}, headers=UA, timeout=15).json()["data"][0]["ctVal"])
+                ld = requests.get("https://www.okx.com/api/v5/public/liquidation-orders", params={"instType": "SWAP", "uly": f"{sym}-USDT", "state": "filled"}, headers=UA, timeout=15).json()["data"]
+                liq_l = liq_s = 0.0
+                for blk in ld:
+                    for d in blk.get("details", []):
+                        usd = float(d["sz"]) * ct * float(d["bkPx"])
+                        if d.get("posSide") == "long":
+                            liq_l += usd
+                        else:
+                            liq_s += usd
+                liq_l, liq_s = round(liq_l / 1e6, 2), round(liq_s / 1e6, 2)
+            except Exception:
+                liq_l = liq_s = None
             rate = float(fr["fundingRate"])
-            out.append({"symbol": sym, "name": fa_name, "funding_pct": round(rate * 100, 4), "funding_apr": round(rate * 3 * 365 * 100, 1),
+            out.append({"symbol": sym, "name": fa_name, "liq_long_m": liq_l, "liq_short_m": liq_s, "funding_pct": round(rate * 100, 4), "funding_apr": round(rate * 3 * 365 * 100, 1),
                         "oi_usd_m": round(float(oi["oiUsd"]) / 1e6, 0), "ls": ls})
         except Exception:
             continue
