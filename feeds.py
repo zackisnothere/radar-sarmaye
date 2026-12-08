@@ -369,6 +369,17 @@ def macro():
                         "chg_period": round(h[-1][1] - h[-31][1], 2), "spark": [round(v, 1) for _, v in h[-40:]]})
     except Exception:
         pass
+    for ch, fa in (("Ethereum", "اتریوم"), ("Solana", "سولانا"), ("Base", "بیس"), ("Tron", "ترون")):  # TVL هر چین (DefiLlama)
+        try:
+            r = requests.get(f"https://api.llama.fi/v2/historicalChainTvl/{ch}", headers={"User-Agent": "curl/8.5.0"}, timeout=20)
+            r.raise_for_status()
+            h = [(datetime.fromtimestamp(x["date"], timezone.utc).strftime("%Y-%m-%d"), x["tvl"] / 1e9) for x in r.json() if x.get("tvl")]
+            if len(h) > 35:
+                out.append({"id": "TVL_" + ch.upper(), "nopct": True, "name": f"TVL شبکه {fa}", "unit": "میلیارد$", "note": "رشد = ورود سرمایه به دیفای این شبکه",
+                            "date": h[-1][0], "value": round(h[-1][1], 2), "chg": round(h[-1][1] - h[-2][1], 3),
+                            "chg_period": round(h[-1][1] - h[-31][1], 2), "spark": [round(v, 2) for _, v in h[-40:]]})
+        except Exception:
+            pass
     try:  # دامیننس بیت‌کوین (CoinGecko، رایگان)
         g = requests.get("https://api.coingecko.com/api/v3/global", headers=UA, timeout=20).json()["data"]
         dom = g["market_cap_percentage"]["btc"]
