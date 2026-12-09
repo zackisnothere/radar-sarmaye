@@ -858,6 +858,7 @@ def fundamentals():
                    "shares_b": round(sh / 1e9, 3) if sh else None,
                    "ebitda_b": round((opi[-1][1] + da[-1][1]) / 1e9, 1) if opi and da and opi[-1][0] == rev[-1][0] and da[-1][0] == rev[-1][0] else None,
                    "net_debt_b": round((debt[1] - (cash[1] if cash else 0)) / 1e9, 1) if debt else None,
+                   "rev_hist": [round(v / 1e9, 1) for _, v in rev[-10:]],
                    "fcf_b": round((cfo[-1][1] - (cap[-1][1] if cap and cap[-1][0] == cfo[-1][0] else 0)) / 1e9, 1) if cfo else None}
             out.append(row)
         except Exception:
