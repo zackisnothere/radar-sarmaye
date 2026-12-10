@@ -579,6 +579,13 @@ function viewCal() {
   const mc = S.data.macro || [];
   h += sec('داشبورد کلان آمریکا', 'FRED');
   h += mc.length ? `<div class="card list">${mc.map(m => { const big = Math.abs(m.value) >= 1000; const f = x => faS(big ? Math.round(x).toLocaleString('en-US') : (+x).toFixed(2)); const c = m.chg_period; return `<div class="it"><div class="main"><div>${esc(m.name)}</div><div class="micro">${esc(m.note)} · ${esc(m.date)}</div></div><div style="width:64px">${m.spark && m.spark.length > 3 ? sparkSVG(m.spark, 64, 24) : ''}</div><div class="end"><span class="num" dir="ltr" style="font-weight:700">${f(m.value)}${big || m.nopct ? '' : '٪'}</span>${c == null ? '' : `<div class="micro num ${c >= 0 ? 'up' : 'down'}" dir="ltr">${c >= 0 ? '▲' : '▼'} ${f(Math.abs(c))} (ماه)</div>`}</div></div>`; }).join('')}</div>` : `<div class="card empty">داده‌ی کلان ناموجود</div>`;
+  const bs = S.data.screener || [];
+  if (bs.length >= 50) {
+    const pc = f => Math.round(100 * bs.filter(f).length / bs.length);
+    const rows = [['RSI بالای ۵۰ (مومنتوم مثبت)', pc(x => x.rsi != null && x.rsi > 50)], ['نزدیک سقف ۵۲ هفته (بالای ۸۰٪ بازه)', pc(x => x.pos52 != null && x.pos52 >= 80)], ['نزدیک کف ۵۲ هفته (زیر ۲۰٪ بازه)', pc(x => x.pos52 != null && x.pos52 <= 20)], ['بازده ماهانه مثبت', pc(x => x.m1 != null && x.m1 > 0)], ['بازده سالانه مثبت', pc(x => x.y1 != null && x.y1 > 0)]];
+    h += sec('پهنای بازار (' + fa(bs.length) + ' سهم)', 'screener');
+    h += `<div class="card list">${rows.map(r => `<div class="it"><div class="main">${r[0]}</div><b class="num">${fa(r[1])}٪</b></div>`).join('')}</div>`;
+  }
   const sc = S.data.sectors;
   h += sec('نقشه‌ی بخش‌های بازار آمریکا', 'SPDR');
   h += sc && sc.items ? `<div class="card"><div class="micro" style="margin-bottom:8px">پهنای بازار: <b class="num">${fa(sc.breadth)}٪</b> بخش‌ها بالای میانگین ۵۰ روزه</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${sc.items.slice().sort((x, y) => y.d5 - x.d5).map(x => `<div style="padding:8px;border-radius:10px;background:rgba(${x.d5 >= 0 ? '20,241,149' : '255,77,109'},${Math.min(.45, .08 + Math.abs(x.d5) / 12)});text-align:center"><div style="font-size:12px">${esc(x.name)}</div><div class="num" dir="ltr" style="font-weight:700">${x.d5 >= 0 ? '+' : ''}${faS(x.d5.toFixed(1))}٪</div><div class="micro">${esc(x.symbol)} · ماه ${x.m1 >= 0 ? '+' : ''}${faS(x.m1.toFixed(0))}٪</div></div>`).join('')}</div><div class="micro" style="margin-top:6px">رنگ = بازده ۵ روزه</div></div>` : `<div class="card empty">ناموجود</div>`;
