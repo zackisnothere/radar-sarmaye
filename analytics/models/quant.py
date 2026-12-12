@@ -23,7 +23,8 @@ def _mean(xs):
     return sum(xs) / len(xs) if xs else None
 
 
-def compute(universe, fundamentals, analysts):
+def compute(universe, fundamentals, analysts, screener=None):
+    sec = {x.get("symbol"): x.get("sector") for x in screener or [] if x.get("sector")}
     uni = {u["symbol"]: u for u in universe or []}
     fun = {f["symbol"]: f for f in fundamentals or []}
     an = {a["symbol"]: a for a in analysts or []}
@@ -44,11 +45,15 @@ def compute(universe, fundamentals, analysts):
                   "growth": f.get("rev_g"), "profit": f.get("margin"), "momentum": mom,
                   "revisions": _mean([up, rev])}
     out = []
+    sec_vals = {}
+    for s_, r_ in raw.items():
+        sec_vals.setdefault(sec.get(s_), []).append(r_["value"])
     keys = ("value", "growth", "profit", "momentum", "revisions")
     for s, r in raw.items():
         ps = {k: _pct([x[k] for x in raw.values()], r[k]) for k in keys}
         tot = _mean(list(ps.values()))
-        out.append({"symbol": s, "total": round(tot) if tot is not None else None,
+        sv = _pct(sec_vals.get(sec.get(s), []), r["value"]) if sec.get(s) else None
+        out.append({"symbol": s, "sector": sec.get(s), "sector_value_pct": sv, "total": round(tot) if tot is not None else None,
                     "grade": grade(tot), "factors": {k: {"pct": ps[k], "grade": grade(ps[k])} for k in keys}})
     out.sort(key=lambda x: -(x["total"] if x["total"] is not None else -1))
     return out
