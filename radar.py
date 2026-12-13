@@ -604,6 +604,15 @@ def combine_regime(r):
     return {"label": main.get("label"), "code": main.get("code"), "note": note}
 
 
+def model_line(mc):
+    ms = (mc or {}).get("models") or []
+    if not ms:
+        return []
+    best, worst = ms[0], ms[-1]
+    f = lambda m: f"{m['label'].split(' (')[0]} {fa(round(m.get('hit20', 0) * 100))}٪ برد در ۲۰ روز"
+    return [f"اعتبار مدل‌ها: بهترین {f(best)}" + (f"؛ ضعیف‌ترین {f(worst)}" if worst is not best else "")]
+
+
 def digest_line(assets, fng, iran):
     movers = sorted([(abs(v["chg"]), k) for k, v in assets.items() if v.get("chg") is not None], reverse=True)[:3]
     parts = ["بیشترین حرکت‌ها: " + "، ".join(f"{assets[k]['name']} {fmt_pct(assets[k]['chg']).split(' ',1)[1]}" for _, k in movers)]
@@ -682,7 +691,7 @@ def build_data(state, prices, health):
         "disclaimer": "سیگنال‌اند، نه توصیه خرید و فروش.",
         "digest": {"title": "خلاصه‌ی بازار", "time": now.isoformat(timespec="minutes"),
                    "bias": "محتاط" if (fng or 50) < 30 else "خوش‌بین" if (fng or 50) > 70 else "خنثی",
-                   "lines": digest_line(assets, fng, iran).split(" · ")},
+                   "lines": digest_line(assets, fng, iran).split(" · ") + model_line(an.get("model_card"))},
     }
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     json.dump(data, open(os.path.join(ROOT, "docs", "data.json"), "w", encoding="utf-8"), ensure_ascii=False)
