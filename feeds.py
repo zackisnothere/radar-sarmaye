@@ -828,7 +828,7 @@ def fundamentals():
                     best = (r["end"], r["val"])
         return best if best and best[0] >= (datetime.now() - timedelta(days=500)).strftime("%Y-%m-%d") else None
     out = []
-    for sym in UNIVERSE:
+    for sym in UNIVERSE + [w for w in WATCH if w not in UNIVERSE]:
         c = cik.get(sym.replace("-B", "").upper() if sym != "BRK-B" else "BRK-B") or cik.get(sym.replace("-", "."))
         if not c:
             continue
