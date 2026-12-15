@@ -22,35 +22,35 @@
  },
  "fng_zone": "fear",
  "bad_sources": [],
- "last_run": "2026-12-15T02:53+03:30",
+ "last_run": "2026-12-15T04:04+03:30",
  "last_prices": {
   "BTC": {
-   "price": 45479,
-   "chg": -4.615828937142798
+   "price": 45754,
+   "chg": -4.1942169131620775
   },
   "ETH": {
-   "price": 1381.15,
-   "chg": -6.1818036134016765
+   "price": 1389.0,
+   "chg": -5.985695294324385
   },
   "SOL": {
-   "price": 55.45,
-   "chg": -3.5724322727540927
+   "price": 55.86,
+   "chg": -3.0092566559215848
   },
   "GOLD": {
-   "price": 3684.4,
-   "chg": -1.583993160384356
+   "price": 3699.0,
+   "chg": -1.194004641260915
   },
   "SILVER": {
-   "price": 41.94,
-   "chg": -3.1229784316106346
+   "price": 42.165,
+   "chg": -2.603251921050609
   },
   "BRENT": {
-   "price": 84.52,
-   "chg": -0.2949117057525097
+   "price": 84.44,
+   "chg": -0.3892847188090576
   },
   "WTI": {
-   "price": 77.32,
-   "chg": 0.1554443737067146
+   "price": 77.36,
+   "chg": 0.20725784725754703
   },
   "SPX": {
    "price": 6984.58,
@@ -69,7 +69,7 @@
    "chg": -0.49149902742990914
   }
  },
- "analysis_hour": "2026-12-15T02",
+ "analysis_hour": "2026-12-15T04",
  "analysis": {
   "assets": {
    "BTC": {
@@ -104,14 +104,14 @@
      46930.4453,
      47602.0625,
      47585.7734,
-     45589.7891
+     45710.4219
     ],
     "score": {
-     "value": -39,
+     "value": -38,
      "label": "فروش",
      "state": "mixed",
      "confidence": "متوسط",
-     "conf_score": 62,
+     "conf_score": 61,
      "aligned": "6 از 8",
      "lenses": {
       "trend": {
@@ -120,8 +120,8 @@
        "w": 0.175
       },
       "momentum": {
-       "v": -0.95,
-       "note": "RSI 27، بازده ۲۰ روزه -23.7%",
+       "v": -0.94,
+       "note": "RSI 27، بازده ۲۰ روزه -23.5%",
        "w": 0.125
       },
       "valuation": {
@@ -130,7 +130,7 @@
        "w": 0.117
       },
       "risk": {
-       "v": -0.75,
+       "v": -0.74,
        "note": "افت از قله -47٪، نوسان در صدک 100",
        "w": 0.078
       },
@@ -150,8 +150,8 @@
        "w": 0.117
       },
       "sentiment": {
-       "v": 0.88,
-       "note": "ترس و طمع 6 (معکوس)",
+       "v": 0.9,
+       "note": "ترس و طمع 5 (معکوس)",
        "w": 0.14
       },
       "macro": {
@@ -176,46 +176,46 @@
       "coverage": 0.88
      },
      "plan": {
-      "stop": 41220.6468,
-      "target": 52143.5025,
+      "stop": 41358.5128,
+      "target": 52238.2854,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -39 و فاصله از میانگین ۵۰ روزه -28٪",
+      "summary": "تمایل به کاهش؛ امتیاز -38 و فاصله از میانگین ۵۰ روزه -28٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 51969.8291,
+        "price": 52153.4232,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 42139.2589,
+        "price": 42361.6279,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 32308.6888,
+        "price": 32569.8325,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 63641.3624 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 63643.7751 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (84011.9688) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -39 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و مومنتوم می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
+     "explain": "امتیاز -38 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و مومنتوم می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
     },
     "backtest": {
      "years": 1.4,
      "hit_rate": 0.44,
-     "strategy_ret": 0.072,
-     "bh_ret": -0.612,
+     "strategy_ret": 0.056,
+     "bh_ret": -0.616,
      "max_dd": -0.184,
      "bh_max_dd": -0.655,
      "passed": true
@@ -253,10 +253,10 @@
      1448.6273,
      1457.7064,
      1469.5276,
-     1383.85
+     1387.05
     ],
     "score": {
-     "value": -37,
+     "value": -36,
      "label": "فروش",
      "state": "mixed",
      "confidence": "متوسط",
@@ -270,17 +270,17 @@
       },
       "momentum": {
        "v": -0.87,
-       "note": "RSI 30، بازده ۲۰ روزه -17.5%",
+       "note": "RSI 31، بازده ۲۰ روزه -17.3%",
        "w": 0.125
       },
       "valuation": {
        "v": 0.66,
-       "note": "ضریب مایر 0.67",
+       "note": "ضریب مایر 0.68",
        "w": 0.117
       },
       "risk": {
        "v": -0.67,
-       "note": "افت از قله -50٪، نوسان در صدک 79",
+       "note": "افت از قله -50٪، نوسان در صدک 78",
        "w": 0.078
       },
       "structure": {
@@ -290,7 +290,7 @@
       },
       "classm": {
        "v": -0.65,
-       "note": "-33٪ نسبت به میانگین ۲۰۰ روزه",
+       "note": "-32٪ نسبت به میانگین ۲۰۰ روزه",
        "w": 0.078
       },
       "flow": {
@@ -299,8 +299,8 @@
        "w": 0.117
       },
       "sentiment": {
-       "v": 0.88,
-       "note": "ترس و طمع 6 (معکوس)",
+       "v": 0.9,
+       "note": "ترس و طمع 5 (معکوس)",
        "w": 0.14
       },
       "macro": {
@@ -325,46 +325,46 @@
       "coverage": 0.88
      },
      "plan": {
-      "stop": 1282.1162,
-      "target": 1536.4506,
+      "stop": 1285.7734,
+      "target": 1538.965,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -37 و فاصله از میانگین ۵۰ روزه -25٪",
+      "summary": "تمایل به کاهش؛ امتیاز -36 و فاصله از میانگین ۵۰ روزه -25٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 1536.5269,
+        "price": 1541.0918,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 1307.6259,
+        "price": 1313.2194,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 1078.7249,
+        "price": 1085.347,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 1837.2302 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 1837.2942 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (2470.7661) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -37 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و مومنتوم می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
+     "explain": "امتیاز -36 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و مومنتوم می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
     },
     "backtest": {
      "years": 1.4,
      "hit_rate": 0.46,
-     "strategy_ret": 0.792,
-     "bh_ret": -0.53,
+     "strategy_ret": 0.774,
+     "bh_ret": -0.534,
      "max_dd": -0.225,
      "bh_max_dd": -0.725,
      "passed": true
@@ -402,14 +402,14 @@
      57.2734,
      57.0893,
      57.4743,
-     55.55
+     55.8
     ],
     "score": {
-     "value": -36,
+     "value": -35,
      "label": "فروش",
      "state": "mixed",
      "confidence": "متوسط",
-     "conf_score": 61,
+     "conf_score": 60,
      "aligned": "6 از 8",
      "lenses": {
       "trend": {
@@ -419,7 +419,7 @@
       },
       "momentum": {
        "v": -0.7,
-       "note": "RSI 25، بازده ۲۰ روزه -20.2% (اشباع فروش)",
+       "note": "RSI 25، بازده ۲۰ روزه -19.9% (اشباع فروش)",
        "w": 0.125
       },
       "valuation": {
@@ -428,8 +428,8 @@
        "w": 0.117
       },
       "risk": {
-       "v": -0.8,
-       "note": "افت از قله -54٪، نوسان در صدک 85",
+       "v": -0.79,
+       "note": "افت از قله -54٪، نوسان در صدک 84",
        "w": 0.078
       },
       "structure": {
@@ -448,8 +448,8 @@
        "w": 0.117
       },
       "sentiment": {
-       "v": 0.88,
-       "note": "ترس و طمع 6 (معکوس)",
+       "v": 0.9,
+       "note": "ترس و طمع 5 (معکوس)",
        "w": 0.14
       },
       "macro": {
@@ -474,48 +474,48 @@
       "coverage": 0.88
      },
      "plan": {
-      "stop": 50.7824,
-      "target": 62.7014,
+      "stop": 51.0681,
+      "target": 62.8978,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -36 و فاصله از میانگین ۵۰ روزه -27٪",
+      "summary": "تمایل به کاهش؛ امتیاز -35 و فاصله از میانگین ۵۰ روزه -27٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 62.8015,
+        "price": 63.093,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 52.0744,
+        "price": 52.4463,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 41.3473,
+        "price": 41.7995,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 76.0427 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 76.0477 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (106.7937) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -36 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و شرایط کلان می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
+     "explain": "امتیاز -35 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و شرایط کلان می‌آید. اما احساسات و ارزش‌گذاری مخالف است؛ این یعنی احتیاط. بازار پرنوسان است و اطمینان کمتر حساب شده."
     },
     "backtest": {
      "years": 1.4,
-     "hit_rate": 0.47,
-     "strategy_ret": -0.082,
+     "hit_rate": 0.46,
+     "strategy_ret": -0.085,
      "bh_ret": -0.654,
      "max_dd": -0.535,
-     "bh_max_dd": -0.776,
+     "bh_max_dd": -0.775,
      "passed": true
     }
    },
@@ -551,15 +551,15 @@
      3801.8,
      3745.8,
      3743.7,
-     3684.3999
+     3699.0
     ],
     "score": {
-     "value": -45,
+     "value": -44,
      "label": "فروش",
      "state": "mixed",
-     "confidence": "بالا",
-     "conf_score": 75,
-     "aligned": "5 از 7",
+     "confidence": "متوسط",
+     "conf_score": 68,
+     "aligned": "4 از 7",
      "lenses": {
       "trend": {
        "v": -1,
@@ -567,27 +567,27 @@
        "w": 0.246
       },
       "momentum": {
-       "v": -0.14,
-       "note": "RSI 53، بازده ۲۰ روزه -5.2%",
+       "v": -0.09,
+       "note": "RSI 54، بازده ۲۰ روزه -4.8%",
        "w": 0.125
       },
       "valuation": {
-       "v": 0.49,
-       "note": "در 9٪ دامنه یک‌ساله",
+       "v": 0.48,
+       "note": "در 10٪ دامنه یک‌ساله",
        "w": 0.053
       },
       "risk": {
-       "v": -0.91,
-       "note": "افت از قله -31٪، نوسان در صدک 81",
+       "v": -0.9,
+       "note": "افت از قله -30٪، نوسان در صدک 81",
        "w": 0.061
       },
       "structure": {
        "v": -0.6,
-       "note": "بدون سقف و بدون کف بالاتر، -31٪ از سقف سالانه",
+       "note": "بدون سقف و بدون کف بالاتر، -30٪ از سقف سالانه",
        "w": 0.061
       },
       "classm": {
-       "v": -0.36,
+       "v": -0.35,
        "note": "-15٪ از میانگین ۲۰۰ روزه، نوسان سالانه 26٪",
        "w": 0.076
       },
@@ -623,46 +623,46 @@
       "coverage": 0.81
      },
      "plan": {
-      "stop": 3602.2284,
-      "target": 3807.6571,
+      "stop": 3618.9143,
+      "target": 3819.1286,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -45 و فاصله از میانگین ۵۰ روزه -6٪",
+      "summary": "تمایل به کاهش؛ امتیاز -44 و فاصله از میانگین ۵۰ روزه -6٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 3794.4069,
+        "price": 3807.8365,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 3609.5212,
+        "price": 3627.6436,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 3424.6354,
+        "price": 3447.4507,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 3930.45 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 3930.742 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (4383.8999) به بالا = لغو"
       ],
       "entries": null,
       "warn": null,
       "horizon_days": 20
      },
-     "explain": "امتیاز -45 (فروش) با اطمینان بالا. بیشترین حمایت از روند و ریسک می‌آید. اما ارزش‌گذاری مخالف است؛ این یعنی احتیاط."
+     "explain": "امتیاز -44 (فروش) با اطمینان متوسط. بیشترین حمایت از روند و ریسک می‌آید. اما ارزش‌گذاری مخالف است؛ این یعنی احتیاط."
     },
     "backtest": {
      "years": 1.2,
      "hit_rate": 0.54,
      "strategy_ret": 0.115,
-     "bh_ret": -0.144,
+     "bh_ret": -0.141,
      "max_dd": -0.125,
      "bh_max_dd": -0.339,
      "passed": true
@@ -700,7 +700,7 @@
      45.467,
      43.903,
      43.292,
-     41.94
+     42.165
     ],
     "score": {
      "value": -54,
@@ -716,8 +716,8 @@
        "w": 0.246
       },
       "momentum": {
-       "v": -0.49,
-       "note": "RSI 46، بازده ۲۰ روزه -14.5%",
+       "v": -0.48,
+       "note": "RSI 47، بازده ۲۰ روزه -14.0%",
        "w": 0.125
       },
       "valuation": {
@@ -727,12 +727,12 @@
       },
       "risk": {
        "v": -1,
-       "note": "افت از قله -64٪، نوسان در صدک 83",
+       "note": "افت از قله -63٪، نوسان در صدک 83",
        "w": 0.061
       },
       "structure": {
        "v": -0.8,
-       "note": "بدون سقف و بدون کف بالاتر، -64٪ از سقف سالانه",
+       "note": "بدون سقف و بدون کف بالاتر، -63٪ از سقف سالانه",
        "w": 0.061
       },
       "classm": {
@@ -772,33 +772,33 @@
       "coverage": 0.81
      },
      "plan": {
-      "stop": 39.7459,
-      "target": 45.2312,
+      "stop": 40.003,
+      "target": 45.408,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
      "decision": {
       "side": "sell",
-      "summary": "تمایل به کاهش؛ امتیاز -54 و فاصله از میانگین ۵۰ روزه -17٪",
+      "summary": "تمایل به کاهش؛ امتیاز -54 و فاصله از میانگین ۵۰ روزه -16٪",
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 44.4775,
+        "price": 44.6654,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 39.5407,
+        "price": 39.8009,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 34.6039,
+        "price": 34.9364,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 50.4472 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 50.4517 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (65.932) به بالا = لغو"
       ],
       "entries": null,
@@ -811,7 +811,7 @@
      "years": 1.2,
      "hit_rate": 0.5,
      "strategy_ret": 0.143,
-     "bh_ret": -0.209,
+     "bh_ret": -0.205,
      "max_dd": -0.473,
      "bh_max_dd": -0.652,
      "passed": true
@@ -849,7 +849,7 @@
      89.7,
      90.18,
      84.77,
-     84.52
+     84.44
     ],
     "score": {
      "value": -51,
@@ -865,8 +865,8 @@
        "w": 0.291
       },
       "momentum": {
-       "v": -0.67,
-       "note": "RSI 39، بازده ۲۰ روزه -11.8%",
+       "v": -0.68,
+       "note": "RSI 38، بازده ۲۰ روزه -11.9%",
        "w": 0.164
       },
       "valuation": {
@@ -921,8 +921,8 @@
       "coverage": 0.85
      },
      "plan": {
-      "stop": 81.4929,
-      "target": 89.0607,
+      "stop": 81.4014,
+      "target": 88.9979,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -932,22 +932,22 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 88.2048,
+        "price": 88.1387,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 81.3937,
+        "price": 81.3019,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 74.5826,
+        "price": 74.4651,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 99.6 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 99.5984 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (117.64) به بالا = لغو"
       ],
       "entries": null,
@@ -960,7 +960,7 @@
      "years": 1.2,
      "hit_rate": 0.6,
      "strategy_ret": 0.787,
-     "bh_ret": 0.384,
+     "bh_ret": 0.383,
      "max_dd": -0.236,
      "bh_max_dd": -0.395,
      "passed": true
@@ -998,7 +998,7 @@
      82.01,
      81.91,
      77.2,
-     77.32
+     77.36
     ],
     "score": {
      "value": -54,
@@ -1014,8 +1014,8 @@
        "w": 0.291
       },
       "momentum": {
-       "v": -0.57,
-       "note": "RSI 43، بازده ۲۰ روزه -12.7%",
+       "v": -0.56,
+       "note": "RSI 43، بازده ۲۰ روزه -12.6%",
        "w": 0.164
       },
       "valuation": {
@@ -1024,7 +1024,7 @@
        "w": 0.052
       },
       "risk": {
-       "v": -0.79,
+       "v": -0.78,
        "note": "افت از قله -32٪، نوسان در صدک 54",
        "w": 0.06
       },
@@ -1070,8 +1070,8 @@
       "coverage": 0.85
      },
      "plan": {
-      "stop": 74.3643,
-      "target": 81.7536,
+      "stop": 74.3986,
+      "target": 81.8021,
       "size_pct": 10,
       "note": "حد ضرر = ۲ برابر نوسان روزانه؛ اندازه طوری که ضرر به ۱٪ کل سبد محدود بشه"
      },
@@ -1081,22 +1081,22 @@
       "scenarios": [
        {
         "name": "خوش‌بینانه",
-        "price": 80.7383,
+        "price": 80.7849,
         "prob": 25
        },
        {
         "name": "پایه",
-        "price": 74.0879,
+        "price": 74.1217,
         "prob": 50
        },
        {
         "name": "بدبینانه",
-        "price": 67.4376,
+        "price": 67.4585,
         "prob": 25
        }
       ],
       "change_mind": [
-       "بسته شدن بالای 90.0854 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
+       "بسته شدن بالای 90.0862 (میانگین ۵۰ روزه) نظر فروش رو ضعیف می‌کنه",
        "شکست سقف ۶۰ روزه (104.12) به بالا = لغو"
       ],
       "entries": null,
@@ -1718,7 +1718,7 @@
      1.0,
      0.88,
      0.84,
-     0.03,
+     0.02,
      0.04,
      -0.05,
      -0.06,
@@ -1731,11 +1731,11 @@
      0.88,
      1.0,
      0.87,
-     0.1,
+     0.09,
      0.12,
      -0.07,
      -0.08,
-     0.05,
+     0.04,
      0.03,
      -0.01,
      0.11
@@ -1754,15 +1754,15 @@
      0.13
     ],
     [
-     0.03,
-     0.1,
+     0.02,
+     0.09,
      0.14,
      1.0,
      0.88,
      -0.3,
      -0.3,
      0.48,
-     0.43,
+     0.42,
      -0.3,
      -0.07
     ],
@@ -1776,7 +1776,7 @@
      -0.26,
      0.54,
      0.53,
-     -0.2,
+     -0.19,
      0.02
     ],
     [
@@ -1802,12 +1802,12 @@
      1.0,
      -0.37,
      -0.33,
-     0.02,
+     0.03,
      0.27
     ],
     [
      -0.06,
-     0.05,
+     0.04,
      0.05,
      0.48,
      0.54,
@@ -1822,7 +1822,7 @@
      -0.08,
      0.03,
      0.02,
-     0.43,
+     0.42,
      0.53,
      -0.34,
      -0.33,
@@ -1836,9 +1836,9 @@
      -0.01,
      -0.05,
      -0.3,
-     -0.2,
+     -0.19,
      0.07,
-     0.02,
+     0.03,
      -0.12,
      -0.02,
      1.0,
@@ -1859,8 +1859,8 @@
     ]
    ],
    "vol": {
-    "BTC": 47.5,
-    "ETH": 54.3,
+    "BTC": 47.4,
+    "ETH": 54.2,
     "SOL": 57.8,
     "GOLD": 23.8,
     "SILVER": 41.9,
@@ -1872,7 +1872,7 @@
     "US10Y": 16.2
    },
    "rp": {
-    "BTC": 0.0404,
+    "BTC": 0.0405,
     "ETH": 0.0354,
     "SOL": 0.0332,
     "GOLD": 0.0807,
@@ -1880,14 +1880,14 @@
     "BRENT": 0.0381,
     "WTI": 0.0401,
     "SPX": 0.1129,
-    "NDX": 0.0709,
-    "DXY": 0.384,
+    "NDX": 0.0708,
+    "DXY": 0.3839,
     "US10Y": 0.1185
    },
    "mdd": {
     "BTC": -50.3,
     "ETH": -52.2,
-    "SOL": -54.5,
+    "SOL": -54.3,
     "GOLD": -25.2,
     "SILVER": -42.3,
     "BRENT": -28.2,
@@ -1901,9 +1901,9 @@
    "beta": {
     "BTC": -0.17,
     "ETH": 0.14,
-    "SOL": 0.18,
+    "SOL": 0.17,
     "GOLD": 0.67,
-    "SILVER": 1.33,
+    "SILVER": 1.32,
     "BRENT": -1.14,
     "WTI": -1.04,
     "SPX": 1.0,
@@ -1912,13 +1912,13 @@
     "US10Y": 0.13
    },
    "ret": {
-    "BTC": -29.3,
-    "ETH": -27.6,
-    "SOL": -26.9,
-    "GOLD": -9.0,
-    "SILVER": -28.1,
-    "BRENT": 12.3,
-    "WTI": 7.5,
+    "BTC": -29.1,
+    "ETH": -27.5,
+    "SOL": -26.5,
+    "GOLD": -8.6,
+    "SILVER": -27.7,
+    "BRENT": 12.2,
+    "WTI": 7.6,
     "SPX": -5.1,
     "NDX": -11.9,
     "DXY": 4.4,
@@ -1930,10 +1930,10 @@
     {
      "model": "momentum",
      "label": "مومنتوم (RSI و بازده)",
-     "n5": 2641,
+     "n5": 2638,
      "hit5": 0.518,
-     "avg5": 0.0055,
-     "n20": 2641,
+     "avg5": 0.0054,
+     "n20": 2638,
      "hit20": 0.546,
      "avg20": 0.0247,
      "grade": "متوسط"
@@ -1941,34 +1941,34 @@
     {
      "model": "combo",
      "label": "ترکیبی (امتیاز اصلی)",
-     "n5": 2804,
-     "hit5": 0.529,
-     "avg5": 0.006,
-     "n20": 2804,
+     "n5": 2801,
+     "hit5": 0.528,
+     "avg5": 0.0059,
+     "n20": 2801,
      "hit20": 0.538,
-     "avg20": 0.0209,
+     "avg20": 0.0208,
      "grade": "متوسط"
     },
     {
      "model": "trend",
      "label": "روند (میانگین‌ها)",
-     "n5": 2202,
-     "hit5": 0.53,
-     "avg5": 0.0059,
-     "n20": 2202,
+     "n5": 2200,
+     "hit5": 0.529,
+     "avg5": 0.0058,
+     "n20": 2200,
      "hit20": 0.523,
-     "avg20": 0.0182,
+     "avg20": 0.0181,
      "grade": "متوسط"
     },
     {
      "model": "structure",
      "label": "ساختار قیمت (سقف/کف)",
-     "n5": 2869,
+     "n5": 2866,
      "hit5": 0.483,
-     "avg5": -0.0017,
-     "n20": 2869,
+     "avg5": -0.0018,
+     "n20": 2866,
      "hit20": 0.444,
-     "avg20": -0.0146,
+     "avg20": -0.0147,
      "grade": "ضعیف"
     }
    ],
@@ -2476,55 +2476,70 @@
  },
  "news": [
   {
-   "title": "Drift’s $150M recovery plan falls apart as successor exchange shuts down",
-   "link": "https://cointelegraph.com/news/drifts-recovery-plan-falls-apart-successor-exchange-velocity-shuts-down?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "title": "Trezor says more data leaked from Skladon, affecting 114K customers",
+   "link": "https://cointelegraph.com/news/trezor-says-more-data-leaked-from-skladon-affecting-114k-customers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "tier": 2
   },
   {
-   "title": "Bitcoin slips below $47K as US stocks rise ahead of Trump-Xi talks",
-   "link": "https://cointelegraph.com/news/bitcoin-hovers-47k-crypto-markets-fall-despite-wall-street-gains?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "title": "Here’s what happened in crypto today",
+   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "tier": 2
   },
   {
-   "title": "Strategy buys 500 Bitcoin, raises preferred stock buyback limit to $5B",
-   "link": "https://cointelegraph.com/news/strategy-500-bitcoin-buy-buyback-program-5-billion?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "title": "Massachusetts top court upholds ban on Kalshi sports contracts",
+   "link": "https://cointelegraph.com/news/massachusetts-top-court-upholds-ban-kalshi-sports-contracts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
-   "tier": 2
-  },
-  {
-   "title": "UK launches inquiry into stablecoins, digital pound and tokenization",
-   "link": "https://cointelegraph.com/news/uk-inquiry-stablecoins-britcoin-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "tier": 2
-  },
-  {
-   "title": "Bitcoin Wallet Maker Trezor Says More Customer Data Has Been Exposed",
-   "link": "https://decrypt.co/385076/bitcoin-wallet-trezor-more-customer-data-exposed-breach",
-   "source": "Decrypt",
-   "tier": 2
-  },
-  {
-   "title": "Joe Lubin Says You'll Soon Be 'Talking to Your MetaMask' as AI Becomes Crypto's UI",
-   "link": "https://decrypt.co/385064/joe-lubin-says-youll-soon-be-talking-to-your-metamask-as-ai-becomes-cryptos-ui",
-   "source": "Decrypt",
-   "tier": 2
-  },
-  {
-   "title": "AI Hackers Exploit Microsoft Flaw to Breach NASA, US Government Agencies",
-   "link": "https://decrypt.co/385072/ai-hackers-exploit-microsoft-flaw-breach-nasa-government",
-   "source": "Decrypt",
    "tier": 2,
    "tags": [
-    "هک/امنیت"
+    "قانون‌گذاری"
    ]
   },
   {
-   "title": "Bitcoin Whale Moves $186 Million After Six Years as Dormant Wallets Keep Waking Up",
-   "link": "https://decrypt.co/385053/bitcoin-whale-moves-186-million-six-years-dormant-wallets",
+   "title": "US regulator kicks off stablecoin licensing under new federal rules",
+   "link": "https://cointelegraph.com/news/us-regulator-occ-genius-act-stablecoin-licensing-new-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "tier": 2,
+   "tags": [
+    "قانون‌گذاری"
+   ]
+  },
+  {
+   "title": "Looksmaxxing Influencer Clavicular Was About to 'Unmask' Satoshi. Then He Wasn't.",
+   "link": "https://decrypt.co/385103/looksmaxxing-influencer-clavicular-bitcoin-satoshi-nakamoto",
    "source": "Decrypt",
    "tier": 2
+  },
+  {
+   "title": "Stablecoin Issuers Have Five Weeks to Beat the GENIUS Act Deadline as OCC Opens Its Doors",
+   "link": "https://decrypt.co/385114/stablecoin-issuers-five-weeks-genius-act-deadline-occ-opens-doors",
+   "source": "Decrypt",
+   "tier": 2
+  },
+  {
+   "title": "OpenAI Launches Skydive, Letting ChatGPT Control Your Computer in Real Time",
+   "link": "https://decrypt.co/385095/openai-skydive-chatgpt-control-your-computer-real-time",
+   "source": "Decrypt",
+   "tier": 2
+  },
+  {
+   "title": "Bitmine Is One Weekly Buy Away From Ending Its Ethereum Streak",
+   "link": "https://decrypt.co/385093/bitmine-one-weekly-buy-away-from-ending-steak",
+   "source": "Decrypt",
+   "tier": 2
+  },
+  {
+   "title": "NYC Council threatens Polymarket with subpoena at heated prediction market hearing",
+   "link": "https://www.theblock.co/news/regulation/2026-12-14-nyc-council-threatens-polymarket-subpoena-heated-prediction-market-hearing-455371",
+   "source": "The Block",
+   "tier": 1
+  },
+  {
+   "title": "OCC opens stablecoin license window ahead of GENIUS Act, setting up holiday crunch for issuers",
+   "link": "https://www.theblock.co/news/regulation/2026-12-14-occ-opens-stablecoin-license-window-ahead-genius-act-holiday-crunch-issuers-455353",
+   "source": "The Block",
+   "tier": 1
   },
   {
    "title": "Jack Mallers pushes back against freezing Satoshi’s bitcoin: ‘We do not confiscate people’s property’",
@@ -2535,18 +2550,6 @@
   {
    "title": "Fed’s Kashkari says crypto has ‘no actual use case’ while touting AI",
    "link": "https://www.theblock.co/news/regulation/2026-12-14-minneapolis-fed-neel-kashkari-no-use-case-crypto-ai-bubble-455323",
-   "source": "The Block",
-   "tier": 1
-  },
-  {
-   "title": "Tether froze more than 3,800 wallets in 2026, bringing its total to $7.2 billion in USDT",
-   "link": "https://www.theblock.co/news/regulation/2026-12-14-tether-froze-3800-wallets-2026-7-2-billion-usdt-455309",
-   "source": "The Block",
-   "tier": 1
-  },
-  {
-   "title": "Trezor shipping partner leak widens to include 114,000 customers",
-   "link": "https://www.theblock.co/news/ecosystems/2026-12-14-trezor-shipping-partner-leak-widens-include-114000-customers-455151",
    "source": "The Block",
    "tier": 1
   }
@@ -2649,7 +2652,7 @@
    "tier": 1
   }
  ],
- "feeds_hour": "2026-12-15T02",
+ "feeds_hour": "2026-12-15T04",
  "feeds": {
   "congress": [
    {
@@ -2713,7 +2716,7 @@
     "link": "https://www.capitoltrades.com/trades/20003804678"
    }
   ],
-  "congress_at": "2026-12-15T02:53+03:30",
+  "congress_at": "2026-12-15T04:05+03:30",
   "funds": [
    {
     "manager": "Warren Buffett",
@@ -2824,7 +2827,7 @@
     "link": "https://www.dataroma.com/m/allact.php?typ=a"
    }
   ],
-  "funds_at": "2026-12-15T02:53+03:30",
+  "funds_at": "2026-12-15T04:05+03:30",
   "etf": [
    {
     "date": "2026-12-14",
@@ -2859,7 +2862,7 @@
    {
     "date": "2026-12-14",
     "asset": "ETH",
-    "net_musd": -23.2
+    "net_musd": -23.7
    },
    {
     "date": "2026-12-11",
@@ -2887,34 +2890,16 @@
     "net_musd": -33.6
    }
   ],
-  "etf_at": "2026-12-15T02:53+03:30",
+  "etf_at": "2026-12-15T04:05+03:30",
   "unlocks": [
-   {
-    "date": "2026-12-15",
-    "token": "PEARL",
-    "name": "Pearl",
-    "amount": "5.6M PEARL",
-    "pct_supply": 1.4,
-    "usd": "$8.5M",
-    "link": "https://defillama.com/unlocks"
-   },
    {
     "date": "2026-12-15",
     "token": "ARB",
     "name": "Arbitrum Foundation",
     "amount": "56.1M ARB",
     "pct_supply": 0.8,
-    "usd": "$5.5M",
+    "usd": "$5.3M",
     "link": "https://defillama.com/unlocks/arbitrum-foundation"
-   },
-   {
-    "date": "2026-12-15",
-    "token": "CC",
-    "name": "Canton",
-    "amount": "103.2M CC",
-    "pct_supply": 0.3,
-    "usd": "$7.3M",
-    "link": "https://defillama.com/unlocks/canton"
    },
    {
     "date": "2026-12-20",
@@ -2922,7 +2907,7 @@
     "name": "LayerZero",
     "amount": "10.6M ZRO",
     "pct_supply": 1.6,
-    "usd": "$6.5M",
+    "usd": "$6.4M",
     "link": "https://defillama.com/unlocks/layerzero"
    },
    {
@@ -2930,7 +2915,7 @@
     "token": "GRAM",
     "name": "TON",
     "amount": "36.6M GRAM",
-    "pct_supply": 1.3,
+    "pct_supply": 1.2,
     "usd": "$27M",
     "link": "https://defillama.com/unlocks/ton"
    },
@@ -2949,7 +2934,7 @@
     "name": "Ethena",
     "amount": "93.8M ENA",
     "pct_supply": 0.7,
-    "usd": "$9.4M",
+    "usd": "$9.2M",
     "link": "https://defillama.com/unlocks/ethena"
    },
    {
@@ -2958,12 +2943,40 @@
     "name": "Stable",
     "amount": "888.9M STABLE",
     "pct_supply": 4.9,
-    "usd": "$11M",
+    "usd": "$10M",
     "link": "https://defillama.com/unlocks/stable"
+   },
+   {
+    "date": "2027-01-11",
+    "token": "PUMP",
+    "name": "Pump",
+    "amount": "4.17B PUMP",
+    "pct_supply": 1.2,
+    "usd": "$9.5M",
+    "link": "https://defillama.com/unlocks/pump"
+   },
+   {
+    "date": "2027-01-11",
+    "token": "SOL",
+    "name": "Solana",
+    "amount": "389K SOL",
+    "pct_supply": 0.1,
+    "usd": "$21M",
+    "link": "https://defillama.com/unlocks/solana"
    }
   ],
-  "unlocks_at": "2026-12-15T02:53+03:30",
+  "unlocks_at": "2026-12-15T04:05+03:30",
   "whales": [
+   {
+    "time": "2026-12-15T03:31+03:30",
+    "asset": "BTC",
+    "amount": "7,443 BTC",
+    "usd": "$340M",
+    "from": "کیف ناشناس",
+    "to": "کیف ناشناس",
+    "dir": "neu",
+    "link": "https://whale-alert.io/transaction/bitcoin/a506ecc18e9076d67e75e6a5d0a4b8dac0bdce5318d19d5b06c6d543c8033404"
+   },
    {
     "time": "2026-12-15T00:13+03:30",
     "asset": "BTC",
@@ -3053,16 +3066,6 @@
     "to": "کیف ناشناس",
     "dir": "neu",
     "link": "https://whale-alert.io/transaction/bitcoin/d782c41232ab813abfb2b9cb7e2b2b8aee85de7bc02209435c1c8b9f428f64b8"
-   },
-   {
-    "time": "2026-12-14T19:21+03:30",
-    "asset": "BTC",
-    "amount": "2,812 BTC",
-    "usd": "$132M",
-    "from": "کیف ناشناس",
-    "to": "کیف ناشناس",
-    "dir": "neu",
-    "link": "https://whale-alert.io/transaction/bitcoin/9155944f4c595f2051751f2b9a54fc9877001c3522b876148dcb4e5259aef490"
    }
   ],
   "macro": [
@@ -3608,14 +3611,14 @@
     "name": "عرضه‌ی استیبل‌کوین‌ها",
     "unit": "میلیارد$",
     "note": "افزایش = نقدینگی تازه آماده‌ی ورود به کریپتو",
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "value": 282.4,
-    "chg": 0.55,
-    "chg_period": -4.35,
+    "chg": 0.56,
+    "chg_period": -4.34,
     "spark": [
-     286.7,
+     286.8,
      279.3,
-     281.8,
+     281.9,
      282.4
     ]
    },
@@ -3626,9 +3629,9 @@
     "unit": "میلیارد$",
     "note": "رشد = ورود سرمایه به پروتکل‌های دیفای",
     "date": "2026-12-14",
-    "value": 58.3,
-    "chg": -1.71,
-    "chg_period": -15.53,
+    "value": 57.8,
+    "chg": -2.21,
+    "chg_period": -16.04,
     "spark": [
      84.4,
      80.3,
@@ -3669,7 +3672,7 @@
      58.8,
      59.0,
      60.0,
-     58.3
+     57.8
     ]
    },
    {
@@ -3679,9 +3682,9 @@
     "unit": "میلیارد$",
     "note": "رشد = ورود سرمایه به دیفای این شبکه",
     "date": "2026-12-14",
-    "value": 31.4,
-    "chg": -1.179,
-    "chg_period": -7.42,
+    "value": 31.1,
+    "chg": -1.478,
+    "chg_period": -7.72,
     "spark": [
      45.58,
      43.02,
@@ -3722,7 +3725,7 @@
      32.1,
      32.08,
      32.58,
-     31.4
+     31.1
     ]
    },
    {
@@ -3732,9 +3735,9 @@
     "unit": "میلیارد$",
     "note": "رشد = ورود سرمایه به دیفای این شبکه",
     "date": "2026-12-14",
-    "value": 3.95,
-    "chg": -0.05,
-    "chg_period": -0.95,
+    "value": 3.93,
+    "chg": -0.073,
+    "chg_period": -0.97,
     "spark": [
      5.58,
      5.31,
@@ -3775,7 +3778,7 @@
      4.03,
      4.0,
      4.0,
-     3.95
+     3.93
     ]
    },
    {
@@ -3785,9 +3788,9 @@
     "unit": "میلیارد$",
     "note": "رشد = ورود سرمایه به دیفای این شبکه",
     "date": "2026-12-14",
-    "value": 3.77,
-    "chg": -0.075,
-    "chg_period": -1.7,
+    "value": 3.71,
+    "chg": -0.141,
+    "chg_period": -1.77,
     "spark": [
      6.19,
      5.88,
@@ -3828,7 +3831,7 @@
      3.73,
      3.81,
      3.85,
-     3.77
+     3.71
     ]
    },
    {
@@ -3838,9 +3841,9 @@
     "unit": "میلیارد$",
     "note": "رشد = ورود سرمایه به دیفای این شبکه",
     "date": "2026-12-14",
-    "value": 3.91,
-    "chg": -0.026,
-    "chg_period": -0.89,
+    "value": 3.88,
+    "chg": -0.051,
+    "chg_period": -0.91,
     "spark": [
      5.12,
      4.99,
@@ -3881,7 +3884,7 @@
      3.83,
      3.85,
      3.93,
-     3.91
+     3.88
     ]
    },
    {
@@ -3889,13 +3892,13 @@
     "name": "دامیننس بیت‌کوین",
     "unit": "٪",
     "note": "افزایش = پول از آلت‌کوین‌ها به بیت‌کوین می‌رود",
-    "date": "2026-12-14",
-    "value": 53.76,
+    "date": "2026-12-15",
+    "value": 53.93,
     "chg": 0,
     "chg_period": null,
     "spark": [
-     53.76,
-     53.76
+     53.93,
+     53.93
     ]
    },
    {
@@ -4005,16 +4008,8 @@
     ]
    }
   ],
-  "macro_at": "2026-12-15T02:53+03:30",
+  "macro_at": "2026-12-15T04:05+03:30",
   "earnings": [
-   {
-    "date": "2026-12-14",
-    "symbol": "ORCL",
-    "name": "Oracle Corporation",
-    "cap_b": 294,
-    "eps": "$1.56",
-    "time": "بعد از بازار"
-   },
    {
     "date": "2026-12-15",
     "symbol": "BHP",
@@ -4072,7 +4067,7 @@
     "time": "بعد از بازار"
    }
   ],
-  "earnings_at": "2026-12-15T02:53+03:30",
+  "earnings_at": "2026-12-15T04:05+03:30",
   "sectors": {
    "items": [
     {
@@ -4177,7 +4172,7 @@
    ],
    "breadth": 18
   },
-  "sectors_at": "2026-12-15T02:53+03:30",
+  "sectors_at": "2026-12-15T04:05+03:30",
   "short_interest": [
    {
     "symbol": "RIVN",
@@ -4271,55 +4266,55 @@
     "chg": -8.0
    }
   ],
-  "short_interest_at": "2026-12-15T02:53+03:30",
+  "short_interest_at": "2026-12-15T04:05+03:30",
   "derivs": [
    {
     "symbol": "BTC",
     "name": "بیت‌کوین",
-    "liq_long_m": 0.29,
-    "liq_short_m": 0.24,
-    "funding_pct": 0.0019,
-    "funding_apr": 2.1,
-    "oi_usd_m": 1415.0,
+    "liq_long_m": 0.0,
+    "liq_short_m": 0.38,
+    "funding_pct": 0.0007,
+    "funding_apr": 0.8,
+    "oi_usd_m": 1421.0,
     "ls": 2.37
    },
    {
     "symbol": "ETH",
     "name": "اتریوم",
-    "liq_long_m": 0.88,
-    "liq_short_m": 0.12,
-    "funding_pct": -0.0041,
-    "funding_apr": -4.5,
-    "oi_usd_m": 905.0,
-    "ls": 3.56
+    "liq_long_m": 0.59,
+    "liq_short_m": 0.15,
+    "funding_pct": -0.0054,
+    "funding_apr": -6.0,
+    "oi_usd_m": 919.0,
+    "ls": 3.75
    },
    {
     "symbol": "SOL",
     "name": "سولانا",
-    "liq_long_m": 0.48,
+    "liq_long_m": 0.47,
     "liq_short_m": 0.0,
-    "funding_pct": -0.0045,
-    "funding_apr": -4.9,
-    "oi_usd_m": 147.0,
-    "ls": 3.6
+    "funding_pct": -0.0047,
+    "funding_apr": -5.2,
+    "oi_usd_m": 149.0,
+    "ls": 3.53
    },
    {
     "symbol": "XRP",
     "name": "ریپل",
     "liq_long_m": 0.27,
     "liq_short_m": 0.0,
-    "funding_pct": -0.0078,
-    "funding_apr": -8.6,
+    "funding_pct": -0.0088,
+    "funding_apr": -9.7,
     "oi_usd_m": 53.0,
-    "ls": 2.84
+    "ls": 2.81
    },
    {
     "symbol": "DOGE",
     "name": "دوج",
     "liq_long_m": 0.46,
     "liq_short_m": 0.0,
-    "funding_pct": -0.0038,
-    "funding_apr": -4.2,
+    "funding_pct": -0.0052,
+    "funding_apr": -5.7,
     "oi_usd_m": 35.0,
     "ls": 3.19
    },
@@ -4328,31 +4323,37 @@
     "name": "بایننس‌کوین",
     "liq_long_m": 0.2,
     "liq_short_m": 0.0,
-    "funding_pct": 0.0025,
-    "funding_apr": 2.7,
+    "funding_pct": -0.0001,
+    "funding_apr": -0.1,
     "oi_usd_m": 25.0,
-    "ls": 2.54
+    "ls": 2.55
    }
   ],
-  "derivs_at": "2026-12-15T02:53+03:30",
+  "derivs_at": "2026-12-15T04:05+03:30",
   "social": [
    {
     "symbol": "SOL",
-    "bull_pct": 83,
+    "bull_pct": 78,
     "n": 18,
     "title": "Solana"
    },
    {
-    "symbol": "AMD",
+    "symbol": "GME",
     "bull_pct": 75,
-    "n": 12,
-    "title": "Advanced Micro Devices Inc"
+    "n": 16,
+    "title": "GameStop Corp"
    },
    {
-    "symbol": "GME",
-    "bull_pct": 73,
-    "n": 15,
-    "title": "GameStop Corp"
+    "symbol": "TSLA",
+    "bull_pct": 69,
+    "n": 13,
+    "title": "Tesla Inc"
+   },
+   {
+    "symbol": "NVDA",
+    "bull_pct": 67,
+    "n": 18,
+    "title": "NVIDIA Corp"
    },
    {
     "symbol": "PLTR",
@@ -4361,55 +4362,49 @@
     "title": "Palantir Technologies Inc"
    },
    {
-    "symbol": "NVDA",
-    "bull_pct": 65,
-    "n": 17,
-    "title": "NVIDIA Corp"
-   },
-   {
-    "symbol": "TSLA",
+    "symbol": "AMD",
     "bull_pct": 64,
     "n": 11,
-    "title": "Tesla Inc"
-   },
-   {
-    "symbol": "AAPL",
-    "bull_pct": 50,
-    "n": 10,
-    "title": "Apple Inc"
+    "title": "Advanced Micro Devices Inc"
    },
    {
     "symbol": "MSFT",
-    "bull_pct": 50,
+    "bull_pct": 60,
     "n": 10,
     "title": "Microsoft Corp"
    },
    {
-    "symbol": "COIN",
-    "bull_pct": 45,
-    "n": 11,
-    "title": "Coinbase Global Inc"
-   },
-   {
     "symbol": "ETH",
-    "bull_pct": 31,
+    "bull_pct": 56,
     "n": 16,
     "title": "Ethereum"
    },
    {
-    "symbol": "MSTR",
-    "bull_pct": 17,
-    "n": 18,
-    "title": "Strategy"
+    "symbol": "AAPL",
+    "bull_pct": 44,
+    "n": 9,
+    "title": "Apple Inc"
+   },
+   {
+    "symbol": "COIN",
+    "bull_pct": 42,
+    "n": 12,
+    "title": "Coinbase Global Inc"
    },
    {
     "symbol": "BTC",
-    "bull_pct": 17,
-    "n": 18,
+    "bull_pct": 37,
+    "n": 19,
     "title": "Bitcoin"
+   },
+   {
+    "symbol": "MSTR",
+    "bull_pct": 30,
+    "n": 20,
+    "title": "Strategy"
    }
   ],
-  "social_at": "2026-12-15T02:53+03:30",
+  "social_at": "2026-12-15T04:05+03:30",
   "fed": [
    {
     "title": "Federal Reserve issues FOMC statement",
@@ -4448,7 +4443,7 @@
     "monetary": false
    }
   ],
-  "fed_at": "2026-12-15T02:53+03:30",
+  "fed_at": "2026-12-15T04:05+03:30",
   "universe": [
    {
     "symbol": "AAPL",
@@ -4851,7 +4846,7 @@
     "above_ma200": false
    }
   ],
-  "universe_at": "2026-12-15T02:53+03:30",
+  "universe_at": "2026-12-15T04:05+03:30",
   "fundamentals": [
    {
     "symbol": "AAPL",
@@ -5760,7 +5755,7 @@
     "fcf_b": -3.7
    }
   ],
-  "fundamentals_at": "2026-12-15T02:53+03:30",
+  "fundamentals_at": "2026-12-15T04:05+03:30",
   "analysts": [
    {
     "symbol": "AAPL",
@@ -5931,7 +5926,7 @@
     "eps_next": 21.85
    }
   ],
-  "analysts_at": "2026-12-15T02:53+03:30",
+  "analysts_at": "2026-12-15T04:05+03:30",
   "screener": [
    {
     "symbol": "AAPL",
@@ -6181,19 +6176,6 @@
     "div": null
    },
    {
-    "symbol": "JPM/PC",
-    "price": 21.88,
-    "d1": 0.88,
-    "mcap_b": 805,
-    "pe": 0.9,
-    "rsi": 45.0,
-    "sector": "Finance",
-    "m1": -1.8,
-    "y1": -13.3,
-    "pos52": 10,
-    "div": null
-   },
-   {
     "symbol": "JPM/PK",
     "price": 16.54,
     "d1": 0.98,
@@ -6207,16 +6189,16 @@
     "div": null
    },
    {
-    "symbol": "JPM/PM",
-    "price": 15.37,
-    "d1": 0.13,
+    "symbol": "JPM/PL",
+    "price": 16.75,
+    "d1": 0.18,
     "mcap_b": 805,
-    "pe": 0.6,
-    "rsi": 45.0,
+    "pe": 0.7,
+    "rsi": 48.0,
     "sector": "Finance",
-    "m1": 0.5,
-    "y1": -15.2,
-    "pos52": 8,
+    "m1": 2.0,
+    "y1": -15.1,
+    "pos52": 13,
     "div": null
    },
    {
@@ -6233,6 +6215,19 @@
     "div": null
    },
    {
+    "symbol": "JPM/PC",
+    "price": 21.88,
+    "d1": 0.88,
+    "mcap_b": 805,
+    "pe": 0.9,
+    "rsi": 45.0,
+    "sector": "Finance",
+    "m1": -1.8,
+    "y1": -13.3,
+    "pos52": 10,
+    "div": null
+   },
+   {
     "symbol": "JPM/PJ",
     "price": 17.08,
     "d1": 0.35,
@@ -6246,16 +6241,16 @@
     "div": null
    },
    {
-    "symbol": "JPM/PL",
-    "price": 16.75,
-    "d1": 0.18,
+    "symbol": "JPM/PM",
+    "price": 15.37,
+    "d1": 0.13,
     "mcap_b": 805,
-    "pe": 0.7,
-    "rsi": 48.0,
+    "pe": 0.6,
+    "rsi": 45.0,
     "sector": "Finance",
-    "m1": 2.0,
-    "y1": -15.1,
-    "pos52": 13,
+    "m1": 0.5,
+    "y1": -15.2,
+    "pos52": 8,
     "div": null
    },
    {
@@ -6584,6 +6579,19 @@
     "div": null
    },
    {
+    "symbol": "BAC/PL",
+    "price": 1101.43,
+    "d1": -0.78,
+    "mcap_b": 313,
+    "pe": 262.4,
+    "rsi": 24.0,
+    "sector": "Finance",
+    "m1": -4.9,
+    "y1": -13.2,
+    "pos52": 1,
+    "div": null
+   },
+   {
     "symbol": "BAC/PK",
     "price": 20.8,
     "d1": 0.19,
@@ -6610,16 +6618,16 @@
     "div": null
    },
    {
-    "symbol": "BAC/PM",
-    "price": 18.65,
-    "d1": 0.05,
+    "symbol": "BAC/PE",
+    "price": 17.19,
+    "d1": -1.55,
     "mcap_b": 313,
-    "pe": 4.4,
-    "rsi": 40.0,
+    "pe": 4.1,
+    "rsi": 44.0,
     "sector": "Finance",
-    "m1": -1.4,
-    "y1": -16.2,
-    "pos52": 4,
+    "m1": 1.1,
+    "y1": -13.2,
+    "pos52": 16,
     "div": null
    },
    {
@@ -6636,16 +6644,29 @@
     "div": null
    },
    {
-    "symbol": "BAC/PB",
-    "price": 20.88,
-    "d1": -0.1,
+    "symbol": "BAC/PO",
+    "price": 15.38,
+    "d1": -0.19,
     "mcap_b": 313,
-    "pe": 5.0,
-    "rsi": 40.0,
+    "pe": 3.7,
+    "rsi": 46.0,
     "sector": "Finance",
-    "m1": -0.9,
-    "y1": -16.8,
-    "pos52": 4,
+    "m1": 0.1,
+    "y1": -14.8,
+    "pos52": 14,
+    "div": null
+   },
+   {
+    "symbol": "BAC/PS",
+    "price": 16.85,
+    "d1": 0.42,
+    "mcap_b": 313,
+    "pe": 4.0,
+    "rsi": 48.0,
+    "sector": "Finance",
+    "m1": 1.6,
+    "y1": -13.9,
+    "pos52": 17,
     "div": null
    },
    {
@@ -6688,42 +6709,16 @@
     "div": null
    },
    {
-    "symbol": "BAC/PL",
-    "price": 1101.43,
-    "d1": -0.78,
+    "symbol": "BAC/PP",
+    "price": 14.71,
+    "d1": -0.2,
     "mcap_b": 313,
-    "pe": 262.4,
-    "rsi": 24.0,
+    "pe": 3.5,
+    "rsi": 47.0,
     "sector": "Finance",
-    "m1": -4.9,
-    "y1": -13.2,
-    "pos52": 1,
-    "div": null
-   },
-   {
-    "symbol": "BAC/PS",
-    "price": 16.85,
-    "d1": 0.42,
-    "mcap_b": 313,
-    "pe": 4.0,
-    "rsi": 48.0,
-    "sector": "Finance",
-    "m1": 1.6,
+    "m1": 1.2,
     "y1": -13.9,
-    "pos52": 17,
-    "div": null
-   },
-   {
-    "symbol": "BAC/PO",
-    "price": 15.38,
-    "d1": -0.19,
-    "mcap_b": 313,
-    "pe": 3.7,
-    "rsi": 46.0,
-    "sector": "Finance",
-    "m1": 0.1,
-    "y1": -14.8,
-    "pos52": 14,
+    "pos52": 18,
     "div": null
    },
    {
@@ -6740,29 +6735,29 @@
     "div": null
    },
    {
-    "symbol": "BAC/PP",
-    "price": 14.71,
-    "d1": -0.2,
+    "symbol": "BAC/PB",
+    "price": 20.88,
+    "d1": -0.1,
     "mcap_b": 313,
-    "pe": 3.5,
-    "rsi": 47.0,
+    "pe": 5.0,
+    "rsi": 40.0,
     "sector": "Finance",
-    "m1": 1.2,
-    "y1": -13.9,
-    "pos52": 18,
+    "m1": -0.9,
+    "y1": -16.8,
+    "pos52": 4,
     "div": null
    },
    {
-    "symbol": "BAC/PE",
-    "price": 17.19,
-    "d1": -1.55,
+    "symbol": "BAC/PM",
+    "price": 18.65,
+    "d1": 0.05,
     "mcap_b": 313,
-    "pe": 4.1,
-    "rsi": 44.0,
+    "pe": 4.4,
+    "rsi": 40.0,
     "sector": "Finance",
-    "m1": 1.1,
-    "y1": -13.2,
-    "pos52": 16,
+    "m1": -1.4,
+    "y1": -16.2,
+    "pos52": 4,
     "div": null
    },
    {
@@ -6974,16 +6969,16 @@
     "div": null
    },
    {
-    "symbol": "MS/PE",
-    "price": 25.1,
-    "d1": -0.04,
+    "symbol": "MS/PA",
+    "price": 17.91,
+    "d1": -0.5,
     "mcap_b": 254,
-    "pe": 2.0,
-    "rsi": 58.0,
+    "pe": 1.4,
+    "rsi": 49.0,
     "sector": "Finance",
-    "m1": 2.4,
-    "y1": -2.0,
-    "pos52": 63,
+    "m1": 0.9,
+    "y1": -9.4,
+    "pos52": 23,
     "div": null
    },
    {
@@ -7000,32 +6995,6 @@
     "div": null
    },
    {
-    "symbol": "MS/PA",
-    "price": 17.91,
-    "d1": -0.5,
-    "mcap_b": 254,
-    "pe": 1.4,
-    "rsi": 49.0,
-    "sector": "Finance",
-    "m1": 0.9,
-    "y1": -9.4,
-    "pos52": 23,
-    "div": null
-   },
-   {
-    "symbol": "MS/PO",
-    "price": 15,
-    "d1": -0.33,
-    "mcap_b": 254,
-    "pe": 1.2,
-    "rsi": 46.0,
-    "sector": "Finance",
-    "m1": 0.7,
-    "y1": -15.5,
-    "pos52": 13,
-    "div": null
-   },
-   {
     "symbol": "MS/PQ",
     "price": 23.23,
     "d1": 0.17,
@@ -7036,6 +7005,19 @@
     "m1": 0.3,
     "y1": -12.1,
     "pos52": 16,
+    "div": null
+   },
+   {
+    "symbol": "MS/PE",
+    "price": 25.1,
+    "d1": -0.04,
+    "mcap_b": 254,
+    "pe": 2.0,
+    "rsi": 58.0,
+    "sector": "Finance",
+    "m1": 2.4,
+    "y1": -2.0,
+    "pos52": 63,
     "div": null
    },
    {
@@ -7052,6 +7034,19 @@
     "div": null
    },
    {
+    "symbol": "MS/PF",
+    "price": 24.03,
+    "d1": 0.46,
+    "mcap_b": 254,
+    "pe": 1.9,
+    "rsi": 51.0,
+    "sector": "Finance",
+    "m1": 1.3,
+    "y1": -5.6,
+    "pos52": 36,
+    "div": null
+   },
+   {
     "symbol": "MS/PK",
     "price": 20.42,
     "d1": 0,
@@ -7061,6 +7056,19 @@
     "sector": "Finance",
     "m1": 1.3,
     "y1": -17.3,
+    "pos52": 13,
+    "div": null
+   },
+   {
+    "symbol": "MS/PO",
+    "price": 15,
+    "d1": -0.33,
+    "mcap_b": 254,
+    "pe": 1.2,
+    "rsi": 46.0,
+    "sector": "Finance",
+    "m1": 0.7,
+    "y1": -15.5,
     "pos52": 13,
     "div": null
    },
@@ -7075,19 +7083,6 @@
     "m1": 1.6,
     "y1": -12.2,
     "pos52": 17,
-    "div": null
-   },
-   {
-    "symbol": "MS/PF",
-    "price": 24.03,
-    "d1": 0.46,
-    "mcap_b": 254,
-    "pe": 1.9,
-    "rsi": 51.0,
-    "sector": "Finance",
-    "m1": 1.3,
-    "y1": -5.6,
-    "pos52": 36,
     "div": null
    },
    {
@@ -7234,6 +7229,19 @@
     "div": null
    },
    {
+    "symbol": "WFC/PZ",
+    "price": 16.3,
+    "d1": 0,
+    "mcap_b": 231,
+    "pe": 2.3,
+    "rsi": 40.0,
+    "sector": "Finance",
+    "m1": -1.1,
+    "y1": -16.4,
+    "pos52": 7,
+    "div": null
+   },
+   {
     "symbol": "WFC/PY",
     "price": 19.43,
     "d1": 0.78,
@@ -7257,6 +7265,19 @@
     "m1": -1.0,
     "y1": -15.9,
     "pos52": 2,
+    "div": null
+   },
+   {
+    "symbol": "WFC/PA",
+    "price": 15.95,
+    "d1": 0.44,
+    "mcap_b": 231,
+    "pe": 2.2,
+    "rsi": 39.0,
+    "sector": "Finance",
+    "m1": -2.4,
+    "y1": -17.0,
+    "pos52": 3,
     "div": null
    },
    {
@@ -7286,32 +7307,6 @@
     "div": null
    },
    {
-    "symbol": "WFC/PA",
-    "price": 15.95,
-    "d1": 0.44,
-    "mcap_b": 231,
-    "pe": 2.2,
-    "rsi": 39.0,
-    "sector": "Finance",
-    "m1": -2.4,
-    "y1": -17.0,
-    "pos52": 3,
-    "div": null
-   },
-   {
-    "symbol": "WFC/PZ",
-    "price": 16.3,
-    "d1": 0,
-    "mcap_b": 231,
-    "pe": 2.3,
-    "rsi": 40.0,
-    "sector": "Finance",
-    "m1": -1.1,
-    "y1": -16.4,
-    "pos52": 7,
-    "div": null
-   },
-   {
     "symbol": "LIN",
     "price": 500.69,
     "d1": -0.77,
@@ -7338,6 +7333,19 @@
     "div": null
    },
    {
+    "symbol": "GS/PD",
+    "price": 17.57,
+    "d1": -0.45,
+    "mcap_b": 228,
+    "pe": 0.3,
+    "rsi": 43.0,
+    "sector": "Finance",
+    "m1": -0.5,
+    "y1": -9.2,
+    "pos52": 11,
+    "div": null
+   },
+   {
     "symbol": "GS/PA",
     "price": 17.88,
     "d1": -0.67,
@@ -7361,19 +7369,6 @@
     "m1": -2.3,
     "y1": -12.0,
     "pos52": 9,
-    "div": null
-   },
-   {
-    "symbol": "GS/PD",
-    "price": 17.57,
-    "d1": -0.45,
-    "mcap_b": 228,
-    "pe": 0.3,
-    "rsi": 43.0,
-    "sector": "Finance",
-    "m1": -0.5,
-    "y1": -9.2,
-    "pos52": 11,
     "div": null
    },
    {
@@ -9067,16 +9062,16 @@
     "div": null
    },
    {
-    "symbol": "EBBNF",
-    "price": 24.89,
-    "d1": -0.24,
+    "symbol": "EBRGF",
+    "price": 15.69,
+    "d1": -0.72,
     "mcap_b": 107,
-    "pe": 12.3,
-    "rsi": 52.0,
+    "pe": 7.8,
+    "rsi": 54.0,
     "sector": "Industrial Services",
-    "m1": 0.2,
-    "y1": 4.8,
-    "pos52": 88,
+    "m1": -7.7,
+    "y1": 10.1,
+    "pos52": 33,
     "div": null
    },
    {
@@ -9106,19 +9101,6 @@
     "div": null
    },
    {
-    "symbol": "EBRGF",
-    "price": 15.69,
-    "d1": -0.72,
-    "mcap_b": 107,
-    "pe": 7.8,
-    "rsi": 54.0,
-    "sector": "Industrial Services",
-    "m1": -7.7,
-    "y1": 10.1,
-    "pos52": 33,
-    "div": null
-   },
-   {
     "symbol": "ENBSF",
     "price": 16.5,
     "d1": 3.12,
@@ -9129,6 +9111,19 @@
     "m1": 3.1,
     "y1": 3.1,
     "pos52": 100,
+    "div": null
+   },
+   {
+    "symbol": "EBBNF",
+    "price": 24.89,
+    "d1": -0.24,
+    "mcap_b": 107,
+    "pe": 12.3,
+    "rsi": 52.0,
+    "sector": "Industrial Services",
+    "m1": 0.2,
+    "y1": 4.8,
+    "pos52": 88,
     "div": null
    },
    {
@@ -9249,19 +9244,6 @@
     "div": null
    },
    {
-    "symbol": "COF/PI",
-    "price": 16.15,
-    "d1": -0.8,
-    "mcap_b": 102,
-    "pe": 1.0,
-    "rsi": 45.0,
-    "sector": "Finance",
-    "m1": 1.1,
-    "y1": -15.2,
-    "pos52": 14,
-    "div": null
-   },
-   {
     "symbol": "COF/PJ",
     "price": 15.39,
     "d1": -0.84,
@@ -9275,16 +9257,29 @@
     "div": null
    },
    {
-    "symbol": "COF/PL",
-    "price": 14.02,
-    "d1": -1.27,
+    "symbol": "COF/PN",
+    "price": 13.58,
+    "d1": -1.59,
     "mcap_b": 102,
     "pe": 0.8,
-    "rsi": 42.0,
+    "rsi": 41.0,
     "sector": "Finance",
-    "m1": 0.5,
-    "y1": -16.0,
-    "pos52": 12,
+    "m1": -1.3,
+    "y1": -17.6,
+    "pos52": 9,
+    "div": null
+   },
+   {
+    "symbol": "COF/PI",
+    "price": 16.15,
+    "d1": -0.8,
+    "mcap_b": 102,
+    "pe": 1.0,
+    "rsi": 45.0,
+    "sector": "Finance",
+    "m1": 1.1,
+    "y1": -15.2,
+    "pos52": 14,
     "div": null
    },
    {
@@ -9301,16 +9296,16 @@
     "div": null
    },
    {
-    "symbol": "COF/PN",
-    "price": 13.58,
-    "d1": -1.59,
+    "symbol": "COF/PL",
+    "price": 14.02,
+    "d1": -1.27,
     "mcap_b": 102,
     "pe": 0.8,
-    "rsi": 41.0,
+    "rsi": 42.0,
     "sector": "Finance",
-    "m1": -1.3,
-    "y1": -17.6,
-    "pos52": 9,
+    "m1": 0.5,
+    "y1": -16.0,
+    "pos52": 12,
     "div": null
    },
    {
@@ -9834,7 +9829,7 @@
     "div": null
    }
   ],
-  "screener_at": "2026-12-15T02:53+03:30",
+  "screener_at": "2026-12-15T04:05+03:30",
   "cot": [
    {
     "name": "طلا",
@@ -10022,7 +10017,7 @@
     ]
    }
   ],
-  "cot_at": "2026-12-15T02:53+03:30",
+  "cot_at": "2026-12-15T04:05+03:30",
   "eia": [
    {
     "name": "نفت خام تجاری آمریکا",
@@ -10130,7 +10125,7 @@
     ]
    }
   ],
-  "eia_at": "2026-12-15T02:53+03:30",
+  "eia_at": "2026-12-15T04:05+03:30",
   "gld": {
    "date": "2026-12-11",
    "tonnes": 1033.9,
@@ -10167,210 +10162,210 @@
     1034.4
    ]
   },
-  "gld_at": "2026-12-15T02:53+03:30",
+  "gld_at": "2026-12-15T04:05+03:30",
   "cryptomap": {
    "items": [
     {
      "symbol": "BTC",
-     "price": 45600,
-     "mcap_b": 918.0,
-     "d1": -4.4,
-     "d7": -5.09
+     "price": 45727,
+     "mcap_b": 920.2,
+     "d1": -4.29,
+     "d7": -4.15
     },
     {
      "symbol": "USDT",
-     "price": 0.999412,
+     "price": 0.999382,
      "mcap_b": 171.8,
-     "d1": -0.02,
-     "d7": -0.02
+     "d1": -0.03,
+     "d7": -0.01
     },
     {
      "symbol": "ETH",
-     "price": 1383.87,
-     "mcap_b": 169.3,
-     "d1": -6.04,
-     "d7": -5.35
+     "price": 1387.94,
+     "mcap_b": 169.7,
+     "d1": -6.07,
+     "d7": -4.81
     },
     {
      "symbol": "USDC",
-     "price": 0.999715,
+     "price": 0.999708,
      "mcap_b": 69.6,
-     "d1": 0.0,
+     "d1": -0.0,
      "d7": -0.01
     },
     {
      "symbol": "BNB",
-     "price": 434.86,
-     "mcap_b": 57.2,
-     "d1": -3.44,
-     "d7": -4.32
+     "price": 435.42,
+     "mcap_b": 57.3,
+     "d1": -3.42,
+     "d7": -3.52
     },
     {
      "symbol": "XRP",
-     "price": 0.745764,
+     "price": 0.746284,
      "mcap_b": 47.6,
-     "d1": -5.12,
-     "d7": -6.03
+     "d1": -5.46,
+     "d7": -6.0
     },
     {
      "symbol": "SOL",
-     "price": 55.54,
-     "mcap_b": 33.0,
-     "d1": -3.46,
-     "d7": -7.13
+     "price": 55.8,
+     "mcap_b": 33.2,
+     "d1": -3.2,
+     "d7": -5.67
     },
     {
      "symbol": "FIGR_HELOC",
-     "price": 1.007,
-     "mcap_b": 28.3,
+     "price": 1.003,
+     "mcap_b": 28.1,
      "d1": null,
-     "d7": 2.92
+     "d7": -1.67
     },
     {
      "symbol": "TRX",
-     "price": 0.278165,
-     "mcap_b": 26.4,
-     "d1": 0.64,
-     "d7": 4.23
+     "price": 0.278597,
+     "mcap_b": 26.5,
+     "d1": 0.8,
+     "d7": 4.61
     },
     {
      "symbol": "HYPE",
-     "price": 61.18,
-     "mcap_b": 14.5,
-     "d1": -0.45,
-     "d7": 3.96
+     "price": 60.22,
+     "mcap_b": 14.3,
+     "d1": -2.14,
+     "d7": 4.82
     },
     {
      "symbol": "ZEC",
-     "price": 629.26,
+     "price": 630.72,
      "mcap_b": 10.8,
-     "d1": -13.05,
-     "d7": -15.06
+     "d1": -13.03,
+     "d7": -15.63
     },
     {
      "symbol": "LEO",
      "price": 9.61,
      "mcap_b": 8.8,
-     "d1": -1.56,
-     "d7": 6.84
+     "d1": -1.51,
+     "d7": 6.88
     },
     {
      "symbol": "DOGE",
-     "price": 0.04564574,
+     "price": 0.04574308,
      "mcap_b": 7.2,
-     "d1": -4.6,
-     "d7": -7.65
+     "d1": -5.01,
+     "d7": -6.59
     },
     {
      "symbol": "USDS",
-     "price": 0.999827,
+     "price": 0.999925,
      "mcap_b": 7.1,
-     "d1": -0.01,
-     "d7": 0.0
+     "d1": 0.0,
+     "d7": -0.02
     },
     {
      "symbol": "XMR",
-     "price": 350.02,
+     "price": 347.94,
      "mcap_b": 6.6,
-     "d1": -3.26,
-     "d7": 10.61
+     "d1": -3.83,
+     "d7": 11.26
     },
     {
      "symbol": "WBT",
-     "price": 46.96,
+     "price": 47.14,
      "mcap_b": 5.6,
-     "d1": -4.66,
-     "d7": -5.88
+     "d1": -4.5,
+     "d7": -5.02
     },
     {
      "symbol": "LINK",
-     "price": 6.88,
+     "price": 6.89,
      "mcap_b": 5.3,
-     "d1": -4.69,
-     "d7": -9.1
+     "d1": -4.95,
+     "d7": -7.65
     },
     {
      "symbol": "USDE",
-     "price": 0.999548,
+     "price": 0.999575,
      "mcap_b": 4.8,
      "d1": -0.02,
      "d7": 0.03
     },
     {
      "symbol": "ADA",
-     "price": 0.117797,
+     "price": 0.117907,
      "mcap_b": 4.4,
-     "d1": -4.91,
-     "d7": -10.39
+     "d1": -5.06,
+     "d7": -9.5
     },
     {
      "symbol": "XLM",
-     "price": 0.119168,
+     "price": 0.118392,
      "mcap_b": 4.2,
-     "d1": -3.25,
-     "d7": -5.21
+     "d1": -4.12,
+     "d7": -5.3
     },
     {
      "symbol": "DAI",
-     "price": 0.998927,
+     "price": 0.999609,
      "mcap_b": 4.2,
-     "d1": -0.1,
-     "d7": 0.02
+     "d1": -0.03,
+     "d7": -0.05
     },
     {
      "symbol": "BCH",
-     "price": 180.89,
-     "mcap_b": 3.6,
-     "d1": -3.01,
-     "d7": -4.7
+     "price": 181.71,
+     "mcap_b": 3.7,
+     "d1": -2.78,
+     "d7": -2.79
     },
     {
      "symbol": "LTC",
-     "price": 39.87,
+     "price": 39.79,
      "mcap_b": 3.1,
-     "d1": -0.27,
-     "d7": 13.51
+     "d1": -0.7,
+     "d7": 12.72
     },
     {
      "symbol": "NEAR",
-     "price": 2.29,
+     "price": 2.28,
      "mcap_b": 3.0,
-     "d1": -8.5,
-     "d7": -21.15
+     "d1": -9.16,
+     "d7": -21.0
     },
     {
      "symbol": "XAUT",
-     "price": 3643.13,
-     "mcap_b": 2.9,
-     "d1": -1.85,
-     "d7": -2.88
-    },
-    {
-     "symbol": "BTW",
-     "price": 4.09,
-     "mcap_b": 2.9,
-     "d1": -7.93,
-     "d7": 93.6
+     "price": 3662.32,
+     "mcap_b": 3.0,
+     "d1": -1.6,
+     "d7": -2.82
     },
     {
      "symbol": "RLUSD",
-     "price": 0.999779,
+     "price": 0.999862,
      "mcap_b": 2.9,
      "d1": -0.0,
      "d7": -0.01
     },
     {
+     "symbol": "BTW",
+     "price": 4.01,
+     "mcap_b": 2.9,
+     "d1": -6.92,
+     "d7": 84.92
+    },
+    {
      "symbol": "CC",
-     "price": 0.070008,
+     "price": 0.070182,
      "mcap_b": 2.8,
-     "d1": 0.15,
-     "d7": -0.77
+     "d1": -0.46,
+     "d7": -0.2
     },
     {
      "symbol": "USDG",
-     "price": 0.999887,
+     "price": 0.999975,
      "mcap_b": 2.6,
-     "d1": -0.01,
+     "d1": -0.0,
      "d7": -0.01
     },
     {
@@ -10381,9 +10376,9 @@
      "d7": 0.07
     }
    ],
-   "up_pct": 7
+   "up_pct": 3
   },
-  "cryptomap_at": "2026-12-15T02:53+03:30",
+  "cryptomap_at": "2026-12-15T04:05+03:30",
   "tgsent": {
    "channels": [
     {
@@ -10421,7 +10416,7 @@
    ],
    "pump": []
   },
-  "tgsent_at": "2026-12-15T02:53+03:30",
+  "tgsent_at": "2026-12-15T04:05+03:30",
   "onchain": [
    {
     "symbol": "BTC",
@@ -10508,16 +10503,15 @@
     ]
    }
   ],
-  "onchain_at": "2026-12-15T02:53+03:30",
+  "onchain_at": "2026-12-15T04:05+03:30",
   "dvol": [
    {
     "symbol": "BTC",
     "name": "بیت‌کوین",
-    "dvol": 68.4,
-    "chg_7d": -10.3,
+    "dvol": 68.3,
+    "chg_7d": -7.5,
     "pctile": 90,
     "spark": [
-     44.0,
      43.1,
      43.3,
      45.7,
@@ -10546,17 +10540,17 @@
      69.6,
      68.6,
      66.2,
-     68.4
+     68.3,
+     68.3
     ]
    },
    {
     "symbol": "ETH",
     "name": "اتریوم",
-    "dvol": 73.9,
-    "chg_7d": -8.7,
-    "pctile": 92,
+    "dvol": 72.9,
+    "chg_7d": -7.3,
+    "pctile": 89,
     "spark": [
-     57.1,
      57.9,
      58.1,
      59.9,
@@ -10585,11 +10579,12 @@
      75.6,
      75.1,
      71.6,
-     73.9
+     73.4,
+     72.9
     ]
    }
   ],
-  "dvol_at": "2026-12-15T02:53+03:30"
+  "dvol_at": "2026-12-15T04:05+03:30"
  },
  "inbox": [
   {
@@ -11177,17 +11172,17 @@
    },
    "combo": {
     "hit20": 0.538,
-    "avg20": 0.0209,
+    "avg20": 0.0208,
     "grade": "متوسط"
    },
    "trend": {
     "hit20": 0.523,
-    "avg20": 0.0182,
+    "avg20": 0.0181,
     "grade": "متوسط"
    },
    "structure": {
     "hit20": 0.444,
-    "avg20": -0.0146,
+    "avg20": -0.0147,
     "grade": "ضعیف"
    }
   }
@@ -12227,115 +12222,139 @@
     "BRENT": 85.11
    },
    "ret": null
+  },
+  {
+   "key": "قانون‌گذاری|https://cointelegraph.com/news/massachusetts-top-court-upholds-ban-kalshi-sports-contracts?utm_source=rss_feed&utm_mediu",
+   "tag": "قانون‌گذاری",
+   "ts": 1797295184.4296682,
+   "p0": {
+    "BTC": 45754,
+    "SPX": 6984.58,
+    "GOLD": 3699.0,
+    "BRENT": 84.44
+   },
+   "ret": null
+  },
+  {
+   "key": "قانون‌گذاری|https://cointelegraph.com/news/us-regulator-occ-genius-act-stablecoin-licensing-new-rules?utm_source=rss_feed&utm_medium",
+   "tag": "قانون‌گذاری",
+   "ts": 1797295184.4296682,
+   "p0": {
+    "BTC": 45754,
+    "SPX": 6984.58,
+    "GOLD": 3699.0,
+    "BRENT": 84.44
+   },
+   "ret": null
   }
  ],
  "health_track": {
   "CoinGecko": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Yahoo": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "tgju": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "OpenInsider": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Capitol Trades": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Dataroma": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Farside": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "DefiLlama": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "FRED": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Nasdaq": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Yahoo Sectors": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Nasdaq SI": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "OKX": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "StockTwits": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Fed": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Yahoo Universe": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "TV Screener": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "SEC XBRL": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Nasdaq Analysts": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "CFTC COT": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "EIA": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "GLD": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Whale Alert": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "CoinGecko Map": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Telegram FA": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "CoinMetrics": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   },
   "Deribit": {
-   "last_ok": "2026-12-15T02:57+03:30",
+   "last_ok": "2026-12-15T04:09+03:30",
    "fails": 0
   }
  }
