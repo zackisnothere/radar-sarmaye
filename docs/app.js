@@ -693,6 +693,12 @@ Object.assign(SITES_FORUM, {
   'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Dune', 'https://dune.com'], ['Blockchain.com Explorer', 'https://www.blockchain.com/explorer'], ['CryptoQuant', 'https://cryptoquant.com'], ['Santiment', 'https://app.santiment.net']]),
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['Trading Economics', 'https://tradingeconomics.com'], ['BLS', 'https://www.bls.gov'], ['BEA', 'https://www.bea.gov'], ['World Gold Council', 'https://www.gold.org'], ['GoldPrice.org', 'https://goldprice.org']])
 });
+/* A7 forum batch 3 (2026-12-16) */
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['Stooq', 'https://stooq.com'], ['Alpha Spread', 'https://www.alphaspread.com'], ['Finchat', 'https://finchat.io'], ['Unusual Whales', 'https://unusualwhales.com'], ['Ycharts', 'https://ycharts.com']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Glassnode Studio', 'https://studio.glassnode.com'], ['Token Terminal', 'https://tokenterminal.com'], ['Velo Data', 'https://velo.xyz'], ['Etherscan', 'https://etherscan.io']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['World Gold Council', 'https://www.gold.org/goldhub'], ['Atlanta Fed GDPNow', 'https://www.atlantafed.org/cqer/research/gdpnow'], ['CME FedWatch', 'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html'], ['Shiller CAPE (multpl)', 'https://www.multpl.com/shiller-pe']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const PRO_USE = [
   ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
