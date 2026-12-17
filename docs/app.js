@@ -699,6 +699,12 @@ Object.assign(SITES_FORUM, {
   'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Glassnode Studio', 'https://studio.glassnode.com'], ['Token Terminal', 'https://tokenterminal.com'], ['Velo Data', 'https://velo.xyz'], ['Etherscan', 'https://etherscan.io']]),
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['World Gold Council', 'https://www.gold.org/goldhub'], ['Atlanta Fed GDPNow', 'https://www.atlantafed.org/cqer/research/gdpnow'], ['CME FedWatch', 'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html'], ['Shiller CAPE (multpl)', 'https://www.multpl.com/shiller-pe']])
 });
+/* A7 forum batch 4 (2026-12-17) */
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['TipRanks', 'https://www.tipranks.com'], ['Quiver Quantitative', 'https://www.quiverquant.com'], ['Fintel', 'https://fintel.io'], ['Macro Micro', 'https://www.macromicro.me']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['DefiLlama', 'https://defillama.com'], ['CoinGlass', 'https://www.coinglass.com'], ['Messari', 'https://messari.io'], ['Bitcoin Magazine Pro', 'https://www.bitcoinmagazinepro.com']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['OFR Financial Stress', 'https://www.financialresearch.gov/financial-stress-index/'], ['NY Fed Recession Prob', 'https://www.newyorkfed.org/research/capital_markets/ycfaq'], ['Cleveland Fed Inflation Nowcast', 'https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const PRO_USE = [
   ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
