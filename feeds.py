@@ -904,6 +904,28 @@ def cryptomap():
         return None
 
 
+_T0 = [None]
+
+
+def _timed(fn, limit=25):
+    """اجرای یک منبع با سقف زمان؛ اگر آویزان شد None برمی‌گردد تا کل اجرا قفل نشود."""
+    import threading, time as _t
+    if _T0[0] is None:
+        _T0[0] = _t.time()
+    if _t.time() - _T0[0] > 240:  # بودجه‌ی کل منابع کند
+        return None
+    box = {}
+    def run():
+        try:
+            box["v"] = fn()
+        except Exception:
+            box["v"] = None
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    t.join(limit)
+    return box.get("v") if not t.is_alive() else None
+
+
 def collect(state, insiders, health):
     """هر ساعت یک‌بار منابع کند؛ نهنگ‌ها هر اجرا. اگر منبعی شکست بخورد، داده‌ی ساعت قبل حفظ می‌شود."""
     now = datetime.now(TEHRAN)
@@ -912,7 +934,7 @@ def collect(state, insiders, health):
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
                                ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("cryptomap", cryptomap, "CoinGecko Map"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("tgsent", tg_sentiment, "Telegram FA"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA"), ("gld", gld_holdings, "GLD"), ("onchain", onchain, "CoinMetrics"), ("dvol", dvol, "Deribit")):
-            v = fn()
+            v = _timed(fn)
             health[hname] = v is not None
             if v is not None:
                 cache[key] = v
@@ -925,7 +947,7 @@ def collect(state, insiders, health):
         for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "CoinGecko Map", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts", "CFTC COT", "EIA", "CoinMetrics", "Deribit"):
             k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "CoinGecko Map": "cryptomap", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts", "CFTC COT": "cot", "EIA": "eia", "GLD": "gld"}[hname]
             health[hname] = cache.get(k) is not None
-    wh = whales()
+    wh = _timed(whales)
     health["Whale Alert"] = wh is not None
     if wh is not None:
         cache["whales"] = wh
