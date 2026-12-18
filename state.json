@@ -4,7 +4,7 @@
  "move_sent": {
   "GOLD:up": "2026-12-18",
   "SILVER:up": "2026-12-18",
-  "BRENT:down": "2026-12-16",
+  "BRENT:down": "2026-12-18",
   "NDX:up": "2026-12-18",
   "WTI:up": "2026-12-18",
   "US10Y:up": "2026-12-02",
@@ -29,35 +29,35 @@
   "Nasdaq Analysts",
   "Nasdaq SI"
  ],
- "last_run": "2026-12-18T09:24+03:30",
+ "last_run": "2026-12-18T09:56+03:30",
  "last_prices": {
   "BTC": {
-   "price": 44734,
-   "chg": -0.5954055961949378
+   "price": 44984,
+   "chg": 0.012143240343244906
   },
   "ETH": {
-   "price": 1428.82,
-   "chg": 1.9903017189093068
+   "price": 1432.95,
+   "chg": 2.2595450371752266
   },
   "SOL": {
-   "price": 55.59,
-   "chg": 0.10481854962402731
+   "price": 55.76,
+   "chg": 0.14012262673125858
   },
   "GOLD": {
-   "price": 3694.7,
-   "chg": -1.0683900983478933
+   "price": 3692.3,
+   "chg": -1.132654007126399
   },
   "SILVER": {
-   "price": 42.92,
-   "chg": -0.9279317880471649
+   "price": 42.91,
+   "chg": -0.95101474895396
   },
   "BRENT": {
-   "price": 87.51,
-   "chg": -2.397951789308228
+   "price": 87.33,
+   "chg": -2.598710201808796
   },
   "WTI": {
-   "price": 80.64,
-   "chg": -1.0673562917792645
+   "price": 80.47,
+   "chg": -1.2759196527712957
   },
   "SPX": {
    "price": 7196.6,
@@ -68,8 +68,8 @@
    "chg": 4.3942764176156945
   },
   "DXY": {
-   "price": 105.885,
-   "chg": -0.155589860452221
+   "price": 105.86,
+   "chg": -0.17916364572387877
   },
   "US10Y": {
    "price": 4.971,
@@ -9534,6 +9534,11 @@
  },
  "inbox": [
   {
+   "time": "2026-12-18T09:56+03:30",
+   "text": "⚡️ حرکت شدید — نفت برنت\n۸۷.۳۳ دلار  🔴 ▼ ۲.۶۰٪ در ۲۴ ساعت",
+   "big": false
+  },
+  {
    "time": "2026-12-18T08:41+03:30",
    "text": "☀️ خلاصه صبح — ۲۰۲۶/۱۲/۱۸\n\n📊 بازارها\nبیت‌کوین: ۴۴٬۵۲۹  🔴 ▼ ۱.۰۵٪\nاتریوم: ۱٬۴۲۵  🟢 ▲ ۲.۱۱٪\nسولانا: ۵۵.۴۲  🔴 ▼ ۰.۰۶٪\nطلا (اونس): ۳٬۶۸۹  🔴 ▼ ۱.۲۲٪\nنقره: ۴۲.۸۴  🔴 ▼ ۱.۱۰٪\nنفت برنت: ۸۷.۴۵  🟢 ▲ ۱.۴۷٪\nنفت WTI: ۸۰.۵۴  🔴 ▼ ۱.۱۹٪\nS&P 500: ۷٬۱۹۷  🟢 ▲ ۳.۱۹٪\nنزدک ۱۰۰: ۲۷٬۴۰۶  🟢 ▲ ۴.۳۹٪\nشاخص دلار: ۱۰۵.۹۸  🔴 ▼ ۰.۰۷٪\nبازده اوراق ۱۰ساله: ۴.۹۷  🟢 ▲ ۱.۵۵٪\n\n🧭 ترس و طمع کریپتو: ۸ (ترس شدید) — دیروز ۶\n\n👔 آخرین خریدهای خوشه‌ای مدیران (فرم ۴)\n• BPRE — ۳ مدیر، +$50,255,877 (2026-12-15)\n• XPRO — ۲ مدیر، +$359,714 (2026-12-17)\n• TCBX — ۳ مدیر، +$140,311 (2026-12-17)\n• FISI — ۵ مدیر، +$297,311 (2026-12-17)\n• EQBK — ۳ مدیر، +$291,998 (2026-12-15)\nمنبع: OpenInsider\n\n📚 مطالب تازه\n• My S&amp;P 500 Price Target For 2027 — A Wealth of Common Sense\n• Crypto firms make case for flexibility in Ethereum’s quantum upgrade — Cointelegraph\n• Coinbase joins OKX in offering retail perpetual futures in Australia — Cointelegraph\n• Block agrees to $964M penalty over Cash App anti-money laundering failures — Cointelegraph\n• North Korean hackers’ record $8B haul, AI IPOs could hit crypto: Asia Express — Cointelegraph\n• Base forms quantum security group with Coinbase, Ledger and Uniswap — Cointelegraph\n• Year In Review: The Knowledge Project — Farnam Street\n• Ledger Customer Data Exposed Again, This Time Through Bitcoin Wallet Maker’s Reviews Vendor — Decrypt\n\n🔔 آلارم‌های فعال: ۰\n⚠️ سیگنال‌اند، نه توصیه خرید و فروش.",
    "big": false
@@ -9826,11 +9831,6 @@
   {
    "time": "2026-12-16T00:11+03:30",
    "text": "📐 نزدک ۱۰۰ — تقاطع مرگ: میانگین ۵۰ روزه زیر ۲۰۰ روزه رفت",
-   "big": false
-  },
-  {
-   "time": "2026-12-16T00:11+03:30",
-   "text": "📐 نزدک ۱۰۰ — MACD سیگنال را رو به پایین قطع کرد",
    "big": false
   }
  ],
@@ -10197,7 +10197,7 @@
   }
  },
  "econ_cal": {
-  "ts": 1797563490.468405,
+  "ts": 1797575185.949604,
   "data": [
    {
     "date": "2026-12-15",
@@ -11433,67 +11433,67 @@
  ],
  "health_track": {
   "CoinGecko": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Yahoo": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "tgju": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "OpenInsider": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Capitol Trades": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Dataroma": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Farside": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "DefiLlama": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "FRED": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 17
+   "fails": 18
   },
   "Nasdaq": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 17
+   "fails": 18
   },
   "Yahoo Sectors": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Nasdaq SI": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 17
+   "fails": 18
   },
   "OKX": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "StockTwits": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Fed": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Yahoo Universe": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "TV Screener": {
@@ -11501,19 +11501,19 @@
    "fails": 0
   },
   "SEC XBRL": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Nasdaq Analysts": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 17
+   "fails": 18
   },
   "CFTC COT": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "EIA": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "GLD": {
@@ -11525,7 +11525,7 @@
    "fails": 0
   },
   "CoinGecko Map": {
-   "last_ok": "2026-12-18T09:26+03:30",
+   "last_ok": "2026-12-18T09:56+03:30",
    "fails": 0
   },
   "Telegram FA": {
