@@ -940,10 +940,11 @@ def collect(state, insiders, health):
             health[hname] = v is not None
             if v is not None:
                 cache[key] = v
-            elif key in cache and cache.get(key + "_at", "")[:10] != now.date().isoformat():
-                cache[key] = None  # داده‌ی کهنه‌تر از امروز را نشان نده
+            elif key in cache and (now.timestamp() - cache.setdefault(key + "_ts", now.timestamp())) > 30 * 3600:
+                cache[key] = None  # داده‌ی کهنه‌تر از ۳۰ ساعت را نشان نده؛ قبلاً مقایسه‌ی متنی تاریخ باعث پاک شدن کش با هر خطای لحظه‌ای می‌شد
             if v is not None:
                 cache[key + "_at"] = now.isoformat(timespec="minutes")
+                cache[key + "_ts"] = now.timestamp()
         state["feeds_hour"] = hour
     else:
         for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "CoinGecko Map", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts", "CFTC COT", "EIA", "CoinMetrics", "Deribit"):
