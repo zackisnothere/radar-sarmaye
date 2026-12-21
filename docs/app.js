@@ -705,6 +705,12 @@ Object.assign(SITES_FORUM, {
   'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['DefiLlama', 'https://defillama.com'], ['CoinGlass', 'https://www.coinglass.com'], ['Messari', 'https://messari.io'], ['Bitcoin Magazine Pro', 'https://www.bitcoinmagazinepro.com']]),
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['OFR Financial Stress', 'https://www.financialresearch.gov/financial-stress-index/'], ['NY Fed Recession Prob', 'https://www.newyorkfed.org/research/capital_markets/ycfaq'], ['Cleveland Fed Inflation Nowcast', 'https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting']])
 });
+/* A7 forum batch 5 (2026-12-21) */
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['TIKR', 'https://www.tikr.com'], ['Fiscal.ai', 'https://fiscal.ai']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Coin Metrics Charts', 'https://charts.coinmetrics.io'], ['Artemis', 'https://www.artemis.xyz']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['Treasury Fiscal Data', 'https://fiscaldata.treasury.gov'], ['BIS Data Portal', 'https://data.bis.org'], ['IMF Data', 'https://data.imf.org']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const PRO_USE = [
   ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
