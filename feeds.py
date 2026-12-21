@@ -797,8 +797,8 @@ def universe():
 def screener():
     """اسکرینر سهام آمریکا: ۳۰۰ شرکت بزرگ از TradingView scanner (غیررسمی، رایگان)."""
     body = {"filter": [{"left": "market_cap_basic", "operation": "greater", "right": 5e9}, {"left": "type", "operation": "equal", "right": "stock"}],
-            "columns": ["name", "close", "change", "market_cap_basic", "price_earnings_ttm", "RSI", "sector", "Perf.1M", "Perf.Y", "price_52_week_high", "price_52_week_low", "dividend_yield_recent"],
-            "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}, "range": [0, 300]}
+            "columns": ["name", "close", "change", "market_cap_basic", "price_earnings_ttm", "RSI", "sector", "Perf.1M", "Perf.Y", "price_52_week_high", "price_52_week_low", "dividend_yield_recent", "SMA50", "SMA200"],
+            "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}, "range": [0, 500]}
     try:
         r = requests.post("https://scanner.tradingview.com/america/scan", json=body, headers=UA, timeout=25).json()
     except Exception:
@@ -813,7 +813,9 @@ def screener():
         hi, lo = d[9], d[10]
         pos = round(100 * (d[1] - lo) / (hi - lo)) if isinstance(hi, (int, float)) and isinstance(lo, (int, float)) and hi > lo else None
         out.append({"symbol": d[0], "price": n(1, 2), "d1": n(2, 2), "mcap_b": n(3, 0) and round(d[3] / 1e9), "pe": n(4), "rsi": n(5, 0),
-                    "sector": d[6], "m1": n(7), "y1": n(8), "pos52": pos, "div": n(11, 2)})
+                    "sector": d[6], "m1": n(7), "y1": n(8), "pos52": pos, "div": n(11, 2),
+                    "a50": (d[1] > d[12]) if len(d) > 12 and isinstance(d[12], (int, float)) else None,
+                    "a200": (d[1] > d[13]) if len(d) > 13 and isinstance(d[13], (int, float)) else None})
     return out if len(out) >= 100 else None
 
 

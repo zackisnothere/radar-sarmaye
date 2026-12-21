@@ -582,9 +582,9 @@ function viewCal() {
   const bs = S.data.screener || [];
   if (bs.length >= 50) {
     const pc = f => Math.round(100 * bs.filter(f).length / bs.length);
-    const rows = [['RSI بالای ۵۰ (مومنتوم مثبت)', pc(x => x.rsi != null && x.rsi > 50)], ['نزدیک سقف ۵۲ هفته (بالای ۸۰٪ بازه)', pc(x => x.pos52 != null && x.pos52 >= 80)], ['نزدیک کف ۵۲ هفته (زیر ۲۰٪ بازه)', pc(x => x.pos52 != null && x.pos52 <= 20)], ['بازده ماهانه مثبت', pc(x => x.m1 != null && x.m1 > 0)], ['بازده سالانه مثبت', pc(x => x.y1 != null && x.y1 > 0)]];
+    const rows = [['RSI بالای ۵۰ (مومنتوم مثبت)', pc(x => x.rsi != null && x.rsi > 50)], ['نزدیک سقف ۵۲ هفته (بالای ۸۰٪ بازه)', pc(x => x.pos52 != null && x.pos52 >= 80)], ['نزدیک کف ۵۲ هفته (زیر ۲۰٪ بازه)', pc(x => x.pos52 != null && x.pos52 <= 20)], ['بالای میانگین ۲۰۰ روزه (روند بلندمدت صعودی)', (() => { const k = bs.filter(x => x.a200 != null); return k.length ? Math.round(100 * k.filter(x => x.a200).length / k.length) : null; })()], ['بالای میانگین ۵۰ روزه', (() => { const k = bs.filter(x => x.a50 != null); return k.length ? Math.round(100 * k.filter(x => x.a50).length / k.length) : null; })()], ['بازده ماهانه مثبت', pc(x => x.m1 != null && x.m1 > 0)], ['بازده سالانه مثبت', pc(x => x.y1 != null && x.y1 > 0)]];
     h += sec('پهنای بازار (' + fa(bs.length) + ' سهم)', 'screener');
-    h += `<div class="card list">${rows.map(r => `<div class="it"><div class="main">${r[0]}</div><b class="num">${fa(r[1])}٪</b></div>`).join('')}</div>`;
+    h += `<div class="card list">${rows.map(r => `<div class="it"><div class="main">${r[0]}</div><b class="num">${r[1] == null ? 'ناموجود' : fa(r[1]) + '٪'}</b></div>`).join('')}</div>`;
   }
   const sc = S.data.sectors;
   h += sec('نقشه‌ی بخش‌های بازار آمریکا', 'SPDR');
