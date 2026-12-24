@@ -638,6 +638,8 @@ function viewCal() {
   h += qu.length ? `<div class="card list">${qu.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)}${x.sector ? ` <span class="micro">${esc(x.sector)}${x.sector_value_pct == null ? '' : ' · ارزش در صنعت ' + faS(x.sector_value_pct) + '٪'}</span>` : ''}</div><div class="micro">${Object.entries(QF).map(([k, l]) => `${l} ${x.factors && x.factors[k] && x.factors[k].grade ? esc(x.factors[k].grade) : 'ناموجود'}`).join(' · ')}</div></div><div class="end"><span class="num ${x.total >= 65 ? 'up' : x.total <= 35 ? 'down' : ''}" dir="ltr" style="font-weight:700">${x.grade || 'ناموجود'}</span><div class="micro num">${x.total == null ? 'ناموجود' : faS(x.total) + '/۱۰۰'}</div></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">هر عامل بر اساس رتبه‌ی صدکی بین همین ۴۰ سهم است، نه معیار مطلق؛ سیگنال است نه توصیه.</div>` : `<div class="card empty">ناموجود</div>`;
   const scr0 = S.data.screener || [];
   const SCR = { oversold: ['فروش‌ِ بیش‌ازحد (RSI زیر ۳۵)', x => x.rsi != null && x.rsi < 35, (p, q) => p.rsi - q.rsi], cheap: ['ارزان (P/E ۰ تا ۱۵)', x => x.pe != null && x.pe > 0 && x.pe < 15, (p, q) => p.pe - q.pe], mom: ['مومنتوم ماهانه', x => x.m1 != null && x.m1 > 8, (p, q) => q.m1 - p.m1], high: ['نزدیک سقف ۵۲ هفته', x => x.pos52 != null && x.pos52 >= 95, (p, q) => q.mcap_b - p.mcap_b], low: ['نزدیک کف ۵۲ هفته', x => x.pos52 != null && x.pos52 <= 10, (p, q) => p.pos52 - q.pos52], div: ['سود نقدی بالا (۳٪+)', x => x.div != null && x.div >= 3, (p, q) => q.div - p.div], day: ['بیشترین رشد امروز', x => x.d1 != null, (p, q) => q.d1 - p.d1] };
+  h += sec('جستجوی سهم', 'بین ۵۰۰ سهم آمریکا');
+  h += `<div class="card"><input id="symQ" dir="ltr" placeholder="مثلاً NVDA" autocomplete="off" style="width:100%;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px;text-align:left"><div id="symRes" class="micro" style="margin-top:8px">نماد را بنویس.</div></div>`;
   h += sec('اسکرینر سهام آمریکا (۳۰۰ شرکت بزرگ)', 'TradingView Scanner');
   if (scr0.length) {
     const cur = SCR[S.scr] ? S.scr : 'oversold';
@@ -927,6 +929,18 @@ function sheetChecklist(sym) {
   });
   S.checks = 0;
 }
+
+function symSearch(q) {
+  q = (q || '').trim().toUpperCase(); const box = document.getElementById('symRes'); if (!box) return;
+  if (!q) { box.innerHTML = 'نماد را بنویس.'; return; }
+  const sc = S.data.screener || [];
+  const r = sc.filter(x => x.symbol.startsWith(q)).sort((a, b) => (a.symbol === q ? -1 : 0) - (b.symbol === q ? -1 : 0) || (b.mcap_b || 0) - (a.mcap_b || 0)).slice(0, 5);
+  const nv = v => v == null ? 'ناموجود' : faS(v);
+  const links = s => `<a href="https://www.tradingview.com/symbols/${esc(s)}/" target="_blank" rel="noopener">TradingView</a> · <a href="https://finviz.com/quote.ashx?t=${esc(s)}" target="_blank" rel="noopener">Finviz</a> · <a href="https://finance.yahoo.com/quote/${esc(s)}" target="_blank" rel="noopener">Yahoo</a>`;
+  box.innerHTML = (r.length ? r.map(x => `<div class="it" style="display:block;padding:8px 0"><b>${esc(x.symbol)}</b> <span class="micro">${esc(x.sector || 'ناموجود')}</span> · <span class="num" dir="ltr">$${nv(x.price)}</span> <span class="num ${x.d1 >= 0 ? 'up' : 'down'}" dir="ltr">${x.d1 == null ? '' : (x.d1 >= 0 ? '+' : '') + faS(x.d1) + '٪'}</span><div class="micro">P/E ${nv(x.pe)} · RSI ${nv(x.rsi)} · ماه ${nv(x.m1)}٪ · سال ${nv(x.y1)}٪ · جایگاه ۵۲هفته ${nv(x.pos52)}٪</div><div class="micro">${links(x.symbol)} · <a data-act="watch-sym" data-s="${esc(x.symbol)}">+ پایش در ربات</a></div></div>`).join('') : `<div>در ۵۰۰ سهم نیست.</div>`)
+    + (/^[A-Z.\-]{1,6}$/.test(q) && !r.some(x => x.symbol === q) ? `<div style="padding-top:6px">${links(q)} · <a data-act="watch-sym" data-s="${esc(q)}">+ پایش ${esc(q)} در ربات</a></div>` : '');
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'symQ') symSearch(e.target.value); });
 function tgSend(text) { const u = `https://t.me/${BOT}?text=${encodeURIComponent(text)}`; H.imp('medium'); if (inTG && ver('6.1')) TG.openTelegramLink(u); else window.open(u, '_blank', 'noopener'); }
 function sheetAlert(sym) {
   sym = sym || 'BTC'; const a = S.data.assets[sym];
@@ -1018,6 +1032,7 @@ async function act(name, el) {
     case 'ck-go': { const s = el.dataset.sym; closeSheet(); setTimeout(() => sheetJournal(s), 340); break; }
     case 'alert-new': sheetAlert(sym); break;
     case 'al-save': { const px = numIn($('#alPx').value); if (!isNum(px) || px <= 0) { toast('قیمت را درست وارد کن'); return; } const d = $('#alDir .on').dataset.s; tgSend(`/add ${$('#alSym').value} ${d} ${px}`); closeSheet(); break; }
+    case 'watch-sym': tgSend(`/watch ${el.dataset.s}`); break;
     case 'al-del': tgSend(`/del ${el.dataset.i}`); break;
     case 'journal': S.checks = S.checks || 0; sheetJournal(sym); break;
     case 'j-save': {
