@@ -29,19 +29,19 @@
   "Nasdaq Analysts",
   "Nasdaq SI"
  ],
- "last_run": "2026-12-25T01:07+03:30",
+ "last_run": "2026-12-25T01:43+03:30",
  "last_prices": {
   "BTC": {
-   "price": 48459,
-   "chg": 3.1938177492968163
+   "price": 48696,
+   "chg": 3.1968148344156075
   },
   "ETH": {
-   "price": 1545.62,
-   "chg": 1.8605631259773967
+   "price": 1551.41,
+   "chg": 1.1182673652775723
   },
   "SOL": {
-   "price": 60.25,
-   "chg": 2.4719368413745757
+   "price": 60.45,
+   "chg": 2.112989939910131
   },
   "GOLD": {
    "price": 3646.7,
@@ -16513,7 +16513,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "قانون‌گذاری|https://cointelegraph.com/news/zelenskyy-signs-ukraines-crypto-regulation-taxation-bill-law?utm_source=rss_feed&utm_medi",
@@ -16525,7 +16530,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "فد/نرخ بهره|https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_",
@@ -16537,7 +16547,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "تورم/اقتصاد|https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_",
@@ -16549,7 +16564,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "تحریم/جنگ|https://decrypt.co/385031/the-year-in-bitcoin-2026-war-and-cryptography-threats-scare-investors",
@@ -16561,7 +16581,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "تحریم/جنگ|https://www.theblock.co/news/regulation/2026-12-23-crypto-inflows-to-sanctioned-entities-fell-32-to-nearly-60-billion-in",
@@ -16573,7 +16598,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "قانون‌گذاری|https://www.theblock.co/news/regulation/2026-12-23-sec-cftc-face-mounting-political-headwinds-as-they-reshape-crypto-pre",
@@ -16585,7 +16615,12 @@
     "GOLD": 3639.7,
     "BRENT": 88.26
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.6923470039606388,
+    "SPX": 0.7113969890654381,
+    "GOLD": 0.19232354314915323,
+    "BRENT": -0.045320643553148354
+   }
   },
   {
    "key": "هک/امنیت|https://cointelegraph.com/news/singapore-police-tether-recover-38m-in-stolen-crypto-in-6-hours?utm_source=rss_feed&utm_m",
@@ -16674,67 +16709,67 @@
  ],
  "health_track": {
   "CoinGecko": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Yahoo": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "tgju": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "OpenInsider": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Capitol Trades": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Dataroma": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Farside": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "DefiLlama": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "FRED": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Nasdaq": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 262
+   "fails": 263
   },
   "Yahoo Sectors": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Nasdaq SI": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 262
+   "fails": 263
   },
   "OKX": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "StockTwits": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Fed": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Yahoo Universe": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "TV Screener": {
@@ -16742,20 +16777,20 @@
    "fails": 0
   },
   "SEC XBRL": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Nasdaq Analysts": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 262
+   "fails": 263
   },
   "CFTC COT": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "EIA": {
    "last_ok": "2026-12-18T23:51+03:30",
-   "fails": 223
+   "fails": 224
   },
   "GLD": {
    "last_ok": "2026-12-25T01:09+03:30",
@@ -16766,7 +16801,7 @@
    "fails": 0
   },
   "CoinGecko Map": {
-   "last_ok": "2026-12-25T01:09+03:30",
+   "last_ok": "2026-12-25T01:43+03:30",
    "fails": 0
   },
   "Telegram FA": {
