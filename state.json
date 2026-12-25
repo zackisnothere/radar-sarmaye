@@ -29,19 +29,19 @@
   "Nasdaq Analysts",
   "Nasdaq SI"
  ],
- "last_run": "2026-12-25T12:00+03:30",
+ "last_run": "2026-12-25T12:42+03:30",
  "last_prices": {
   "BTC": {
-   "price": 49751,
-   "chg": 3.6366356348818965
+   "price": 49959,
+   "chg": 3.946136730544499
   },
   "ETH": {
-   "price": 1579.89,
-   "chg": 1.2040117165271953
+   "price": 1591.71,
+   "chg": 1.6001263197393207
   },
   "SOL": {
-   "price": 61.74,
-   "chg": 2.666946617800423
+   "price": 61.85,
+   "chg": 2.5272200318130014
   },
   "GOLD": {
    "price": 3646.7,
@@ -16683,7 +16683,12 @@
     "GOLD": 3668.6,
     "BRENT": 87.86
    },
-   "ret": null
+   "ret": {
+    "BTC": 3.8346427235316227,
+    "SPX": 0.7113969890654381,
+    "GOLD": -0.5969579676170733,
+    "BRENT": 0.40974277259275826
+   }
   },
   {
    "key": "تحریم/جنگ|https://cointelegraph.com/news/russia-sberbank-bitcoin-trading-live?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_",
@@ -16736,67 +16741,67 @@
  ],
  "health_track": {
   "CoinGecko": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Yahoo": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "tgju": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "OpenInsider": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Capitol Trades": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Dataroma": {
-   "last_ok": "2026-12-25T11:11+03:30",
-   "fails": 1
+   "last_ok": "2026-12-25T12:42+03:30",
+   "fails": 0
   },
   "Farside": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "DefiLlama": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "FRED": {
-   "last_ok": "2026-12-25T09:58+03:30",
-   "fails": 2
+   "last_ok": "2026-12-25T12:42+03:30",
+   "fails": 0
   },
   "Nasdaq": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 277
+   "fails": 278
   },
   "Yahoo Sectors": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Nasdaq SI": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 277
+   "fails": 278
   },
   "OKX": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "StockTwits": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Fed": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Yahoo Universe": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "TV Screener": {
@@ -16804,20 +16809,20 @@
    "fails": 0
   },
   "SEC XBRL": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Nasdaq Analysts": {
    "last_ok": "2026-12-17T23:48+03:30",
-   "fails": 277
+   "fails": 278
   },
   "CFTC COT": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "EIA": {
    "last_ok": "2026-12-18T23:51+03:30",
-   "fails": 238
+   "fails": 239
   },
   "GLD": {
    "last_ok": "2026-12-25T12:02+03:30",
@@ -16828,7 +16833,7 @@
    "fails": 0
   },
   "CoinGecko Map": {
-   "last_ok": "2026-12-25T12:02+03:30",
+   "last_ok": "2026-12-25T12:42+03:30",
    "fails": 0
   },
   "Telegram FA": {
