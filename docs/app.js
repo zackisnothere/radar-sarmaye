@@ -1151,13 +1151,36 @@ async function act(name, el) {
 }
 
 /* C6: اسکرینر جهانی روی universe سهام/ETF و ارز دیجیتال (سمت کلاینت) + پریست‌های ذخیره‌شده */
-S.scrn = S.scrn || { open: false, type: 'stock', minP: '', maxP: '', minC: '', maxC: '', minM: '', minV: '', sector: '', sort: 'mcap', n: 25, presets: null };
+S.scrn = S.scrn || { open: false, type: 'stock', minP: '', maxP: '', minC: '', maxC: '', minM: '', minV: '', sector: '', rsi: '', ma: '', hi: '', sort: 'mcap', n: 25, presets: null };
 const SCR_PRESETS = [
   ['gainers', 'بیشترین رشد امروز', { minM: 1, minC: 3, sort: 'chg' }],
   ['losers', 'بیشترین افت امروز', { minM: 1, maxC: -3, sort: 'chgUp' }],
   ['liquid', 'پرمعامله‌ها', { minM: 10, sort: 'vol' }],
-  ['cheap', 'سهام زیر ۵ دلار (ارزش >۳۰۰M)', { maxP: 5, minM: 0.3, sort: 'mcap' }]
+  ['cheap', 'سهام زیر ۵ دلار (ارزش >۳۰۰M)', { maxP: 5, minM: 0.3, sort: 'mcap' }],
+  ['oversold', 'اشباع فروش (RSI زیر ۳۰، ارزش >۱B)', { minM: 1, rsi: 'lt30', sort: 'mcap' }],
+  ['overbought', 'اشباع خرید (RSI بالای ۷۰، ارزش >۱B)', { minM: 1, rsi: 'gt70', sort: 'mcap' }],
+  ['golden', 'کراس طلایی (SMA50 بالای SMA200، ارزش >۱B)', { minM: 1, ma: 'golden', sort: 'mcap' }],
+  ['high52', 'نزدیک سقف ۵۲هفته‌ای (ارزش >۱B)', { minM: 1, hi: 'nearhi', sort: 'mcap' }]
 ];
+const SCR_RSI = [['', 'RSI: همه'], ['lt30', 'RSI زیر ۳۰ (اشباع فروش)'], ['lt40', 'RSI زیر ۴۰'], ['gt60', 'RSI بالای ۶۰'], ['gt70', 'RSI بالای ۷۰ (اشباع خرید)']];
+const SCR_MA = [['', 'میانگین متحرک: همه'], ['a200', 'بالای SMA200'], ['b200', 'زیر SMA200'], ['a50', 'بالای SMA50'], ['b50', 'زیر SMA50'], ['golden', 'SMA50 بالای SMA200'], ['death', 'SMA50 زیر SMA200']];
+const SCR_HI = [['', '۵۲هفته: همه'], ['nearhi', 'نزدیک سقف (تا ۵٪)'], ['nearlo', 'نزدیک کف (تا ۵٪ بالای کف)'], ['mid', 'میانه‌ی دامنه‌ی ۳۰ تا ۷۰٪']];
+function scrTech(r, f) {
+  if (!f.rsi && !f.ma && !f.hi) return true;
+  const rsi = r[9], s50 = r[10], s200 = r[11], hi = r[12], lo = r[13], p = r[2];
+  if (f.rsi) { if (!isNum(rsi)) return false; if (f.rsi === 'lt30' && !(rsi < 30)) return false; if (f.rsi === 'lt40' && !(rsi < 40)) return false; if (f.rsi === 'gt60' && !(rsi > 60)) return false; if (f.rsi === 'gt70' && !(rsi > 70)) return false; }
+  if (f.ma) {
+    if (f.ma === 'a200' && !(isNum(s200) && p > s200)) return false; if (f.ma === 'b200' && !(isNum(s200) && p < s200)) return false;
+    if (f.ma === 'a50' && !(isNum(s50) && p > s50)) return false; if (f.ma === 'b50' && !(isNum(s50) && p < s50)) return false;
+    if (f.ma === 'golden' && !(isNum(s50) && isNum(s200) && s50 > s200)) return false; if (f.ma === 'death' && !(isNum(s50) && isNum(s200) && s50 < s200)) return false;
+  }
+  if (f.hi) {
+    if (!isNum(hi) || !isNum(lo) || hi <= lo) return false;
+    const pos = (p - lo) / (hi - lo);
+    if (f.hi === 'nearhi' && !(p >= hi * 0.95)) return false; if (f.hi === 'nearlo' && !(p <= lo * 1.05)) return false; if (f.hi === 'mid' && !(pos >= 0.3 && pos <= 0.7)) return false;
+  }
+  return true;
+}
 function scrRun() {
   const f = S.scrn, num = v => (v === '' || v == null || isNaN(+v)) ? null : +v;
   const isC = f.type === 'crypto';
@@ -1174,6 +1197,7 @@ function scrRun() {
     if (a.minM != null && !(m >= a.minM * 1e9)) return false;
     if (a.minV != null && !(v >= a.minV * 1e6)) return false;
     if (!isC && f.sector && r[6] !== f.sector) return false;
+    if (!isC && !scrTech(r, f)) return false;
     return true;
   });
   const key = { mcap: r => -(r[g.m] || 0), chg: r => -(r[g.c] ?? -999), chgUp: r => (r[g.c] ?? 999), vol: r => -(r[g.v] || 0) }[f.sort] || (r => 0);
@@ -1193,6 +1217,7 @@ function scrCard() {
   h += `<div class="seg" id="scrType" style="margin:8px 0;overflow-x:auto">${types.map(([k, l]) => `<button data-st="${k}" class="${f.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${inp('minP', 'حداقل قیمت $', f.minP)}${inp('maxP', 'حداکثر قیمت $', f.maxP)}${inp('minC', 'حداقل تغییر ٪', f.minC)}${inp('maxC', 'حداکثر تغییر ٪', f.maxC)}${inp('minM', 'حداقل ارزش بازار (میلیارد$)', f.minM)}${inp('minV', 'حداقل حجم (میلیون$/سهم)', f.minV)}</div>`;
   if (f.type !== 'crypto') h += `<select id="scr_sector" style="margin-top:6px;width:100%;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:8px 10px;font-size:13px"><option value="">همه‌ی بخش‌ها</option>${secs.map(x => `<option value="${esc(x)}" ${f.sector === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  if (f.type !== 'crypto') { const sel = (id, arr, v) => `<select id="scr_${id}" style="width:100%;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:8px 10px;font-size:13px">${arr.map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`; h += `<div style="display:grid;gap:6px;margin-top:6px">${sel('rsi', SCR_RSI, f.rsi)}${sel('ma', SCR_MA, f.ma)}${sel('hi', SCR_HI, f.hi)}</div>`; }
   h += `<div class="seg" id="scrSort" style="margin:8px 0">${[['mcap', 'ارزش بازار'], ['chg', 'بیشترین رشد'], ['chgUp', 'بیشترین افت'], ['vol', 'حجم']].map(([k, l]) => `<button data-ss="${k}" class="${f.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="micro" style="margin-bottom:4px">پریست‌های آماده</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${SCR_PRESETS.map(([k, l]) => `<button class="chip" data-scrp="b:${k}">${l}</button>`).join('')}${presets.map((p, i) => `<button class="chip" data-scrp="u:${i}">★ ${esc(p.name)}</button>`).join('')}</div>`;
   h += `<div class="row"><button class="chip brand" data-scr="run">اعمال فیلتر</button><button class="chip" data-scr="save">ذخیره‌ی پریست</button>${presets.length ? '<button class="chip" data-scr="delp">حذف آخرین پریست</button>' : ''}</div></div>`;
@@ -1202,7 +1227,7 @@ function scrCard() {
     else {
       const r = scrRun();
       h += `<div class="between micro" style="margin:0 4px 6px"><span>${faS(r.total)} نتیجه${r.total > r.rows.length ? ' (' + faS(r.rows.length) + ' مورد اول)' : ''}</span><span>قیمت · تغییر</span></div>`;
-      h += r.rows.length ? `<div class="card list">${r.rows.map(x => { const c = x[3]; return `<div class="it" ${r.isC ? `data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}"` : `data-uchart="${esc(x[0])}"`} data-nm="${esc(x[1])}"><div class="main"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc((x[1] || '').slice(0, 28))}</span></div><div class="micro">ارزش ${scrMoney(x[5])} · حجم ${scrMoney(r.isC ? x[6] : x[4] * x[2])}${r.isC ? '' : ' · ' + esc(x[6] || '')}</div></div><div class="end"><span dir="ltr" class="num">$${priceH(x[2])}</span><div class="num ${isNum(c) ? (c >= 0 ? 'up' : 'down') : ''}" dir="ltr">${isNum(c) ? (c >= 0 ? '+' : '') + faS(c) + '٪' : NA}</div></div></div>`; }).join('')}</div><div class="micro" style="margin:4px 2px">حجم سهام = تعداد × قیمت. فیلتر RSI/میانگین متحرک فقط برای ۸۰ نماد بزرگ ممکن است و به‌زودی اضافه می‌شود.</div>` : '<div class="card empty">چیزی با این فیلترها پیدا نشد.</div>';
+      h += r.rows.length ? `<div class="card list">${r.rows.map(x => { const c = x[3]; return `<div class="it" ${r.isC ? `data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}"` : `data-uchart="${esc(x[0])}"`} data-nm="${esc(x[1])}"><div class="main"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc((x[1] || '').slice(0, 28))}</span></div><div class="micro">ارزش ${scrMoney(x[5])} · حجم ${scrMoney(r.isC ? x[6] : x[4] * x[2])}${r.isC ? '' : ' · ' + esc(x[6] || '')}</div></div><div class="end"><span dir="ltr" class="num">$${priceH(x[2])}</span><div class="num ${isNum(c) ? (c >= 0 ? 'up' : 'down') : ''}" dir="ltr">${isNum(c) ? (c >= 0 ? '+' : '') + faS(c) + '٪' : NA}</div></div></div>`; }).join('')}</div><div class="micro" style="margin:4px 2px">حجم سهام = تعداد × قیمت. RSI و میانگین‌ها روزانه‌اند و فقط برای سهام/ETF (نه کریپتو) اعمال می‌شوند.</div>` : '<div class="card empty">چیزی با این فیلترها پیدا نشد.</div>';
     }
   }
   return h;
@@ -1210,6 +1235,7 @@ function scrCard() {
 function scrRead() {
   const f = S.scrn; ['minP', 'maxP', 'minC', 'maxC', 'minM', 'minV'].forEach(k => { const el = document.getElementById('scr_' + k); if (el) f[k] = el.value.trim().replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10); });
   const se = document.getElementById('scr_sector'); if (se) f.sector = se.value;
+  ['rsi', 'ma', 'hi'].forEach(k => { const el = document.getElementById('scr_' + k); if (el) f[k] = el.value; });
 }
 async function scrEnsure() {
   try { if (S.scrn.type === 'crypto') { if (!S.cuni) S.cuni = await (await fetch('universe/crypto.json')).json(); } else await uniLoad(); } catch (e) { toast('بارگذاری فهرست ناموفق بود'); }
@@ -1231,7 +1257,7 @@ document.addEventListener('click', async e => {
   else if (ss) { scrRead(); f.sort = ss.dataset.ss; H.sel(); render(); }
   else if (sp) {
     const [k, v] = sp.dataset.scrp.split(':');
-    const base = { minP: '', maxP: '', minC: '', maxC: '', minM: '', minV: '', sector: '' };
+    const base = { minP: '', maxP: '', minC: '', maxC: '', minM: '', minV: '', sector: '', rsi: '', ma: '', hi: '' };
     if (k === 'b') { const pr = SCR_PRESETS.find(x => x[0] === v)[2]; Object.assign(f, base, { type: 'stock' }, pr); }
     else { const u = f.presets[+v]; if (u) Object.assign(f, base, u.f); }
     f.ran = true; f.open = true; H.sel(); render(); scrEnsure();
