@@ -129,7 +129,7 @@ const S = {
 };
 const LENS = { trend: 'روند', momentum: 'مومنتوم', valuation: 'ارزش‌گذاری', flow: 'جریان پول', sentiment: 'احساسات', macro: 'کلان', risk: 'ریسک', structure: 'ساختار قیمت', classm: 'مدل ویژه بازار' };
 const MKT = { crypto: 'کریپتو', gold: 'فلزات', oil: 'نفت', stock: 'سهام', index: 'سهام', fx: 'ارز', iran: 'ایران', macro: 'کلان' };
-const FILTERS = [['all', 'همه'], ['stock', 'سهام'], ['crypto', 'کریپتو'], ['gold', 'طلا'], ['oil', 'نفت'], ['fx', 'ارز و اوراق'], ['iran', 'ایران']];
+const FILTERS = [['all', 'همه'], ['stock', 'سهام'], ['crypto', 'کریپتو'], ['gold', 'فلزات'], ['oil', 'نفت'], ['fx', 'ارز و اوراق'], ['iran', 'ایران']];
 const PAL = ['#9945FF', '#14F195', '#E8B54A', '#5AA9FF', '#FF5C7A', '#B98CFF', '#7FE7C4', '#A6A1B8'];
 const monthKey = () => new Date().toISOString().slice(0, 7).replace('-', '');
 
@@ -358,6 +358,8 @@ function viewToday() {
   const fcard = (t, v, l, p) => `<div class="card fng"><div class="lbl" style="align-self:stretch;text-align:right">${t}</div>${fngSVG(v)}<div class="v num ${fngCls(v)}">${isNum(v) ? fa(v) : '—'}</div><div class="l ${fngCls(v)}">${isNum(v) ? esc(l || '') : 'ناموجود'}</div><div class="micro">${isNum(p) ? 'دیروز ' + fa(p) : '&nbsp;'}</div></div>`;
   h += sec('ترس و طمع', '<span class="dim">کم = ترس</span>') + `<div class="grid2">${fcard('کریپتو', f.crypto, f.crypto_label, f.crypto_prev)}${fcard('سهام آمریکا', f.stocks, f.stocks_label, f.stocks_prev)}</div>`;
   h += sec('بازارهای کلیدی', provPill()) + `<div class="grid2">${['BTC', 'GOLD', 'BRENT', 'SPX'].map(mcard).join('')}</div>`;
+  const mets = Object.keys(d.assets || {}).filter(k => d.assets[k].market === 'gold');
+  if (mets.length > 2) h += sec('فلزات', '<span class="dim">طلا، نقره، مس، پلاتین، پالادیوم، آلومینیوم، روی</span>') + `<div class="grid2">${mets.map(mcard).join('')}</div>`;
   const ir = d.iran;
   const iv = (k, v, c, u = 'تومان') => `<div><div class="k">${k}</div><div class="v num">${toman(v)} <span class="u">${isNum(v) ? u : ''}</span></div><div>${pct(c)}</div></div>`;
   h += sec('بازار ایران', ir ? age(ir.asof, 60) : '');

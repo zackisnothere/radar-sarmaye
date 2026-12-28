@@ -6,6 +6,12 @@ assets:
   SOL:   {name: "سولانا",    type: crypto, id: solana, hist: "SOL-USD",   chart: "BINANCE:SOLUSDT"}
   GOLD:  {name: "طلا (اونس)", type: yahoo, id: "GC=F",   chart: "TVC:GOLD"}
   SILVER: {name: "نقره",     type: yahoo,  id: "SI=F",   chart: "TVC:SILVER"}
+  COPPER: {name: "مس", type: yahoo, id: "HG=F", chart: "COMEX:HG1!"}
+  PLATINUM: {name: "پلاتین", type: yahoo, id: "PL=F", chart: "NYMEX:PL1!"}
+  PALLADIUM: {name: "پالادیوم", type: yahoo, id: "PA=F", chart: "NYMEX:PA1!"}
+  ALUMINUM: {name: "آلومینیوم", type: yahoo, id: "ALI=F", chart: "COMEX:ALI1!"}
+  ZINC:  {name: "روی", type: yahoo, id: "ZN=F", chart: "COMEX:ZN1!"}
+  BASEMET: {name: "سبد فلزات پایه (DBB؛ نماینده نیکل/سرب/قلع)", type: yahoo, id: "DBB", chart: "AMEX:DBB"}
   BRENT: {name: "نفت برنت",  type: yahoo,  id: "BZ=F",   chart: "TVC:UKOIL"}
   WTI:   {name: "نفت WTI",   type: yahoo,  id: "CL=F",   chart: "TVC:USOIL"}
   SPX:   {name: "S&P 500",   type: yahoo,  id: "^GSPC",  chart: "SP:SPX"}

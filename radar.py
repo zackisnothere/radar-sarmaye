@@ -424,7 +424,7 @@ MARKET_OF = {"crypto": "crypto"}
 def market_of(sym, a):
     if a["type"] == "crypto":
         return "crypto"
-    return {"GOLD": "gold", "SILVER": "gold", "BRENT": "oil", "WTI": "oil", "DXY": "fx", "US10Y": "fx"}.get(sym, "index")
+    return {"GOLD": "gold", "SILVER": "gold", "COPPER": "gold", "PLATINUM": "gold", "PALLADIUM": "gold", "ALUMINUM": "gold", "ZINC": "gold", "BASEMET": "gold", "BRENT": "oil", "WTI": "oil", "DXY": "fx", "US10Y": "fx"}.get(sym, "index")
 
 
 def jalali(d):
