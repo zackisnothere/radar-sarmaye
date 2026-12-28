@@ -405,6 +405,7 @@ function viewRadar() {
   keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
   h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${uniResCard()}${tkResCard()}`;
+  h += scrCard();
   h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -1104,6 +1105,94 @@ async function act(name, el) {
     }
   }
 }
+
+/* C6: اسکرینر جهانی روی universe سهام/ETF و ارز دیجیتال (سمت کلاینت) + پریست‌های ذخیره‌شده */
+S.scrn = S.scrn || { open: false, type: 'stock', minP: '', maxP: '', minC: '', maxC: '', minM: '', minV: '', sector: '', sort: 'mcap', n: 25, presets: null };
+const SCR_PRESETS = [
+  ['gainers', 'بیشترین رشد امروز', { minM: 1, minC: 3, sort: 'chg' }],
+  ['losers', 'بیشترین افت امروز', { minM: 1, maxC: -3, sort: 'chgUp' }],
+  ['liquid', 'پرمعامله‌ها', { minM: 10, sort: 'vol' }],
+  ['cheap', 'سهام زیر ۵ دلار (ارزش >۳۰۰M)', { maxP: 5, minM: 0.3, sort: 'mcap' }]
+];
+function scrRun() {
+  const f = S.scrn, num = v => (v === '' || v == null || isNaN(+v)) ? null : +v;
+  const isC = f.type === 'crypto';
+  const rows = isC ? (S.cuni ? S.cuni.rows : []) : (S.uni ? S.uni.rows : []);
+  const g = isC ? { p: 2, c: 3, m: 5, v: 6, s: -1 } : { p: 2, c: 3, m: 5, v: 4, s: 6 };
+  const a = { minP: num(f.minP), maxP: num(f.maxP), minC: num(f.minC), maxC: num(f.maxC), minM: num(f.minM), minV: num(f.minV) };
+  let out = rows.filter(r => {
+    const p = r[g.p], c = r[g.c], m = r[g.m], v = r[g.v];
+    if (!isC && f.type !== 'all' && r[8] !== f.type) return false;
+    if (a.minP != null && !(p >= a.minP)) return false;
+    if (a.maxP != null && !(p <= a.maxP)) return false;
+    if (a.minC != null && !(c >= a.minC)) return false;
+    if (a.maxC != null && !(c <= a.maxC)) return false;
+    if (a.minM != null && !(m >= a.minM * 1e9)) return false;
+    if (a.minV != null && !(v >= a.minV * 1e6)) return false;
+    if (!isC && f.sector && r[6] !== f.sector) return false;
+    return true;
+  });
+  const key = { mcap: r => -(r[g.m] || 0), chg: r => -(r[g.c] ?? -999), chgUp: r => (r[g.c] ?? 999), vol: r => -(r[g.v] || 0) }[f.sort] || (r => 0);
+  out.sort((x, y) => key(x) - key(y));
+  return { total: out.length, rows: out.slice(0, f.n), isC };
+}
+function scrMoney(x) { return !isNum(x) ? NA : x >= 1e12 ? faS(Math.round(x / 1e10) / 100) + ' تریلیون$' : x >= 1e9 ? faS(Math.round(x / 1e8) / 10) + ' میلیارد$' : x >= 1e6 ? faS(Math.round(x / 1e5) / 10) + ' میلیون$' : faS(Math.round(x)) + '$'; }
+function scrCard() {
+  const f = S.scrn;
+  if (!f.open) return `<div class="card" style="margin-bottom:10px"><div class="row"><div><b>اسکرینر</b><div class="micro">فیلتر کل بازار سهام/ETF آمریکا و ارزهای دیجیتال</div></div><button class="chip brand" data-scr="open">باز کن</button></div></div>`;
+  const inp = (id, ph, v) => `<input id="scr_${id}" dir="ltr" inputmode="decimal" placeholder="${ph}" value="${esc(v)}" style="width:100%;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:8px 10px;font-size:13px">`;
+  const idx = S.uni ? S.uni.idx : null;
+  const secs = idx ? Object.keys(idx.sectors || {}).sort() : [];
+  const types = [['stock', 'سهام'], ['etf', 'ETF'], ['all', 'سهام+ETF'], ['crypto', 'کریپتو']];
+  const presets = (f.presets || []);
+  let h = `<div class="card" style="margin-bottom:10px"><div class="between"><b>اسکرینر</b><button class="chip" data-scr="close">بستن</button></div>`;
+  h += `<div class="seg" id="scrType" style="margin:8px 0;overflow-x:auto">${types.map(([k, l]) => `<button data-st="${k}" class="${f.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${inp('minP', 'حداقل قیمت $', f.minP)}${inp('maxP', 'حداکثر قیمت $', f.maxP)}${inp('minC', 'حداقل تغییر ٪', f.minC)}${inp('maxC', 'حداکثر تغییر ٪', f.maxC)}${inp('minM', 'حداقل ارزش بازار (میلیارد$)', f.minM)}${inp('minV', 'حداقل حجم (میلیون$/سهم)', f.minV)}</div>`;
+  if (f.type !== 'crypto') h += `<select id="scr_sector" style="margin-top:6px;width:100%;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:8px 10px;font-size:13px"><option value="">همه‌ی بخش‌ها</option>${secs.map(x => `<option value="${esc(x)}" ${f.sector === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  h += `<div class="seg" id="scrSort" style="margin:8px 0">${[['mcap', 'ارزش بازار'], ['chg', 'بیشترین رشد'], ['chgUp', 'بیشترین افت'], ['vol', 'حجم']].map(([k, l]) => `<button data-ss="${k}" class="${f.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  h += `<div class="micro" style="margin-bottom:4px">پریست‌های آماده</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${SCR_PRESETS.map(([k, l]) => `<button class="chip" data-scrp="b:${k}">${l}</button>`).join('')}${presets.map((p, i) => `<button class="chip" data-scrp="u:${i}">★ ${esc(p.name)}</button>`).join('')}</div>`;
+  h += `<div class="row"><button class="chip brand" data-scr="run">اعمال فیلتر</button><button class="chip" data-scr="save">ذخیره‌ی پریست</button>${presets.length ? '<button class="chip" data-scr="delp">حذف آخرین پریست</button>' : ''}</div></div>`;
+  if (f.ran) {
+    const need = f.type === 'crypto' ? S.cuni : S.uni;
+    if (!need) h += '<div class="card"><div class="micro">در حال بارگذاری فهرست…</div></div>';
+    else {
+      const r = scrRun();
+      h += `<div class="between micro" style="margin:0 4px 6px"><span>${faS(r.total)} نتیجه${r.total > r.rows.length ? ' (' + faS(r.rows.length) + ' مورد اول)' : ''}</span><span>قیمت · تغییر</span></div>`;
+      h += r.rows.length ? `<div class="card list">${r.rows.map(x => { const c = x[3]; return `<div class="it" ${r.isC ? `data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}"` : `data-uchart="${esc(x[0])}"`} data-nm="${esc(x[1])}"><div class="main"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc((x[1] || '').slice(0, 28))}</span></div><div class="micro">ارزش ${scrMoney(x[5])} · حجم ${scrMoney(r.isC ? x[6] : x[4] * x[2])}${r.isC ? '' : ' · ' + esc(x[6] || '')}</div></div><div class="end"><span dir="ltr" class="num">$${priceH(x[2])}</span><div class="num ${isNum(c) ? (c >= 0 ? 'up' : 'down') : ''}" dir="ltr">${isNum(c) ? (c >= 0 ? '+' : '') + faS(c) + '٪' : NA}</div></div></div>`; }).join('')}</div><div class="micro" style="margin:4px 2px">حجم سهام = تعداد × قیمت. فیلتر RSI/میانگین متحرک فقط برای ۸۰ نماد بزرگ ممکن است و به‌زودی اضافه می‌شود.</div>` : '<div class="card empty">چیزی با این فیلترها پیدا نشد.</div>';
+    }
+  }
+  return h;
+}
+function scrRead() {
+  const f = S.scrn; ['minP', 'maxP', 'minC', 'maxC', 'minM', 'minV'].forEach(k => { const el = document.getElementById('scr_' + k); if (el) f[k] = el.value.trim().replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10); });
+  const se = document.getElementById('scr_sector'); if (se) f.sector = se.value;
+}
+async function scrEnsure() {
+  try { if (S.scrn.type === 'crypto') { if (!S.cuni) S.cuni = await (await fetch('universe/crypto.json')).json(); } else await uniLoad(); } catch (e) { toast('بارگذاری فهرست ناموفق بود'); }
+  render();
+}
+document.addEventListener('click', async e => {
+  const t = e.target, f = S.scrn;
+  const b = t.closest('[data-scr]'), st = t.closest('#scrType button'), ss = t.closest('#scrSort button'), sp = t.closest('[data-scrp]');
+  if (!b && !st && !ss && !sp) return;
+  if (f.presets == null) f.presets = await Store.getJSON('scr_presets', []);
+  if (b) {
+    const k = b.dataset.scr; scrRead();
+    if (k === 'open') { f.open = true; f.presets = await Store.getJSON('scr_presets', []); render(); }
+    else if (k === 'close') { f.open = false; render(); }
+    else if (k === 'run') { f.ran = true; H.sel(); render(); scrEnsure(); }
+    else if (k === 'save') { const nm = (f.type === 'crypto' ? 'کریپتو' : 'سهام') + ' ' + faS((f.presets.length || 0) + 1); f.presets.push({ name: nm, f: Object.assign({}, f, { presets: null, open: false, ran: false }) }); Store.setJSON('scr_presets', f.presets.slice(-8)); f.presets = f.presets.slice(-8); toast('پریست ذخیره شد'); render(); }
+    else if (k === 'delp') { f.presets.pop(); Store.setJSON('scr_presets', f.presets); render(); }
+  } else if (st) { scrRead(); f.type = st.dataset.st; f.sector = f.type === 'crypto' ? '' : f.sector; H.sel(); f.ran && scrEnsure(); render(); }
+  else if (ss) { scrRead(); f.sort = ss.dataset.ss; H.sel(); render(); }
+  else if (sp) {
+    const [k, v] = sp.dataset.scrp.split(':');
+    const base = { minP: '', maxP: '', minC: '', maxC: '', minM: '', minV: '', sector: '' };
+    if (k === 'b') { const pr = SCR_PRESETS.find(x => x[0] === v)[2]; Object.assign(f, base, { type: 'stock' }, pr); }
+    else { const u = f.presets[+v]; if (u) Object.assign(f, base, u.f); }
+    f.ran = true; f.open = true; H.sel(); render(); scrEnsure();
+  }
+});
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
