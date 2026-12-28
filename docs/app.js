@@ -641,6 +641,7 @@ function viewCal() {
   h += qu.length ? `<div class="card list">${qu.map(x => `<div class="it"><div class="main"><div>${esc(x.symbol)}${x.sector ? ` <span class="micro">${esc(x.sector)}${x.sector_value_pct == null ? '' : ' · ارزش در صنعت ' + faS(x.sector_value_pct) + '٪'}</span>` : ''}</div><div class="micro">${Object.entries(QF).map(([k, l]) => `${l} ${x.factors && x.factors[k] && x.factors[k].grade ? esc(x.factors[k].grade) : 'ناموجود'}`).join(' · ')}</div></div><div class="end"><span class="num ${x.total >= 65 ? 'up' : x.total <= 35 ? 'down' : ''}" dir="ltr" style="font-weight:700">${x.grade || 'ناموجود'}</span><div class="micro num">${x.total == null ? 'ناموجود' : faS(x.total) + '/۱۰۰'}</div></div></div>`).join('')}</div><div class="micro" style="margin:4px 2px">هر عامل بر اساس رتبه‌ی صدکی بین همین ۴۰ سهم است، نه معیار مطلق؛ سیگنال است نه توصیه.</div>` : `<div class="card empty">ناموجود</div>`;
   const scr0 = S.data.screener || [];
   const SCR = { oversold: ['فروش‌ِ بیش‌ازحد (RSI زیر ۳۵)', x => x.rsi != null && x.rsi < 35, (p, q) => p.rsi - q.rsi], cheap: ['ارزان (P/E ۰ تا ۱۵)', x => x.pe != null && x.pe > 0 && x.pe < 15, (p, q) => p.pe - q.pe], mom: ['مومنتوم ماهانه', x => x.m1 != null && x.m1 > 8, (p, q) => q.m1 - p.m1], high: ['نزدیک سقف ۵۲ هفته', x => x.pos52 != null && x.pos52 >= 95, (p, q) => q.mcap_b - p.mcap_b], low: ['نزدیک کف ۵۲ هفته', x => x.pos52 != null && x.pos52 <= 10, (p, q) => p.pos52 - q.pos52], div: ['سود نقدی بالا (۳٪+)', x => x.div != null && x.div >= 3, (p, q) => q.div - p.div], day: ['بیشترین رشد امروز', x => x.d1 != null, (p, q) => q.d1 - p.d1] };
+  h += wlSection();
   h += sec('جستجوی سهم', 'بین ۵۰۰ سهم آمریکا');
   h += `<div class="card"><input id="symQ" dir="ltr" placeholder="مثلاً NVDA" autocomplete="off" style="width:100%;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px;text-align:left"><div id="symRes" class="micro" style="margin-top:8px">نماد را بنویس.</div></div>`;
   h += sec('اسکرینر سهام آمریکا (۳۰۰ شرکت بزرگ)', 'TradingView Scanner');
@@ -1018,6 +1019,32 @@ async function uniSearch(q) {
   } catch (e) { S.unires = { q, err: true, list: [] }; }
   render();
 }
+
+/* C7: چند فهرست پایش (CloudStorage) */
+function wlEnsure() { if (!S.wl || !S.wl.lists || !S.wl.lists.length) S.wl = { cur: 'w0', lists: [{ id: 'w0', name: 'فهرست من', syms: [] }] }; if (!S.wl.lists.some(l => l.id === S.wl.cur)) S.wl.cur = S.wl.lists[0].id; return S.wl; }
+function wlSave() { Store.setJSON('watchlists', S.wl); }
+function wlInfo(sym) {
+  const a = S.data && S.data.assets && S.data.assets[sym];
+  if (a && isNum(a.price)) return { name: a.name, price: a.price, chg: a.chg };
+  if (S.uni) { if (!S.uniMap) { S.uniMap = {}; S.uni.rows.forEach(r => { if (!S.uniMap[r[0]]) S.uniMap[r[0]] = r; }); } const r = S.uniMap[sym]; if (r) return { name: r[1], price: r[2], chg: r[3], stock: true }; }
+  if (S.cuni) { const r = S.cuni.rows.find(x => x[0] === sym); if (r) return { name: r[1], price: r[2], chg: r[3], coin: r[8] }; }
+  return null;
+}
+function wlSection() {
+  const W = wlEnsure(), L = W.lists.find(l => l.id === W.cur);
+  if (!S.wlLoading && L.syms.some(x => !(S.data.assets && S.data.assets[x]))) {
+    S.wlLoading = true;
+    Promise.all([uniLoad().catch(() => 0), (S.cuni ? 0 : fetch('universe/crypto.json').then(r => r.json()).then(j => { S.cuni = j; }).catch(() => 0))]).then(() => { S.uniMap = null; render(); });
+  }
+  let h = sec('فهرست‌های پایش', 'در حساب تلگرام خودت ذخیره می‌شود');
+  h += `<div class="seg" id="wlSeg" style="margin-bottom:10px;flex-wrap:wrap">${W.lists.map(l => `<button data-id="${l.id}" class="${l.id === W.cur ? 'on' : ''}">${esc(l.name)} (${fa(l.syms.length)})</button>`).join('')}<button data-id="+">+ فهرست</button></div>`;
+  h += `<div class="card"><div style="display:flex;gap:8px"><input id="wlAdd" dir="ltr" placeholder="نماد، مثلاً NVDA یا SOL" autocomplete="off" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px;text-align:left"><button class="btn small primary" data-act="wl-add">افزودن</button></div>`;
+  if (!L.syms.length) h += `<div class="micro" style="margin-top:8px">فهرست خالی است. نماد سهام آمریکا، ETF، ارز دیجیتال یا هر دارایی رادار را اضافه کن.</div>`;
+  else h += L.syms.map(sym => { const i = wlInfo(sym); return `<div class="row" style="padding:8px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(sym)}</b> <span class="micro">${esc(i ? i.name : '')}</span><div class="micro"><span class="num" dir="ltr">${i && isNum(i.price) ? '$' + faS(i.price) : NA}</span> ${i && isNum(i.chg) ? `<span class="num ${i.chg >= 0 ? 'up' : 'down'}" dir="ltr">${i.chg >= 0 ? '+' : ''}${faS(Math.round(i.chg * 100) / 100)}٪</span>` : ''}</div></div><div class="micro"><a data-act="watch-sym" data-s="${esc(sym)}">ربات</a> · <a data-act="wl-rm" data-s="${esc(sym)}">حذف</a></div></div>`; }).join('');
+  h += `</div>`;
+  if (W.lists.length > 1 || L.syms.length) h += `<div class="micro" style="margin:6px 0 12px"><a data-act="wl-ren">تغییر نام فهرست</a>${W.lists.length > 1 ? ' · <a data-act="wl-del">حذف این فهرست</a>' : ''}</div>`;
+  return h;
+}
 function uniResCard() {
   const r = S.unires; if (!r || r.q !== S.tkq) return '';
   if (r.err) return '<div class="card" style="margin-bottom:10px"><div class="micro">لیست سهام بارگذاری نشد.</div></div>';
@@ -1075,6 +1102,11 @@ async function act(name, el) {
     case 'ck-go': { const s = el.dataset.sym; closeSheet(); setTimeout(() => sheetJournal(s), 340); break; }
     case 'alert-new': sheetAlert(sym); break;
     case 'al-save': { const px = numIn($('#alPx').value); if (!isNum(px) || px <= 0) { toast('قیمت را درست وارد کن'); return; } const d = $('#alDir .on').dataset.s; tgSend(`/add ${$('#alSym').value} ${d} ${px}`); closeSheet(); break; }
+    case 'wl-add': { const v = ($('#wlAdd').value || '').trim().toUpperCase(); if (!/^[A-Z0-9.\-]{1,12}$/.test(v)) { H.note('error'); toast('نماد معتبر نیست'); return; } const L = wlEnsure().lists.find(l => l.id === S.wl.cur); if (L.syms.includes(v)) { toast('قبلاً در فهرست است'); return; } if (L.syms.length >= 60) { toast('حداکثر ۶۰ نماد'); return; } L.syms.push(v); wlSave(); H.note('success'); render(); break; }
+    case 'wl-rm': { const L = wlEnsure().lists.find(l => l.id === S.wl.cur); L.syms = L.syms.filter(x => x !== el.dataset.s); wlSave(); H.imp('light'); render(); break; }
+    case 'wl-new': case 'wl-ren': { const ren = name === 'wl-ren', L = wlEnsure().lists.find(l => l.id === S.wl.cur); openSheet(`<div class="h2">${ren ? 'نام فهرست' : 'فهرست جدید'}</div><div class="field"><input id="wlName" value="${ren ? esc(L.name) : ''}" maxlength="24" placeholder="مثلاً: سهام رشدی"></div><div class="btns" style="margin-top:14px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="wl-name" data-ren="${ren ? 1 : 0}">ذخیره</button></div>`, true); break; }
+    case 'wl-name': { const nm = ($('#wlName').value || '').trim().slice(0, 24); if (!nm) { toast('نام را بنویس'); return; } const W = wlEnsure(); if (el.dataset.ren === '1') W.lists.find(l => l.id === W.cur).name = nm; else { if (W.lists.length >= 8) { toast('حداکثر ۸ فهرست'); return; } const id = 'w' + uid(); W.lists.push({ id, name: nm, syms: [] }); W.cur = id; } wlSave(); closeSheet(); H.note('success'); render(); break; }
+    case 'wl-del': { const W = wlEnsure(); if (W.lists.length < 2) return; W.lists = W.lists.filter(l => l.id !== W.cur); W.cur = W.lists[0].id; wlSave(); H.note('warning'); render(); break; }
     case 'watch-sym': tgSend(`/watch ${el.dataset.s}`); break;
     case 'al-del': tgSend(`/del ${el.dataset.i}`); break;
     case 'journal': S.checks = S.checks || 0; sheetJournal(sym); break;
@@ -1214,6 +1246,7 @@ document.addEventListener('click', e => {
   }
   if (t.closest('[data-tvopen]')) { openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(t.closest('[data-tvopen]').dataset.tvopen.replace(':', '-')) + '/'); return; }
   const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
+  const wk = t.closest('#wlSeg button'); if (wk) { H.sel(); if (wk.dataset.id === '+') act('wl-new', wk); else { wlEnsure().cur = wk.dataset.id; wlSave(); render(); } return; }
   const sk = t.closest('#scrSeg button'); if (sk) { S.scr = sk.dataset.k; H.sel(); render(); return; }
   const k = t.closest('#calSeg button'); if (k) { if (S.calFilter !== k.dataset.k) { S.calFilter = k.dataset.k; H.sel(); render(); } return; }
   const r = t.closest('#rangeSeg button'); if (r) { const v = +r.dataset.r; if (S.range !== v) { S.range = v; H.sel(); $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b === r)); $('#hubChart').innerHTML = chartHTML(S.data.assets[S.hub]); } return; }
@@ -1273,7 +1306,7 @@ async function boot() {
   // user data (CloudStorage)
   if (!inTG && hash.demo === '1') seedDemo();
   const [ho, jo, pa, ra, rv] = await Promise.all([Store.getJSON('holdings', []), Store.getJSON('journal', []), Store.getJSON('paper', null), Store.get('toman_rate'), Store.get('review_' + monthKey())]);
-  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.review = rv || '';
+  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.review = rv || ''; S.wl = await Store.getJSON('watchlists', null);
   await refresh(false);
   if (!S.data) $(`#view-${S.tab}`).innerHTML = `<div class="card empty" style="margin-top:30px">داده‌ای دریافت نشد. اتصال اینترنت را بررسی کن و صفحه را پایین بکش.</div>`;
   render(); markSeen();
