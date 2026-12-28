@@ -1004,16 +1004,23 @@ async function uniSearch(q) {
   try {
     const { rows } = await uniLoad(), Q = q.toUpperCase(), ql = q.toLowerCase();
     const ex = rows.filter(r => r[0] === Q), pre = rows.filter(r => r[0] !== Q && r[0].startsWith(Q)), nm = rows.filter(r => !r[0].startsWith(Q) && (r[1] || '').toLowerCase().includes(ql));
-    S.unires = { q, list: ex.concat(pre, nm).slice(0, 12) };
+    S.unires = { q, list: ex.concat(pre, nm).slice(0, 12), coins: [] };
+    try {
+      if (!S.cuni) S.cuni = await (await fetch('universe/crypto.json')).json();
+      const cr = S.cuni.rows, cex = cr.filter(r => r[0] === Q), cpre = cr.filter(r => r[0] !== Q && r[0].startsWith(Q)), cnm = cr.filter(r => !r[0].startsWith(Q) && (r[1] || '').toLowerCase().includes(ql));
+      S.unires.coins = cex.concat(cpre, cnm).slice(0, 8);
+    } catch (e) {}
   } catch (e) { S.unires = { q, err: true, list: [] }; }
   render();
 }
 function uniResCard() {
   const r = S.unires; if (!r || r.q !== S.tkq) return '';
   if (r.err) return '<div class="card" style="margin-bottom:10px"><div class="micro">لیست سهام بارگذاری نشد.</div></div>';
-  if (!r.list.length) return '';
+  const cc = (r.coins || []).map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">رتبه ${isNum(x[7]) ? nfmt(x[7], 0) : NA} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA} · ۷ روز ${pct(x[4])}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div></div></div>`).join('');
+  const ccard = cc ? `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">ارزهای دیجیتال (برترین‌ها بر حسب ارزش بازار)</div>${cc}</div>` : '';
+  if (!r.list.length) return ccard;
   const rows = r.list.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">${esc(x[6] || x[8] || '')} · ${esc(x[7] || '')} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip" data-tvopen="${esc(x[7] + ':' + x[0])}">چارت</button></div></div>`).join('');
-  return `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">سهام و ETF آمریکا (${S.uni ? nfmt(S.uni.idx.count, 0) : ''} نماد)</div>${rows}</div>`;
+  return `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">سهام و ETF آمریکا (${S.uni ? nfmt(S.uni.idx.count, 0) : ''} نماد)</div>${rows}</div>` + ccard;
 }
 async function cgLookup(q) {
   try {
