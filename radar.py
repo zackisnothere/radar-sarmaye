@@ -284,18 +284,29 @@ def handle_commands(state, prices):
             if 0 <= i < len(alerts):
                 alerts.pop(i)
                 send("🗑 حذف شد.")
-        elif cmd == "/watch" and len(parts) == 2:
-            s = parts[1].upper()
+        elif cmd == "/watch" and len(parts) >= 2:
             w = state.setdefault("watch", [])
-            if not re.fullmatch(r"[A-Z]{1,5}([.-][A-Z])?", s):
-                send("نماد نامعتبر. مثال: /watch NET")
-            elif s in w:
-                send("از قبل در لیست پایش هست.")
-            elif len(w) >= 20:
-                send("سقف ۲۰ نماد پر شده؛ با /unwatch یکی رو حذف کن.")
+            added, skipped = [], []
+            for raw in parts[1:21]:
+                s = raw.upper().strip(",")
+                if not re.fullmatch(r"[A-Z]{1,5}([.-][A-Z])?", s):
+                    skipped.append(s)
+                    continue
+                s = s.replace(".", "-")
+                if s in w:
+                    continue
+                if len(w) >= 20:
+                    skipped.append(s)
+                    continue
+                w.append(s)
+                added.append(s)
+            if added:
+                send("✅ به لیست پایش اضافه شد: " + "، ".join(added) + "؛ تکنیکالشان در به‌روزرسانی بعدی تو تب تقویم میاد."
+                     + (("\n⚠️ نشد (نامعتبر/سقف ۲۰): " + "، ".join(skipped)) if skipped else ""))
+            elif skipped:
+                send("نماد نامعتبر یا سقف ۲۰ نماد پر است: " + "، ".join(skipped) + "\nمثال: /watch NET")
             else:
-                w.append(s.replace(".", "-"))
-                send(f"✅ {s} به لیست پایش اضافه شد؛ در به‌روزرسانی بعدی تکنیکالش تو تب تقویم میاد.")
+                send("همه از قبل در لیست پایش هستند.")
         elif cmd == "/unwatch" and len(parts) == 2:
             w = state.setdefault("watch", [])
             s = parts[1].upper().replace(".", "-")
