@@ -318,3 +318,10 @@ a{color:inherit;text-decoration:none}
 body.low *{animation:none!important;backdrop-filter:none!important}
 body.low .sweep.go{opacity:.4}
 #psCap,#psRisk{background:var(--bg2,#14141c);border:1px solid var(--line,#2a2a3a);border-radius:10px;padding:10px;width:100%;box-sizing:border-box}
+
+/* نمودار حرفه‌ای */
+.pc-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none;direction:rtl}
+.pc-bar::-webkit-scrollbar{display:none}
+.pc-b{flex:none;font:600 11px Vazirmatn,sans-serif;color:var(--t2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:5px 10px}
+.pc-b.on{color:#fff;background:rgba(153,69,255,.28);border-color:rgba(153,69,255,.7)}
+.pc-main{direction:ltr;margin-top:6px}.pc-sub{direction:ltr;margin-top:4px;border-top:1px solid rgba(255,255,255,.06)}

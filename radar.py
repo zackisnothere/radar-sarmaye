@@ -458,6 +458,14 @@ def analysis(state, prices):
     for s, a in CFG["assets"].items():
         hist[s] = engine.hist_yahoo(a.get("hist", a["id"]))
         time.sleep(0.2)
+    try:
+        od = os.path.join("docs", "ohlc"); os.makedirs(od, exist_ok=True)
+        for s_, a_ in CFG["assets"].items():
+            rows = engine.OHLC.get(a_.get("hist", a_["id"]))
+            if rows and len(rows) > 30:
+                json.dump(rows[-500:], open(os.path.join(od, s_ + ".json"), "w"), separators=(",", ":"))
+    except Exception as e:
+        print("ohlc write", e)
     fng, _ = get_fng()
     v = engine.vix()
     dxy, tnx = hist.get("DXY", []), hist.get("US10Y", [])

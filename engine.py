@@ -58,11 +58,24 @@ def vol(xs, n=20):
 
 
 # ---------- تاریخچه ----------
+OHLC = {}  # نماد → کندل‌های روزانه [t,o,h,l,c,v] برای نمودار
+
+
 def hist_yahoo(sym, rng="2y"):
     try:
         r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
                          params={"range": rng, "interval": "1d"}, headers=UA, timeout=25).json()
         res = r["chart"]["result"][0]
+        try:
+            q = res["indicators"]["quote"][0]
+            rows = []
+            for t, o, h, l, c, v in zip(res["timestamp"], q["open"], q["high"], q["low"], q["close"], q.get("volume") or [0] * len(res["timestamp"])):
+                if None in (o, h, l, c):
+                    continue
+                rows.append([int(t), round(o, 4), round(h, 4), round(l, 4), round(c, 4), int(v or 0)])
+            OHLC[sym] = rows
+        except Exception:
+            pass
         return [c for c in res["indicators"]["quote"][0]["close"] if c]
     except Exception as e:
         print("hist yahoo", sym, e)

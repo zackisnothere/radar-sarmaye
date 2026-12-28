@@ -873,6 +873,10 @@ function openHub(sym) {
   if (!S.data || !S.data.assets[sym]) return;
   S.hub = sym; H.imp('light');
   const el = $('#hub'); el.innerHTML = hubHTML(sym); el.hidden = false; el.scrollTop = 0; psCalc();
+  try {
+    const hc = $('#hubChart', el);
+    if (hc && window.ProChart) { const ph = hc.innerHTML; ProChart.mount(hc, sym, { store: Store }).then(ok => { if (ok) { hc.style.height = 'auto'; const rs = $('#rangeSeg', el); if (rs) rs.hidden = true; } else if (ok === false) hc.innerHTML = ph; }).catch(() => { hc.innerHTML = ph; }); }
+  } catch (e) {}
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.classList.add('open');
     const a = S.data.assets[sym];
