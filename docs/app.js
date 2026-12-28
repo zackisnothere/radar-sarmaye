@@ -529,7 +529,7 @@ function viewFolio() {
   } else h += `<div class="card empty">برای دیدن سناریوها، دارایی و نرخ دلار را وارد کن.</div>`;
   // alerts
   { const al = (S.data.alerts || []); h += sec('آلارم‌های قیمت', `${fa(al.length)} فعال`);
-    h += `<div class="card list">${al.length ? al.map((a, i) => `<div class="it"><div class="main"><div>${esc((S.data.assets[a.sym] || {}).name || a.sym)} ${a.dir === 'above' ? 'بالای' : 'زیر'} <span class="num">${priceH(a.level)}</span></div></div><button class="btn small" data-act="al-del" data-i="${i + 1}">حذف</button></div>`).join('') : '<div class="empty">آلارمی نداری.</div>'}</div>`;
+    h += `<div class="card list">${al.length ? al.map((a, i) => `<div class="it"><div class="main"><div>${esc((S.data.assets[a.sym] || {}).name || a.sym)} ${alDesc(a)}</div></div><button class="btn small" data-act="al-del" data-i="${i + 1}">حذف</button></div>`).join('') : '<div class="empty">آلارمی نداری.</div>'}</div>`;
     h += `<div class="btns"><button class="btn primary" data-act="alert-new">آلارم جدید</button></div>`; }
   // journal
   h += sec('ژورنال معاملات', `${fa(S.journal.length)} مورد`);
@@ -956,15 +956,25 @@ function symSearch(q) {
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'symQ') symSearch(e.target.value); });
 function tgSend(text) { const u = `https://t.me/${BOT}?text=${encodeURIComponent(text)}`; H.imp('medium'); if (inTG && ver('6.1')) TG.openTelegramLink(u); else window.open(u, '_blank', 'noopener'); }
+function alDesc(a) {
+  const k = a.kind || 'price', d = a.dir === 'above' ? 'بالای' : a.dir === 'below' ? 'زیر' : '';
+  if (k === 'price') return `${d} <span class="num">${priceH(a.level)}</span>`;
+  if (k === 'pct') return `حرکت ۲۴ساعته ≥ <span class="num">${fa(a.level)}٪</span>`;
+  if (k === 'rsi') return `RSI ${d} <span class="num">${fa(a.level)}</span>`;
+  return `قیمت ${d} میانگین <span class="num">${fa(a.level)}</span> روزه`;
+}
 function sheetAlert(sym) {
   sym = sym || 'BTC'; const a = S.data.assets[sym];
-  openSheet(`<div class="between"><span class="h2">آلارم قیمت جدید</span></div>
-    <div class="field"><div class="toggle" id="alDir"><button class="on b" data-s="above">بالای</button><button data-s="below" class="s">زیر</button></div></div>
-    <div class="f2"><div class="field"><label>دارایی</label><select id="alSym">${assetOpts(sym, () => true)}</select></div><div class="field"><label>قیمت (دلار)</label><input id="alPx" class="ltr num" inputmode="decimal" value="${a && isNum(a.price) ? a.price : ''}"></div></div>
-    <div class="micro">با «ارسال به ربات» دستور آماده در چت باز می‌شود؛ فقط دکمه‌ی ارسال را بزن. آلارم در به‌روزرسانی بعدی اینجا دیده می‌شود.</div>
+  openSheet(`<div class="between"><span class="h2">آلارم جدید</span></div>
+    <div class="field"><label>نوع آلارم</label><select id="alKind"><option value="price">قیمت</option><option value="pct">حرکت ۲۴ساعته (٪)</option><option value="rsi">RSI</option><option value="ma">عبور از میانگین متحرک</option></select></div>
+    <div class="field" id="alDirW"><div class="toggle" id="alDir"><button class="on b" data-s="above">بالای</button><button data-s="below" class="s">زیر</button></div></div>
+    <div class="f2"><div class="field"><label>نماد (هر سهام/ETF آمریکا)</label><input id="alSym" class="ltr" value="${esc(sym)}" maxlength="15" autocapitalize="characters"></div><div class="field"><label id="alLbl">قیمت (دلار)</label><input id="alPx" class="ltr num" inputmode="decimal" value="${a && isNum(a.price) ? a.price : ''}"></div></div>
+    <div class="micro" id="alHint">دستور آماده در چت ربات باز می‌شود؛ فقط ارسال را بزن. بررسی هر ۱۰ دقیقه است. ارز دیجیتال خارج از فهرست: مثل PEPE-USD.</div>
     <div class="btns" style="margin-top:14px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="al-save">ارسال به ربات</button></div>`, true);
   $('#alDir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#alDir button').forEach(x => x.classList.toggle('on', x === b)); H.sel(); });
-  $('#alSym').addEventListener('change', () => { const x = S.data.assets[$('#alSym').value]; if (x && isNum(x.price)) $('#alPx').value = x.price; });
+  const kindUpd = () => { const k = $('#alKind').value; $('#alDirW').style.display = k === 'pct' ? 'none' : ''; $('#alLbl').textContent = k === 'price' ? 'قیمت (دلار)' : k === 'pct' ? 'درصد' : k === 'rsi' ? 'سطح RSI' : 'دوره (۲۰/۵۰/۲۰۰)'; $('#alPx').value = k === 'price' ? ((S.data.assets[$('#alSym').value.toUpperCase()] || {}).price ?? '') : k === 'pct' ? 8 : k === 'rsi' ? 70 : 50; };
+  $('#alKind').addEventListener('change', kindUpd);
+  $('#alSym').addEventListener('change', () => { if ($('#alKind').value === 'price') kindUpd(); });
 }
 function sheetJournal(sym) {
   sym = sym || 'BTC'; const a = S.data.assets[sym];
@@ -1101,7 +1111,8 @@ async function act(name, el) {
     case 'checklist': H.imp('light'); sheetChecklist(sym); break;
     case 'ck-go': { const s = el.dataset.sym; closeSheet(); setTimeout(() => sheetJournal(s), 340); break; }
     case 'alert-new': sheetAlert(sym); break;
-    case 'al-save': { const px = numIn($('#alPx').value); if (!isNum(px) || px <= 0) { toast('قیمت را درست وارد کن'); return; } const d = $('#alDir .on').dataset.s; tgSend(`/add ${$('#alSym').value} ${d} ${px}`); closeSheet(); break; }
+    case 'al-save': { const px = numIn($('#alPx').value), k = $('#alKind').value, sy = ($('#alSym').value || '').trim().toUpperCase(); if (!/^[A-Z0-9.\-^=]{1,15}$/.test(sy)) { toast('نماد معتبر نیست'); return; } if (!isNum(px) || px <= 0) { toast('عدد را درست وارد کن'); return; } const d = $('#alDir .on').dataset.s;
+      if (k === 'price' && S.data.assets[sy]) tgSend(`/add ${sy} ${d} ${px}`); else tgSend(k === 'pct' ? `/alert ${sy} pct ${px}` : `/alert ${sy} ${k} ${d} ${px}`); closeSheet(); break; }
     case 'wl-add': { const v = ($('#wlAdd').value || '').trim().toUpperCase(); if (!/^[A-Z0-9.\-]{1,12}$/.test(v)) { H.note('error'); toast('نماد معتبر نیست'); return; } const L = wlEnsure().lists.find(l => l.id === S.wl.cur); if (L.syms.includes(v)) { toast('قبلاً در فهرست است'); return; } if (L.syms.length >= 60) { toast('حداکثر ۶۰ نماد'); return; } L.syms.push(v); wlSave(); H.note('success'); render(); break; }
     case 'wl-rm': { const L = wlEnsure().lists.find(l => l.id === S.wl.cur); L.syms = L.syms.filter(x => x !== el.dataset.s); wlSave(); H.imp('light'); render(); break; }
     case 'wl-new': case 'wl-ren': { const ren = name === 'wl-ren', L = wlEnsure().lists.find(l => l.id === S.wl.cur); openSheet(`<div class="h2">${ren ? 'نام فهرست' : 'فهرست جدید'}</div><div class="field"><input id="wlName" value="${ren ? esc(L.name) : ''}" maxlength="24" placeholder="مثلاً: سهام رشدی"></div><div class="btns" style="margin-top:14px"><button class="btn" data-act="sheet-close">انصراف</button><button class="btn primary" data-act="wl-name" data-ren="${ren ? 1 : 0}">ذخیره</button></div>`, true); break; }

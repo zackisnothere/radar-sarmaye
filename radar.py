@@ -212,6 +212,7 @@ HELP = (
     "/p BTC — قیمت یک دارایی\n"
     "/add BTC above 70000 — آلارم بالای قیمت\n"
     "/add GOLD below 3000 — آلارم زیر قیمت\n"
+    "/alert NVDA rsi above 70 — آلارم سفارشی (price/rsi/ma/pct) روی هر سهام یا ارز\n"
     "/alerts — لیست آلارم‌ها\n"
     "/del 2 — حذف آلارم شماره ۲\n"
     "/watch NET — افزودن یک سهام/ETF آمریکایی به لیست پایش (تکنیکال در تب تقویم)\n"
@@ -259,11 +260,24 @@ def handle_commands(state, prices):
                 send(f"✅ آلارم ثبت شد: {CFG['assets'][s]['name']} {'بالای' if d == 'above' else 'زیر'} {fmt_price(lvl)}")
             else:
                 send("فرمت: /add BTC above 70000")
+        elif cmd == "/alert":
+            from analytics import custom_alerts as ca
+            a = ca.parse(parts, CFG["assets"])
+            if not a:
+                send("فرمت‌ها:\n/alert NVDA price above 250\n/alert NVDA rsi above 70\n/alert AAPL ma below 50 (۲۰/۵۰/۲۰۰)\n/alert BTC pct 8")
+            elif len(alerts) >= 40:
+                send("سقف ۴۰ آلارم پر است؛ با /del یکی را حذف کن.")
+            else:
+                a["id"] = int(datetime.now().timestamp())
+                alerts.append(a)
+                send(f"✅ آلارم ثبت شد: {a['sym']} — {ca.describe(a)}")
         elif cmd == "/alerts":
             if not alerts:
                 send("هیچ آلارمی نداری. با /add بساز.")
             else:
-                send("\n".join(f"{fa(i+1)}. {CFG['assets'][a['sym']]['name']} {'بالای' if a['dir']=='above' else 'زیر'} {fmt_price(a['level'])}"
+                from analytics import custom_alerts as ca
+                send("\n".join(f"{fa(i+1)}. {CFG['assets'].get(a['sym'], {}).get('name', a['sym'])} — "
+                               + (f"{'بالای' if a['dir']=='above' else 'زیر'} {fmt_price(a['level'])}" if a.get('kind', 'price') == 'price' and a['sym'] in CFG['assets'] else ca.describe(a))
                                for i, a in enumerate(alerts)))
         elif cmd == "/del" and len(parts) == 2 and parts[1].isdigit():
             i = int(parts[1]) - 1
@@ -302,18 +316,35 @@ def handle_commands(state, prices):
 
 # ---------------- آلارم‌ها ----------------
 def check_alerts(state, prices):
+    from analytics import custom_alerts as ca
     alerts = state.setdefault("alerts", [])
     keep = []
+    cache = {}
     for a in alerts:
-        p = prices.get(a["sym"], {}).get("price")
+        kind = a.get("kind", "price")
+        known = a["sym"] in CFG["assets"]
+        p = prices.get(a["sym"], {}).get("price") if known else None
+        chg = prices.get(a["sym"], {}).get("chg") if known else None
+        closes = None
+        if kind in ("rsi", "ma") or not known:
+            if a["sym"] not in cache:
+                cache[a["sym"]] = ca.fetch(a["sym"]) if len(cache) < 15 else None
+            f = cache[a["sym"]]
+            if f:
+                closes = f["closes"]
+                if p is None:
+                    p, chg = f["price"], f["chg"]
         if p is None:
             keep.append(a)
             continue
-        hit = (a["dir"] == "above" and p >= a["level"]) or (a["dir"] == "below" and p <= a["level"])
-        if hit:
-            name = CFG["assets"][a["sym"]]["name"]
-            notify(f"🔔 <b>آلارم قیمت — {name}</b>\nقیمت {fmt_price(p)} دلار شد و از سطح "
-                 f"{fmt_price(a['level'])} {'بالا رفت' if a['dir']=='above' else 'پایین اومد'}.", chart_btn(a["sym"]), big=True)
+        if ca.evaluate(a, closes, p, chg):
+            name = CFG["assets"][a["sym"]]["name"] if known else a["sym"]
+            if kind == "price":
+                body = (f"قیمت {fmt_price(p)} دلار شد و از سطح {fmt_price(a['level'])} "
+                        f"{'بالا رفت' if a['dir']=='above' else 'پایین اومد'}.")
+            else:
+                body = f"شرط «{ca.describe(a)}» برقرار شد (قیمت {fmt_price(p)} دلار)."
+            notify(f"🔔 <b>آلارم — {name}</b>\n{body}", chart_btn(a["sym"]) if known else None, big=True)
         else:
             keep.append(a)
     state["alerts"] = keep
