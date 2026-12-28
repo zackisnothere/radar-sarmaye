@@ -22,9 +22,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ github.event.schedule }}" = "30 4 * * *" ]; then python radar.py digest; else python radar.py check; fi
+      - name: universe (daily)
+        if: github.event.schedule == '30 4 * * *' || github.event_name == 'workflow_dispatch'
+        run: python sources/universe.py || echo "universe failed"
       - name: save state
         run: |
           git config user.name radar-bot
           git config user.email radar-bot@users.noreply.github.com
-          git add -A state.json docs/data.json
+          git add -A state.json docs/data.json docs/universe
           git diff --cached --quiet || (git commit -m "update data [skip ci]" && (git push || (git pull --rebase -X theirs && git push)))

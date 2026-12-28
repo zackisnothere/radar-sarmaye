@@ -402,7 +402,7 @@ function viewRadar() {
   ks = ks.sort((x, y) => SORT[S.sortBy](x) - SORT[S.sortBy](y));
   keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
-  h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${tkResCard()}`;
+  h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${uniResCard()}${tkResCard()}`;
   h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -990,6 +990,29 @@ function sheetBackup() {
 
 /* ---------------- actions ---------------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/* C2: universe سهام و ETF آمریکا (docs/universe/*.json، بارگذاری بر حسب نیاز) */
+async function uniLoad() {
+  if (S.uni) return S.uni;
+  const idx = await (await fetch('universe/index.json')).json(), rows = [];
+  const pages = await Promise.all(Array.from({ length: idx.pages }, (_, i) => fetch('universe/p' + i + '.json').then(r => r.json())));
+  pages.forEach(p => p.forEach(r => rows.push(r)));
+  S.uni = { idx, rows }; return S.uni;
+}
+async function uniSearch(q) {
+  try {
+    const { rows } = await uniLoad(), Q = q.toUpperCase(), ql = q.toLowerCase();
+    const ex = rows.filter(r => r[0] === Q), pre = rows.filter(r => r[0] !== Q && r[0].startsWith(Q)), nm = rows.filter(r => !r[0].startsWith(Q) && (r[1] || '').toLowerCase().includes(ql));
+    S.unires = { q, list: ex.concat(pre, nm).slice(0, 12) };
+  } catch (e) { S.unires = { q, err: true, list: [] }; }
+  render();
+}
+function uniResCard() {
+  const r = S.unires; if (!r || r.q !== S.tkq) return '';
+  if (r.err) return '<div class="card" style="margin-bottom:10px"><div class="micro">لیست سهام بارگذاری نشد.</div></div>';
+  if (!r.list.length) return '';
+  const rows = r.list.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">${esc(x[6] || x[8] || '')} · ${esc(x[7] || '')} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip" data-tvopen="${esc(x[7] + ':' + x[0])}">چارت</button></div></div>`).join('');
+  return `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">سهام و ETF آمریکا (${S.uni ? nfmt(S.uni.idx.count, 0) : ''} نماد)</div>${rows}</div>`;
+}
 async function cgLookup(q) {
   try {
     const sr = await (await fetch('https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(q))).json();
@@ -1079,7 +1102,7 @@ document.addEventListener('click', e => {
   const hb = t.closest('[data-hub]'); if (hb) return openHub(hb.dataset.hub);
   const pb = t.closest('#presetSeg button'); if (pb) { S.preset = pb.dataset.p; H.sel(); render(); return; }
   const sb = t.closest('#sortSeg button'); if (sb) { S.sortBy = sb.dataset.s; H.sel(); render(); return; }
-  if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (!q) return; S.tkres = { loading: true }; render(); cgLookup(q); return; }
+  if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (!q) return; S.tkres = { loading: true }; render(); uniSearch(q); cgLookup(q); return; }
   if (t.closest('[data-tvopen]')) { openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(t.closest('[data-tvopen]').dataset.tvopen.replace(':', '-')) + '/'); return; }
   const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
   const sk = t.closest('#scrSeg button'); if (sk) { S.scr = sk.dataset.k; H.sel(); render(); return; }

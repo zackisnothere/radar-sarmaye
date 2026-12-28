@@ -1,0 +1,58 @@
+"""C2: full US stock/ETF universe snapshot via TradingView public scanner (free, no key).
+Writes docs/universe/index.json + docs/universe/p0..pN.json (compact row arrays, sorted by mcap)."""
+import json, os, time, requests
+URL = "https://scanner.tradingview.com/america/scan"
+COLS = ["name", "description", "close", "change", "volume", "market_cap_basic", "sector", "exchange", "type"]
+PAGE = 2500
+EXCH = ["NASDAQ", "NYSE", "AMEX", "NYSE ARCA", "CBOE"]
+
+def _r(x, n=4):
+    return None if x is None else round(x, n)
+
+def fetch(max_rows=30000):
+    rows, start, step = [], 0, 1000
+    while start < max_rows:
+        body = {"filter": [{"left": "type", "operation": "in_range", "right": ["stock", "fund", "dr"]},
+                           {"left": "exchange", "operation": "in_range", "right": EXCH}],
+                "columns": COLS, "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"},
+                "range": [start, start + step]}
+        for att in range(3):
+            try:
+                r = requests.post(URL, json=body, timeout=40)
+                r.raise_for_status(); d = r.json(); break
+            except Exception:
+                d = None; time.sleep(2)
+        if not d or not d.get("data"):
+            break
+        for it in d["data"]:
+            v = it["d"]
+            rows.append([v[0], (v[1] or "")[:60], _r(v[2]), _r(v[3], 2), v[4], v[5], v[6], v[7], v[8]])
+        if len(d["data"]) < step:
+            break
+        start += step
+    return rows
+
+def build(outdir="docs/universe"):
+    rows = fetch()
+    if len(rows) < 3000:
+        raise RuntimeError(f"universe too small: {len(rows)}")
+    os.makedirs(outdir, exist_ok=True)
+    for f in os.listdir(outdir):
+        if f.startswith("p") and f.endswith(".json"):
+            os.remove(os.path.join(outdir, f))
+    pages = [rows[i:i + PAGE] for i in range(0, len(rows), PAGE)]
+    for i, p in enumerate(pages):
+        with open(os.path.join(outdir, f"p{i}.json"), "w") as fh:
+            json.dump(p, fh, ensure_ascii=False, separators=(",", ":"))
+    sectors = {}
+    for r in rows:
+        if r[6]:
+            sectors[r[6]] = sectors.get(r[6], 0) + 1
+    idx = {"updated": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(rows), "pages": len(pages),
+           "cols": ["sym", "name", "price", "chg", "vol", "mcap", "sector", "exch", "type"], "sectors": sectors}
+    with open(os.path.join(outdir, "index.json"), "w") as fh:
+        json.dump(idx, fh, ensure_ascii=False, separators=(",", ":"))
+    return idx
+
+if __name__ == "__main__":
+    print(build())
