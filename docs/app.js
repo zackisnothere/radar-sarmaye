@@ -851,7 +851,7 @@ function hubHTML(sym) {
     h += `<div class="links">${dl.map(([n, u]) => `<button data-link="${esc(u)}">${n}</button>`).join('')}</div>`;
   }
   h += `<div class="btns" style="margin-top:18px">${a.chart ? `<button class="btn wide primary" data-link="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.chart)}">باز کردن نمودار در TradingView</button>` : ''}
-    <button class="btn" data-act="holding" data-sym="${sym}">افزودن به سبد</button><button class="btn" data-act="checklist" data-sym="${sym}">ژورنال این معامله</button>
+    <button class="btn wide" data-idea="${sym}" data-nm="${esc(a.name)}" data-dir="${a.market === 'stock' && !/\.json/.test(sym) ? 'ohlc/' : 'ohlc/'}">تحلیل خودکار و ایده‌ی من</button><button class="btn" data-act="holding" data-sym="${sym}">افزودن به سبد</button><button class="btn" data-act="checklist" data-sym="${sym}">ژورنال این معامله</button>
     <button class="btn wide" data-act="paper" data-sym="${sym}">معامله‌ی کاغذی</button></div>`;
   return h + disclaimer();
 }
@@ -1058,10 +1058,10 @@ function wlSection() {
 function uniResCard() {
   const r = S.unires; if (!r || r.q !== S.tkq) return '';
   if (r.err) return '<div class="card" style="margin-bottom:10px"><div class="micro">لیست سهام بارگذاری نشد.</div></div>';
-  const cc = (r.coins || []).map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">رتبه ${isNum(x[7]) ? nfmt(x[7], 0) : NA} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA} · ۷ روز ${pct(x[4])}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip brand" data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}" data-nm="${esc(x[1])}">چارت پیشرفته</button></div></div>`).join('');
+  const cc = (r.coins || []).map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">رتبه ${isNum(x[7]) ? nfmt(x[7], 0) : NA} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA} · ۷ روز ${pct(x[4])}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip brand" data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}" data-nm="${esc(x[1])}">چارت پیشرفته</button> <button class="chip" data-idea="${esc(x[0])}" data-nm="${esc(x[1])}" data-cg="${esc(x[8])}">تحلیل</button></div></div>`).join('');
   const ccard = cc ? `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">ارزهای دیجیتال (برترین‌ها بر حسب ارزش بازار)</div>${cc}</div>` : '';
   if (!r.list.length) return ccard;
-  const rows = r.list.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">${esc(x[6] || x[8] || '')} · ${esc(x[7] || '')} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip brand" data-uchart="${esc(x[0])}" data-nm="${esc(x[1])}">چارت پیشرفته</button> <button class="chip" data-tvopen="${esc(x[7] + ':' + x[0])}">TradingView</button></div></div>`).join('');
+  const rows = r.list.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">${esc(x[6] || x[8] || '')} · ${esc(x[7] || '')} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip brand" data-uchart="${esc(x[0])}" data-nm="${esc(x[1])}">چارت پیشرفته</button> <button class="chip" data-idea="${esc(x[0])}" data-nm="${esc(x[1])}" data-dir="ohlc/u/">تحلیل</button> <button class="chip" data-tvopen="${esc(x[7] + ':' + x[0])}">TradingView</button></div></div>`).join('');
   return `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">سهام و ETF آمریکا (${S.uni ? nfmt(S.uni.idx.count, 0) : ''} نماد)</div>${rows}</div>` + ccard;
 }
 async function cgLookup(q) {
@@ -1095,6 +1095,7 @@ async function act(name, el) {
   const sym = el.dataset.sym || null;
   switch (name) {
     case 'close-hub': closeHub(); break;
+    case 'idea-save': { const t = ($('#ideaTxt').value || '').trim(); const I = S.ideas || {}; if (t) I[sym] = { text: t.slice(0, 600), ts: new Date().toISOString() }; else delete I[sym]; S.ideas = I; Store.setJSON('ideas', I); H.note('success'); toast('ایده ذخیره شد'); closeSheet(); break; }
     case 'sheet-close': closeSheet(); break;
     case 'holding': H.imp('light'); sheetHolding(el.dataset.id, sym); break;
     case 'h-save': {
@@ -1334,3 +1335,76 @@ function seedDemo() {
 }
 boot();
 })();
+
+/* C9: تحلیل خودکار فارسی برای هر نماد + یادداشت/ایده‌ی شخصی (CloudStorage) */
+const IdeaX = {
+  sma(c, n) { return c.length >= n ? c.slice(-n).reduce((a, b) => a + b, 0) / n : null; },
+  rsi(c, n = 14) { if (c.length < n + 1) return null; let g = 0, l = 0; for (let i = c.length - n; i < c.length; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; } return l === 0 ? 100 : 100 - 100 / (1 + g / l); },
+  atr(k, n = 14) { if (k.length < n + 1) return null; let s = 0; for (let i = k.length - n; i < k.length; i++) s += Math.max(k[i][2] - k[i][3], Math.abs(k[i][2] - k[i - 1][4]), Math.abs(k[i][3] - k[i - 1][4])); return s / n; },
+  levels(k, px) {
+    const w = k.slice(-120), piv = [];
+    for (let i = 3; i < w.length - 3; i++) {
+      const hi = w[i][2], lo = w[i][3];
+      if (w.slice(i - 3, i + 4).every(x => x[2] <= hi)) piv.push(hi);
+      if (w.slice(i - 3, i + 4).every(x => x[3] >= lo)) piv.push(lo);
+    }
+    const sup = piv.filter(p => p < px).sort((a, b) => b - a)[0], res = piv.filter(p => p > px).sort((a, b) => a - b)[0];
+    return { sup: isNum(sup) ? sup : null, res: isNum(res) ? res : null };
+  },
+  analyze(k) {
+    const c = k.map(x => x[4]), px = c[c.length - 1], n = c.length;
+    const s20 = this.sma(c, 20), s50 = this.sma(c, 50), s200 = this.sma(c, 200), r = this.rsi(c), at = this.atr(k);
+    const w = c.slice(-252), hi = Math.max(...w), lo = Math.min(...w), pos = hi > lo ? (px - lo) / (hi - lo) : null;
+    const ret = d => n > d ? (px / c[n - 1 - d] - 1) * 100 : null;
+    let tr = 0; if (isNum(s20)) tr += px > s20 ? 1 : -1; if (isNum(s50)) tr += px > s50 ? 1 : -1; if (isNum(s200)) tr += px > s200 ? 1 : -1; if (isNum(s20) && isNum(s50)) tr += s20 > s50 ? 1 : -1;
+    const lv = this.levels(k, px);
+    return { px, s20, s50, s200, r, at, hi, lo, pos, r1m: ret(21), r3m: ret(63), r1y: ret(252), tr, lv, n };
+  },
+  text(sym, A) {
+    const L = [], f = v => faS(+v.toPrecision(v >= 100 ? 5 : 4));
+    const tr = A.tr >= 3 ? 'روند صعودی قوی' : A.tr >= 1 ? 'روند صعودیِ ملایم' : A.tr <= -3 ? 'روند نزولی قوی' : A.tr <= -1 ? 'روند نزولیِ ملایم' : 'روند خنثی/رنج';
+    L.push(`${tr}: قیمت ${isNum(A.s200) ? (A.px > A.s200 ? 'بالای' : 'زیر') + ' میانگین ۲۰۰روزه' : 'با داده‌ی محدود'}${isNum(A.s50) ? ' و ' + (A.px > A.s50 ? 'بالای' : 'زیر') + ' میانگین ۵۰روزه' : ''} است.`);
+    if (isNum(A.r)) L.push(A.r >= 70 ? `RSI برابر ${f(A.r)}؛ منطقه‌ی اشباع خرید — ورود تازه پرریسک‌تر است.` : A.r <= 30 ? `RSI برابر ${f(A.r)}؛ منطقه‌ی اشباع فروش — احتمال برگشت کوتاه‌مدت بیشتر است.` : `RSI برابر ${f(A.r)}؛ در محدوده‌ی عادی.`);
+    if (isNum(A.pos)) L.push(`در ${faS(Math.round(A.pos * 100))}٪ دامنه‌ی یک‌ساله (کف ${f(A.lo)} · سقف ${f(A.hi)}) قرار دارد.`);
+    return L;
+  },
+  async load(sym, o) {
+    let k;
+    if (o.cg) { const a = await (await fetch('https://api.coingecko.com/api/v3/coins/' + encodeURIComponent(o.cg) + '/ohlc?vs_currency=usd&days=365')).json(); k = a.map(x => [x[0] / 1000, x[1], x[2], x[3], x[4], 0]); }
+    else k = await (await fetch((o.dir || 'ohlc/') + encodeURIComponent(sym) + '.json?_=' + Math.floor(Date.now() / 3.6e6))).json();
+    return Array.isArray(k) && k.length > 30 ? k : null;
+  },
+};
+async function ideaOpen(sym, nm, o = {}) {
+  H.imp('light');
+  openSheet(`<div class="sh-t"><b dir="ltr">${esc(sym)}</b> <span class="micro">${esc(nm || '')}</span></div><div id="ideaBody"><div class="micro">در حال تحلیل…</div></div>`, true);
+  let k = null; try { k = await IdeaX.load(sym, o); } catch (e) {}
+  const body = $('#ideaBody'); if (!body) return;
+  const ideas = (await Store.getJSON('ideas', {})) || {}; S.ideas = ideas;
+  const mine = ideas[sym] || { text: '', ts: null };
+  let h = '';
+  if (!k) h += '<div class="card empty">داده‌ی قیمت برای تحلیل این نماد نیست؛ یادداشت شخصی را می‌توانی بنویسی.</div>';
+  else {
+    const A = IdeaX.analyze(k), P = v => isNum(v) ? '$' + priceH(v) : NA, R = v => isNum(v) ? pct(v, 1) : NA;
+    h += `<div class="card"><div class="micro" style="margin-bottom:6px">تحلیل خودکار (قاعده‌محور، از ${faS(A.n)} کندل)</div><ul class="micro">${IdeaX.text(sym, A).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+    h += `<div class="grid2" style="margin-top:8px"><div class="kv"><div class="k">قیمت</div><div class="v num">${P(A.px)}</div></div><div class="kv"><div class="k">بازده ۱ / ۳ / ۱۲ ماه</div><div class="v num" dir="ltr">${R(A.r1m)} · ${R(A.r3m)} · ${R(A.r1y)}</div></div><div class="kv"><div class="k">حمایت نزدیک</div><div class="v down num">${P(A.lv.sup)}</div></div><div class="kv"><div class="k">مقاومت نزدیک</div><div class="v up num">${P(A.lv.res)}</div></div></div>`;
+    const at = A.at, px = A.px;
+    if (isNum(at)) {
+      const up = A.lv.res || px + 2 * at, dn = A.lv.sup || px - 2 * at, stop = px - 1.5 * at;
+      h += `<div class="card" style="margin-top:8px"><div class="micro" style="margin-bottom:4px">سناریوها (بر پایه‌ی ATR؛ نوسان روزانه ≈ ${faS(+(at / px * 100).toFixed(1))}٪)</div><div class="lnotes">
+        <div class="ln"><span class="up">صعودی: عبور از مقاومت</span><span class="num" style="text-align:left">${P(up)}</span></div>
+        <div class="ln"><span class="mut">پایه: ادامه‌ی رنج بین حمایت و مقاومت</span><span class="num" style="text-align:left">${P(dn)} تا ${P(up)}</span></div>
+        <div class="ln"><span class="down">نزولی: شکست حمایت</span><span class="num" style="text-align:left">${P(dn - at)}</span></div>
+        <div class="ln"><span class="mut">حد ضرر نمونه (۱٫۵ ATR)</span><span class="num" style="text-align:left">${P(stop)}</span></div></div></div>`;
+    }
+  }
+  h += `<div class="field" style="margin-top:10px"><label>یادداشت / ایده‌ی من${mine.ts ? ' · ذخیره: ' + esc(jdate(mine.ts.slice(0, 10), { month: 'short', day: 'numeric' })) : ''}</label><textarea id="ideaTxt" maxlength="600" placeholder="چرا این نماد؟ چه چیزی نظرم را عوض می‌کند؟">${esc(mine.text)}</textarea></div>
+    <div class="btns" style="margin-top:10px"><button class="btn" data-act="sheet-close">بستن</button><button class="btn primary" data-act="idea-save" data-sym="${esc(sym)}">ذخیره‌ی ایده</button></div>
+    <div class="micro" style="margin-top:8px">سیگنال‌اند، نه توصیه خرید و فروش.</div>`;
+  body.innerHTML = h;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-idea]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  const d = t.dataset; ideaOpen(d.idea, d.nm, d.cg ? { cg: d.cg } : d.dir ? { dir: d.dir } : {});
+}, true);
