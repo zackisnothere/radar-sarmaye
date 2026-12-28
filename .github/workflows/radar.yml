@@ -27,6 +27,7 @@ jobs:
         run: |
           python sources/universe.py || echo "universe failed"
           python sources/cryptouni.py || echo "crypto universe failed"
+          python sources/ohlcuni.py || echo "ohlc universe failed"
       - name: save state
         run: |
           git config user.name radar-bot

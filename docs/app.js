@@ -1020,10 +1020,10 @@ async function uniSearch(q) {
 function uniResCard() {
   const r = S.unires; if (!r || r.q !== S.tkq) return '';
   if (r.err) return '<div class="card" style="margin-bottom:10px"><div class="micro">لیست سهام بارگذاری نشد.</div></div>';
-  const cc = (r.coins || []).map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">رتبه ${isNum(x[7]) ? nfmt(x[7], 0) : NA} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA} · ۷ روز ${pct(x[4])}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div></div></div>`).join('');
+  const cc = (r.coins || []).map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">رتبه ${isNum(x[7]) ? nfmt(x[7], 0) : NA} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA} · ۷ روز ${pct(x[4])}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip brand" data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}" data-nm="${esc(x[1])}">چارت پیشرفته</button></div></div>`).join('');
   const ccard = cc ? `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">ارزهای دیجیتال (برترین‌ها بر حسب ارزش بازار)</div>${cc}</div>` : '';
   if (!r.list.length) return ccard;
-  const rows = r.list.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">${esc(x[6] || x[8] || '')} · ${esc(x[7] || '')} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip" data-tvopen="${esc(x[7] + ':' + x[0])}">چارت</button></div></div>`).join('');
+  const rows = r.list.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--s3)"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc(x[1])}</span><div class="micro">${esc(x[6] || x[8] || '')} · ${esc(x[7] || '')} · ارزش بازار ${isNum(x[5]) ? '$' + nfmt(x[5] / 1e9, 2) + 'B' : NA}</div></div><div style="text-align:left"><span dir="ltr" class="num">${isNum(x[2]) ? '$' + priceH(x[2]) : NA}</span><div class="micro">${pct(x[3])}</div><button class="chip brand" data-uchart="${esc(x[0])}" data-nm="${esc(x[1])}">چارت پیشرفته</button> <button class="chip" data-tvopen="${esc(x[7] + ':' + x[0])}">TradingView</button></div></div>`).join('');
   return `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:4px">سهام و ETF آمریکا (${S.uni ? nfmt(S.uni.idx.count, 0) : ''} نماد)</div>${rows}</div>` + ccard;
 }
 async function cgLookup(q) {
@@ -1116,6 +1116,13 @@ document.addEventListener('click', e => {
   const pb = t.closest('#presetSeg button'); if (pb) { S.preset = pb.dataset.p; H.sel(); render(); return; }
   const sb = t.closest('#sortSeg button'); if (sb) { S.sortBy = sb.dataset.s; H.sel(); render(); return; }
   if (t.closest('#tkgo')) { const q = ((document.getElementById('tkq') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9.:\-]/g, ''); S.tkq = q; if (!q) return; S.tkres = { loading: true }; render(); uniSearch(q); cgLookup(q); return; }
+  const uc = t.closest('[data-uchart],[data-cgchart]');
+  if (uc) {
+    const isC = !!uc.dataset.cgchart, sy = isC ? uc.dataset.sym : uc.dataset.uchart;
+    openSheet(`<div class="sh-t"><b dir="ltr">${esc(sy)}</b> <span class="micro">${esc(uc.dataset.nm || '')}</span></div><div id="uchart"></div><div class="micro" style="margin-top:8px">${isC ? 'کندل‌های ۲روزه/۴روزه‌ی CoinGecko (حجم ندارد)' : 'کندل روزانه‌ی یک‌ساله؛ برای ۸۰ نماد بزرگ بازار. بقیه: TradingView'}</div><div style="margin-top:8px"><button class="chip" data-tvopen="${esc(isC ? sy + 'USD' : sy)}">TradingView</button></div>`);
+    ProChart.mount($('#uchart'), sy, isC ? { cg: uc.dataset.cgchart, store: Store } : { dir: 'ohlc/u/', store: Store }).then(ok => { if (ok === false) $('#uchart').innerHTML = '<div class="empty">برای این نماد چارت داخلی نیست؛ از دکمه‌ی TradingView ببین.</div>'; });
+    return;
+  }
   if (t.closest('[data-tvopen]')) { openLink('https://www.tradingview.com/symbols/' + encodeURIComponent(t.closest('[data-tvopen]').dataset.tvopen.replace(':', '-')) + '/'); return; }
   const f = t.closest('#radarSeg button'); if (f) { if (S.filter !== f.dataset.f) { S.filter = f.dataset.f; H.sel(); render(); } return; }
   const sk = t.closest('#scrSeg button'); if (sk) { S.scr = sk.dataset.k; H.sel(); render(); return; }

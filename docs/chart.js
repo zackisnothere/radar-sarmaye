@@ -42,7 +42,9 @@
     host.innerHTML = '<div class="empty">در حال بارگذاری نمودار…</div>';
     let rows;
     try {
-      const [r] = await Promise.all([fetch('ohlc/' + encodeURIComponent(sym) + '.json?_=' + Math.floor(Date.now() / 3.6e6)).then(x => { if (!x.ok) throw 0; return x.json(); }), loadLib()]);
+      const src = opts.cg ? fetch('https://api.coingecko.com/api/v3/coins/' + encodeURIComponent(opts.cg) + '/ohlc?vs_currency=usd&days=365').then(x => { if (!x.ok) throw 0; return x.json(); }).then(a => a.map(k => [Math.floor(k[0] / 1000), k[1], k[2], k[3], k[4], 0]))
+        : fetch((opts.dir || 'ohlc/') + encodeURIComponent(sym) + '.json?_=' + Math.floor(Date.now() / 3.6e6)).then(x => { if (!x.ok) throw 0; return x.json(); });
+      const [r] = await Promise.all([src, loadLib()]);
       rows = r;
     } catch (e) { host.innerHTML = '<div class="empty">نمودار حرفه‌ای ناموجود</div>'; return false; }
     const LW = window.LightweightCharts;
