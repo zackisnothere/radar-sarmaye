@@ -405,7 +405,7 @@ function viewRadar() {
   keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
   h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${uniResCard()}${tkResCard()}`;
-  h += scrCard();
+  h += mmapCard(); h += scrCard();
   h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -1205,6 +1205,36 @@ function scrRun() {
   return { total: out.length, rows: out.slice(0, f.n), isC };
 }
 function scrMoney(x) { return !isNum(x) ? NA : x >= 1e12 ? faS(Math.round(x / 1e10) / 100) + ' تریلیون$' : x >= 1e9 ? faS(Math.round(x / 1e8) / 10) + ' میلیارد$' : x >= 1e6 ? faS(Math.round(x / 1e5) / 10) + ' میلیون$' : faS(Math.round(x)) + '$'; }
+S.mmap = S.mmap || { open: false };
+function mmapCard() {
+  const m = S.mmap;
+  const head = `<div class="card" style="margin-bottom:10px">`;
+  if (!m.open) return head + `<div class="row"><div><b>نقشه‌ی بازار آمریکا</b><div class="micro">بخش‌ها بر اساس ارزش بازار، عرض بازار و سقف/کف ۵۲هفته‌ای</div></div><button class="chip brand" data-mm="open">باز کن</button></div></div>`;
+  if (!S.uni) return head + `<div class="between"><b>نقشه‌ی بازار آمریکا</b><button class="chip" data-mm="close">بستن</button></div><div class="micro" style="margin-top:6px">در حال بارگذاری فهرست…</div></div>`;
+  const sec = {}; let up = 0, dn = 0, nh = 0, nl = 0, tot = 0;
+  S.uni.rows.forEach(r => {
+    if (r[8] !== 'stock' || !isNum(r[3]) || !isNum(r[5]) || r[5] < 3e8) return;
+    tot++; if (r[3] > 0) up++; else if (r[3] < 0) dn++;
+    if (isNum(r[12]) && r[2] >= r[12] * 0.98) nh++; if (isNum(r[13]) && r[13] > 0 && r[2] <= r[13] * 1.02) nl++;
+    const k = r[6] || 'نامشخص', o = sec[k] || (sec[k] = { k, w: 0, wc: 0, n: 0, up: 0, best: null, worst: null });
+    o.w += r[5]; o.wc += r[5] * r[3]; o.n++; if (r[3] > 0) o.up++;
+    if (!o.best || r[3] > o.best[3]) o.best = r; if (!o.worst || r[3] < o.worst[3]) o.worst = r;
+  });
+  const arr = Object.values(sec).filter(o => o.w > 0).map(o => Object.assign(o, { c: o.wc / o.w })).sort((a, b) => b.w - a.w);
+  const col = c => { const a = Math.min(Math.abs(c) / 3, 1) * 0.55 + 0.12; return c >= 0 ? `rgba(20,241,149,${a})` : `rgba(255,77,106,${a})`; };
+  let h = head + `<div class="between"><b>نقشه‌ی بازار آمریکا</b><button class="chip" data-mm="close">بستن</button></div>`;
+  h += `<div class="micro" style="margin:6px 0">سهام با ارزش بیش از ۳۰۰ میلیون$: ${faS(tot)} · صعودی ${faS(up)} · نزولی ${faS(dn)} · نزدیک سقف ۵۲هفته ${faS(nh)} · نزدیک کف ۵۲هفته ${faS(nl)}</div>`;
+  h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${arr.map(o => `<div style="background:${col(o.c)};border-radius:12px;padding:8px 10px"><div style="font-size:13px;font-weight:700">${esc(o.k)}</div><div class="num" dir="ltr" style="font-size:15px;font-weight:700">${o.c >= 0 ? '+' : ''}${faS(Math.round(o.c * 100) / 100)}٪</div><div class="micro">${faS(o.up)} از ${faS(o.n)} صعودی</div><div class="micro" dir="ltr">▲ ${esc(o.best[0])} ${faS(o.best[3])}٪ · ▼ ${esc(o.worst[0])} ${faS(o.worst[3])}٪</div></div>`).join('')}</div>`;
+  h += `<div class="micro" style="margin-top:6px">تغییر هر بخش با وزن ارزش بازار؛ سیگنال است نه توصیه.</div></div>`;
+  return h;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-mm]'); if (!b) return;
+  if (b.dataset.mm === 'close') { S.mmap.open = false; render(); return; }
+  S.mmap.open = true; render();
+  try { await uniLoad(); } catch (x) { toast('بارگذاری فهرست ناموفق بود'); }
+  render();
+});
 function scrCard() {
   const f = S.scrn;
   if (!f.open) return `<div class="card" style="margin-bottom:10px"><div class="row"><div><b>اسکرینر</b><div class="micro">فیلتر کل بازار سهام/ETF آمریکا و ارزهای دیجیتال</div></div><button class="chip brand" data-scr="open">باز کن</button></div></div>`;
