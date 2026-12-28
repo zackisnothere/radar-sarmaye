@@ -80,7 +80,7 @@ STATE_REF = {}
 
 
 def notify(text, buttons=None, big=False):
-    """پیام‌ها در «اعلان‌ها»ی اپ ثبت می‌شن؛ فقط تغییرات خیلی بزرگ به تلگرام می‌رن (خواسته مسیح، ۸ آذر ۱۴۰۵)."""
+    """پیام‌ها در «اعلان‌ها»ی اپ ثبت می‌شن؛ هر تغییر شدید (حرکت شدید، سیگنال جدید، تغییر ترس و طمع، آلارم) به تلگرام هم می‌ره (خواسته مسیح، ۷ دی ۱۴۰۵)."""
     st = STATE_REF.get("s")
     if st is not None:
         import re as _re
@@ -331,7 +331,7 @@ def check_alerts(state, prices):
             if sent.get(key) != today:
                 sent[key] = today
                 notify(f"⚡️ <b>حرکت شدید — {CFG['assets'][s]['name']}</b>\n{fmt_price(v['price'])} دلار  {fmt_pct(c)} در ۲۴ ساعت",
-                     chart_btn(s), big=abs(c) >= 2 * lim)
+                     chart_btn(s), big=abs(c) >= lim)
 
     # ترس و طمع
     v, _ = get_fng()
@@ -340,7 +340,7 @@ def check_alerts(state, prices):
         if zone != state.get("fng_zone") and zone != "mid":
             notify(f"🧭 <b>ترس و طمع کریپتو: {fa(v)} ({fng_label(v)})</b>\n"
                  + ("بازار در ترس شدیده؛ تاریخاً گاهی محدوده جمع‌آوری بوده." if zone == "fear"
-                    else "بازار در طمع شدیده؛ ریسک اصلاح بالاتره."))
+                    else "بازار در طمع شدیده؛ ریسک اصلاح بالاتره."), big=True)
         state["fng_zone"] = zone
 
 
@@ -575,7 +575,7 @@ def track_signals(state, an, prices):
             name = CFG["assets"][s]["name"]
             notify(f"🎯 <b>سیگنال جدید — {name}</b>\nامتیاز رادار: {fa(d['score']['value'])} ({lab})، "
                  f"{fa(d['score']['aligned'])} لنز همسو، اطمینان {d['score']['confidence']}\n⚠️ سیگنال‌ه، نه توصیه.", chart_btn(s),
-                   big=lab in ("خرید قوی", "فروش قوی"))
+                   big=True)
         if lab:
             last[s] = lab
     for e in log:
