@@ -496,6 +496,15 @@ function viewFolio() {
       <div class="grid3" style="margin-top:8px"><div class="kv"><div class="k">افت از سقف ثبت‌شده</div><div class="v ${ad >= 5 ? 'down' : ''}">${fa(ad.toFixed(1))}٪</div></div><div class="kv"><div class="k">سقف سبد</div><div class="v">${usd(S.peak)}</div></div></div>
       <div class="micro" style="margin-top:6px">${lv[2]}. آستانه‌ها: ۵٪ احتیاط، ۱۰٪ ترمز، ۱۵٪ توقف. فقط یک قاعده‌ی نظم است، نه توصیه.</div></div>`;
   }
+  // pre-trade discipline gate (method after tradermonty/claude-trading-skills, MIT; reimplemented)
+  { const G = S.gate || (S.gate = {}), items = [['thesis', 'دلیل خرید را در یک جمله نوشته‌ام'], ['stop', 'حد ضرر و محل خروج را قبل از ورود تعیین کرده‌ام'], ['risk', 'ریسک این معامله ≤ ۱ تا ۲٪ کل سبد است'], ['fomo', 'به‌خاطر ترس از جا ماندن (FOMO) یا خبر داغ وارد نمی‌شوم'], ['plan', 'اندازه‌ی پوزیشن را با ماشین‌حساب ریسک حساب کرده‌ام']];
+    const auto = []; if (F.total > 0 && isNum(S.peak)) { const ad = Math.abs((F.total / S.peak - 1) * 100); auto.push([ad < 10, 'افت سبد زیر ۱۰٪ است (قطع‌کننده اجازه می‌دهد)']); }
+    if (big) auto.push([false, 'سبد روی یک دارایی متمرکز است (بیش از ۴۰٪)']); else if (F.rows.length) auto.push([true, 'تمرکز تک‌دارایی زیر ۴۰٪ است']);
+    const done = items.filter(i => G[i[0]]).length, okAuto = auto.every(a => a[0]), pass = done === items.length && okAuto;
+    h += `<div class="card" style="margin-top:10px"><div class="between"><span class="lbl">دروازه‌ی نظم پیش از معامله</span><span class="chip ${pass ? 'up' : 'warn'}">${pass ? 'آماده' : fa(done) + '/' + fa(items.length)}</span></div>
+      ${items.map(i => `<div class="hrow" data-act="gate" data-id="${i[0]}" style="min-height:34px"><span style="font-size:16px">${G[i[0]] ? '☑' : '☐'}</span><div style="flex:1;font-size:13px">${i[1]}</div></div>`).join('')}
+      ${auto.map(a => `<div class="micro" style="line-height:24px"><span class="${a[0] ? 'up' : 'down'}">${a[0] ? '✓' : '✗'}</span> ${a[1]}</div>`).join('')}
+      <div class="micro" style="margin-top:6px">${pass ? 'همه‌ی شروط برقرار است؛ تصمیم نهایی با خودت.' : 'تا همه‌ی موارد تیک نخورده، معامله‌ی جدید نکن.'} فقط ابزار نظم است، نه توصیه.</div></div>`; }
   h += sec('دارایی‌ها', '<a data-act="holding">+ افزودن</a>');
   h += F.rows.length ? `<div class="card">${F.rows.map(r => `<div class="hrow" data-act="holding" data-id="${r.id}">
       <div class="glyph">${esc(r.sym.slice(0, 4))}</div>
@@ -1120,6 +1129,7 @@ async function act(name, el) {
     }
     case 'h-del': { const id = $('[data-act="h-save"]').dataset.id; S.holdings = S.holdings.filter(h => h.id !== id); saveFolio(); closeSheet(); H.note('warning'); render(); break; }
     case 'rate': sheetRate(); break;
+    case 'gate': { const id = el.dataset.id; S.gate = S.gate || {}; S.gate[id] = !S.gate[id]; render(); break; }
     case 'rate-mkt': $('#rateIn').value = el.dataset.v; break;
     case 'rate-save': { const v = numIn($('#rateIn').value); if (!isNum(v) || v <= 0) { toast('نرخ معتبر نیست'); return; } S.rate = v; Store.set('toman_rate', String(v)); closeSheet(); H.note('success'); render(); break; }
     case 'checklist': H.imp('light'); sheetChecklist(sym); break;
