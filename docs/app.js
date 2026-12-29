@@ -487,6 +487,15 @@ function viewFolio() {
   if (F.total && F.crypto / F.total > 0.5) warns.push(`بیت‌کوین، اتریوم و سولانا بسیار هم‌بسته‌اند: ${fa(Math.round(F.crypto / F.total * 100))}٪ سبد در کریپتو.`);
   behaviorWarnings().forEach(w => warns.push(w));
   if (warns.length) h += `<div style="margin-top:10px">${warns.map(w => `<div class="warnbox"><span>⚠︎</span><span>${w}</span></div>`).join('')}</div>`;
+  // drawdown circuit breaker (method after tradermonty/claude-trading-skills, MIT; reimplemented)
+  if (F.total > 0) {
+    if (!isNum(S.peak) || F.total > S.peak) { S.peak = F.total; Store.set('peak', String(F.total)); }
+    const dd = (F.total / S.peak - 1) * 100, ad = Math.abs(dd);
+    const lv = ad < 5 ? ['ok', 'عادی', 'اندازه‌ی معاملات طبق برنامه'] : ad < 10 ? ['warn', 'احتیاط', 'اندازه‌ی معاملات جدید را نصف کن'] : ad < 15 ? ['down', 'ترمز', 'فقط کاهش ریسک؛ خرید جدید نکن'] : ['down', 'توقف', 'معامله‌ی جدید نکن؛ سبد و دلیل افت را مرور کن'];
+    h += `<div class="card" style="margin-top:10px"><div class="between"><span class="lbl">قطع‌کننده‌ی افت سبد</span><span class="chip ${lv[0] === 'ok' ? 'up' : lv[0]}">${lv[1]}</span></div>
+      <div class="grid3" style="margin-top:8px"><div class="kv"><div class="k">افت از سقف ثبت‌شده</div><div class="v ${ad >= 5 ? 'down' : ''}">${fa(ad.toFixed(1))}٪</div></div><div class="kv"><div class="k">سقف سبد</div><div class="v">${usd(S.peak)}</div></div></div>
+      <div class="micro" style="margin-top:6px">${lv[2]}. آستانه‌ها: ۵٪ احتیاط، ۱۰٪ ترمز، ۱۵٪ توقف. فقط یک قاعده‌ی نظم است، نه توصیه.</div></div>`;
+  }
   h += sec('دارایی‌ها', '<a data-act="holding">+ افزودن</a>');
   h += F.rows.length ? `<div class="card">${F.rows.map(r => `<div class="hrow" data-act="holding" data-id="${r.id}">
       <div class="glyph">${esc(r.sym.slice(0, 4))}</div>
@@ -1458,7 +1467,7 @@ async function boot() {
   // user data (CloudStorage)
   if (!inTG && hash.demo === '1') seedDemo();
   const [ho, jo, pa, ra, rv] = await Promise.all([Store.getJSON('holdings', []), Store.getJSON('journal', []), Store.getJSON('paper', null), Store.get('toman_rate'), Store.get('review_' + monthKey())]);
-  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.review = rv || ''; S.wl = await Store.getJSON('watchlists', null);
+  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.peak = numIn(await Store.get('peak')); S.review = rv || ''; S.wl = await Store.getJSON('watchlists', null);
   await refresh(false);
   if (!S.data) $(`#view-${S.tab}`).innerHTML = `<div class="card empty" style="margin-top:30px">داده‌ای دریافت نشد. اتصال اینترنت را بررسی کن و صفحه را پایین بکش.</div>`;
   render(); markSeen();
