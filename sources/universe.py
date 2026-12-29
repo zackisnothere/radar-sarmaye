@@ -2,7 +2,7 @@
 Writes docs/universe/index.json + docs/universe/p0..pN.json (compact row arrays, sorted by mcap)."""
 import json, os, time, requests
 URL = "https://scanner.tradingview.com/america/scan"
-COLS = ["name", "description", "close", "change", "volume", "market_cap_basic", "sector", "exchange", "type", "RSI", "SMA50", "SMA200", "price_52_week_high", "price_52_week_low"]
+COLS = ["name", "description", "close", "change", "volume", "market_cap_basic", "sector", "exchange", "type", "RSI", "SMA50", "SMA200", "price_52_week_high", "price_52_week_low", "dividend_yield_recent", "price_earnings_ttm"]
 PAGE = 2500
 EXCH = ["NASDAQ", "NYSE", "AMEX", "NYSE ARCA", "CBOE"]
 
@@ -26,7 +26,7 @@ def fetch(max_rows=30000):
             break
         for it in d["data"]:
             v = it["d"]
-            rows.append([v[0], (v[1] or "")[:60], _r(v[2]), _r(v[3], 2), v[4], v[5], v[6], v[7], v[8], _r(v[9], 1), _r(v[10], 3), _r(v[11], 3), _r(v[12], 3), _r(v[13], 3)])
+            rows.append([v[0], (v[1] or "")[:60], _r(v[2]), _r(v[3], 2), v[4], v[5], v[6], v[7], v[8], _r(v[9], 1), _r(v[10], 3), _r(v[11], 3), _r(v[12], 3), _r(v[13], 3), _r(v[14], 2), _r(v[15], 1)])
         if len(d["data"]) < step:
             break
         start += step
@@ -49,7 +49,7 @@ def build(outdir="docs/universe"):
         if r[6]:
             sectors[r[6]] = sectors.get(r[6], 0) + 1
     idx = {"updated": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(rows), "pages": len(pages),
-           "cols": ["sym", "name", "price", "chg", "vol", "mcap", "sector", "exch", "type", "rsi", "sma50", "sma200", "hi52", "lo52"], "sectors": sectors}
+           "cols": ["sym", "name", "price", "chg", "vol", "mcap", "sector", "exch", "type", "rsi", "sma50", "sma200", "hi52", "lo52", "dy", "pe"], "sectors": sectors}
     with open(os.path.join(outdir, "index.json"), "w") as fh:
         json.dump(idx, fh, ensure_ascii=False, separators=(",", ":"))
     return idx
