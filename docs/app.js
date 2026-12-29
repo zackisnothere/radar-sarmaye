@@ -1493,6 +1493,18 @@ async function ideaOpen(sym, nm, o = {}) {
         <div class="ln"><span class="mut">حد ضرر نمونه (۱٫۵ ATR)</span><span class="num" style="text-align:left">${P(stop)}</span></div></div></div>`;
     }
   }
+  try {
+    if (!o.cg) {
+      const U = await uniLoad(), me = U.rows.find(r => r[0] === sym && r[8] === 'stock');
+      if (me && me[6] && isNum(me[5])) {
+        const peers = U.rows.filter(r => r[8] === 'stock' && r[6] === me[6] && r[0] !== sym && isNum(r[5]) && !/Class [B-C]|Depositary|Preferred|Warrant/i.test(r[1] || '')).sort((a, b) => Math.abs(Math.log(a[5] / me[5])) - Math.abs(Math.log(b[5] / me[5]))).slice(0, 6);
+        if (peers.length) {
+          const row = (r, self) => `<tr${self ? ' style="color:var(--sol-g,#14f195)"' : ''}><td dir="ltr">${esc(r[0])}</td><td class="num">${isNum(r[5]) ? '$' + faS(+(r[5] / 1e9).toFixed(r[5] > 1e10 ? 0 : 1)) + 'B' : NA}</td><td class="num" dir="ltr">${isNum(r[3]) ? pct(r[3], 1) : NA}</td><td class="num">${isNum(r[15]) ? faS(+r[15].toFixed(1)) : NA}</td><td class="num">${isNum(r[14]) ? faS(+r[14].toFixed(1)) + '٪' : NA}</td><td class="num">${isNum(r[9]) ? faS(Math.round(r[9])) : NA}</td></tr>`;
+          h += `<div class="card" style="margin-top:8px"><div class="micro" style="margin-bottom:4px">هم‌صنعت‌ها (${esc(me[6])}؛ نزدیک‌ترین ارزش بازار)</div><div style="overflow-x:auto"><table class="micro" style="width:100%;text-align:center"><tr><th>نماد</th><th>ارزش</th><th>۲۴س</th><th>P/E</th><th>سود</th><th>RSI</th></tr>${row(me, true)}${peers.map(r => row(r)).join('')}</table></div></div>`;
+        }
+      }
+    }
+  } catch (e) {}
   h += `<div class="field" style="margin-top:10px"><label>یادداشت / ایده‌ی من${mine.ts ? ' · ذخیره: ' + esc(jdate(mine.ts.slice(0, 10), { month: 'short', day: 'numeric' })) : ''}</label><textarea id="ideaTxt" maxlength="600" placeholder="چرا این نماد؟ چه چیزی نظرم را عوض می‌کند؟">${esc(mine.text)}</textarea></div>
     <div class="btns" style="margin-top:10px"><button class="btn" data-act="sheet-close">بستن</button><button class="btn primary" data-act="idea-save" data-sym="${esc(sym)}">ذخیره‌ی ایده</button></div>
     <div class="micro" style="margin-top:8px">سیگنال‌اند، نه توصیه خرید و فروش.</div>`;
