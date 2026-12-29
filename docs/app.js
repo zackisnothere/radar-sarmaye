@@ -405,7 +405,7 @@ function viewRadar() {
   keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
   h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${uniResCard()}${tkResCard()}`;
-  h += mmapCard(); h += cmapCard(); h += scrCard();
+  h += mmapCard(); h += topgCard(); h += cmapCard(); h += scrCard();
   h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -1248,6 +1248,43 @@ document.addEventListener('click', async e => {
   if (b.dataset.mm === 'close') { S.mmap.open = false; render(); return; }
   S.mmap.open = true; render();
   try { await uniLoad(); } catch (x) { toast('بارگذاری فهرست ناموفق بود'); }
+  render();
+});
+S.topg = S.topg || { open: false };
+function topgCompute(k) {
+  const c = k.map(x => x[4]), v = k.map(x => x[5]), n = c.length; if (n < 60) return null;
+  let dd = 0; const days = [];
+  for (let i = n - 25; i < n; i++) { if (i < 1) continue; const ch = (c[i] / c[i - 1] - 1) * 100; if (ch <= -0.2 && v[i] > v[i - 1]) { dd++; days.push(ch); } }
+  const sma = L => c.slice(-L).reduce((a, b) => a + b, 0) / Math.min(L, c.length);
+  const hi = Math.max.apply(null, c.slice(-252)), last = c[n - 1];
+  const s50 = sma(50), s200 = n >= 200 ? sma(200) : null;
+  let risk = 0; risk += dd >= 6 ? 2 : dd >= 4 ? 1 : 0; if (last < s50) risk += 1; if (s200 && last < s200) risk += 2; if ((hi - last) / hi * 100 > 8) risk += 1;
+  return { dd, last, hi, s50, s200, off: (hi - last) / hi * 100, risk };
+}
+function topgCard() {
+  const m = S.topg, head = `<div class="card" style="margin-bottom:10px">`;
+  if (!m.open) return head + `<div class="row"><div><b>سنجه‌ی ریسک سقف بازار</b><div class="micro">روزهای توزیع شاخص‌ها (روش IBD) و فاصله از میانگین‌ها</div></div><button class="chip brand" data-tg="open">باز کن</button></div></div>`;
+  let h = head + `<div class="between"><b>سنجه‌ی ریسک سقف بازار</b><button class="chip" data-tg="close">بستن</button></div>`;
+  if (!m.data) return h + `<div class="micro" style="margin-top:6px">در حال بارگذاری…</div></div>`;
+  const NM = { SPX: 'S&P 500', NDX: 'نزدک ۱۰۰' }, LV = ['کم', 'کم', 'متوسط', 'متوسط', 'بالا', 'بالا', 'بسیار بالا', 'بسیار بالا'];
+  Object.keys(m.data).forEach(k => {
+    const r = m.data[k];
+    if (!r) { h += `<div class="row" style="margin-top:8px"><b>${NM[k]}</b><span class="micro">${NA}</span></div>`; return; }
+    h += `<div style="margin-top:10px;border-top:1px solid var(--s3);padding-top:8px"><div class="between"><b>${NM[k]}</b><span class="chip">ریسک سقف: ${LV[Math.min(r.risk, 7)]}</span></div>
+    <div class="micro" style="margin-top:4px">روز توزیع در ۲۵ جلسه: <b class="num">${faS(r.dd)}</b> (۶ یا بیشتر هشدار است) · فاصله از سقف ۱ساله: ${faS(Math.round(r.off * 10) / 10)}٪</div>
+    <div class="micro">قیمت ${r.last >= r.s50 ? 'بالای' : 'زیر'} میانگین ۵۰روزه · ${r.s200 == null ? 'میانگین ۲۰۰روزه ' + NA : 'قیمت ' + (r.last >= r.s200 ? 'بالای' : 'زیر') + ' میانگین ۲۰۰روزه'}</div></div>`;
+  });
+  return h + `<div class="micro" style="margin-top:8px">روز توزیع: افت حداقل ۰٫۲٪ با حجم بیشتر از روز قبل. سیگنال است نه توصیه.</div></div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-tg]'); if (!b) return;
+  if (b.dataset.tg === 'close') { S.topg.open = false; render(); return; }
+  S.topg.open = true; render();
+  if (!S.topg.data) {
+    const d = {};
+    for (const k of ['SPX', 'NDX']) { try { d[k] = topgCompute(await (await fetch('ohlc/' + k + '.json?_=' + Math.floor(Date.now() / 3.6e6))).json()); } catch (x) { d[k] = null; } }
+    S.topg.data = d;
+  }
   render();
 });
 S.cmap = S.cmap || { open: false };
