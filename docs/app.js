@@ -1568,6 +1568,16 @@ async function ideaOpen(sym, nm, o = {}) {
         }
       }
     }
+    if (!o.cg) {
+      const U = await uniLoad(), me = U.rows.find(r => r[0] === sym && r[8] === 'stock');
+      if (me && me[6]) {
+        const pool = U.rows.filter(r => r[8] === 'stock' && r[6] === me[6] && isNum(r[5]) && r[5] > 3e8);
+        const pr = (f, hi) => { const v = f(me); if (!isNum(v)) return null; const a = pool.map(f).filter(isNum); if (a.length < 8) return null; const lo = a.filter(x => x < v).length / a.length; return Math.round((hi ? lo : 1 - lo) * 100); };
+        const G = p => p == null ? 'ناموجود' : p >= 80 ? 'A' : p >= 60 ? 'B' : p >= 40 ? 'C' : p >= 20 ? 'D' : 'F';
+        const fs = [['ارزش (P/E پایین‌تر)', pr(r => isNum(r[15]) && r[15] > 0 ? r[15] : null, false)], ['مومنتوم (RS)', pr(r => r[16], true)], ['روند (قیمت/SMA200)', pr(r => isNum(r[2]) && isNum(r[11]) && r[11] > 0 ? r[2] / r[11] : null, true)], ['نزدیکی به سقف ۵۲هفته', pr(r => isNum(r[2]) && isNum(r[12]) && r[12] > 0 ? r[2] / r[12] : null, true)], ['سود نقدی', pr(r => isNum(r[14]) ? r[14] : 0, true)]];
+        h += `<div class="card" style="margin-top:8px"><div class="micro" style="margin-bottom:4px">نمره‌ی A–F نسبت به همین صنعت (${faS(pool.length)} سهم با ارزش بالای ۳۰۰M)</div><div class="lnotes">${fs.map(([l, p]) => `<div class="ln"><span>${l}</span><span class="num" style="text-align:left"><b>${G(p)}</b> <span class="micro">${p == null ? '' : faS(p) + '٪'}</span></span></div>`).join('')}</div><div class="micro" style="margin-top:4px">رتبه‌ی صدکی نسبی است، نه معیار مطلق؛ رشد/کیفیت سود فعلاً در دسترس نیست.</div></div>`;
+      }
+    }
   } catch (e) {}
   h += `<div class="field" style="margin-top:10px"><label>یادداشت / ایده‌ی من${mine.ts ? ' · ذخیره: ' + esc(jdate(mine.ts.slice(0, 10), { month: 'short', day: 'numeric' })) : ''}</label><textarea id="ideaTxt" maxlength="600" placeholder="چرا این نماد؟ چه چیزی نظرم را عوض می‌کند؟">${esc(mine.text)}</textarea></div>
     <div class="btns" style="margin-top:10px"><button class="btn" data-act="sheet-close">بستن</button><button class="btn primary" data-act="idea-save" data-sym="${esc(sym)}">ذخیره‌ی ایده</button></div>
