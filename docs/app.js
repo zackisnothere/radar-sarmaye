@@ -1169,10 +1169,13 @@ const SCR_PRESETS = [
   ['value', 'ارزان‌نما (P/E زیر ۱۵، ارزش >۱B)', { minM: 1, pe: 'lt15', sort: 'mcap' }],
   ['rs80', 'قدرت نسبی بالا (RS بالای ۸۰، نزدیک سقف، بالای SMA200)', { minM: 1, rs: 'gt80', hi: 'nearhi', ma: 'a200', sort: 'rs' }],
   ['rs90', 'رهبران بازار (RS بالای ۹۰، ارزش >۱B)', { minM: 1, rs: 'gt90', sort: 'rs' }],
+  ['canslim', 'الگوی CANSLIM-مانند (RS بالای ۸۰، نزدیک سقف، روند مرحله‌ی ۲)', { minM: 2, rs: 'gt80', hi: 'nearhi', ma: 'stage2', sort: 'rs' }],
+  ['vcp', 'الگوی VCP-مانند (RS بالای ۷۰، روند مرحله‌ی ۲، نزدیک سقف)', { minM: 1, rs: 'gt70', hi: 'nearhi', ma: 'stage2', sort: 'mcap' }],
+  ['burst', 'انفجار مومنتوم (رشد بالای ۴٪ با حجم ≥۵M، بالای SMA50)', { minM: 0.5, minC: 4, minV: 5, ma: 'a50', sort: 'chg' }],
   ['high52', 'نزدیک سقف ۵۲هفته‌ای (ارزش >۱B)', { minM: 1, hi: 'nearhi', sort: 'mcap' }]
 ];
 const SCR_RSI = [['', 'RSI: همه'], ['lt30', 'RSI زیر ۳۰ (اشباع فروش)'], ['lt40', 'RSI زیر ۴۰'], ['gt60', 'RSI بالای ۶۰'], ['gt70', 'RSI بالای ۷۰ (اشباع خرید)']];
-const SCR_MA = [['', 'میانگین متحرک: همه'], ['a200', 'بالای SMA200'], ['b200', 'زیر SMA200'], ['a50', 'بالای SMA50'], ['b50', 'زیر SMA50'], ['golden', 'SMA50 بالای SMA200'], ['death', 'SMA50 زیر SMA200']];
+const SCR_MA = [['', 'میانگین متحرک: همه'], ['a200', 'بالای SMA200'], ['b200', 'زیر SMA200'], ['a50', 'بالای SMA50'], ['b50', 'زیر SMA50'], ['stage2', 'روند مرحله‌ی ۲ (قیمت > SMA50 > SMA200)'], ['golden', 'SMA50 بالای SMA200'], ['death', 'SMA50 زیر SMA200']];
 const SCR_HI = [['', '۵۲هفته: همه'], ['nearhi', 'نزدیک سقف (تا ۵٪)'], ['nearlo', 'نزدیک کف (تا ۵٪ بالای کف)'], ['mid', 'میانه‌ی دامنه‌ی ۳۰ تا ۷۰٪']];
 const SCR_DY = [['', 'سود نقدی: همه'], ['gt1', 'بازده بالای ۱٪'], ['gt3', 'بازده بالای ۳٪'], ['gt5', 'بازده بالای ۵٪']];
 const SCR_RS = [['', 'قدرت نسبی (RS): همه'], ['gt70', 'RS بالای ۷۰'], ['gt80', 'RS بالای ۸۰'], ['gt90', 'RS بالای ۹۰'], ['lt20', 'RS زیر ۲۰ (ضعیف‌ترین‌ها)']];
@@ -1187,6 +1190,7 @@ function scrTech(r, f) {
   if (f.ma) {
     if (f.ma === 'a200' && !(isNum(s200) && p > s200)) return false; if (f.ma === 'b200' && !(isNum(s200) && p < s200)) return false;
     if (f.ma === 'a50' && !(isNum(s50) && p > s50)) return false; if (f.ma === 'b50' && !(isNum(s50) && p < s50)) return false;
+    if (f.ma === 'stage2' && !(isNum(s50) && isNum(s200) && p > s50 && s50 > s200)) return false;
     if (f.ma === 'golden' && !(isNum(s50) && isNum(s200) && s50 > s200)) return false; if (f.ma === 'death' && !(isNum(s50) && isNum(s200) && s50 < s200)) return false;
   }
   if (f.hi) {
