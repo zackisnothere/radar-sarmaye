@@ -48,7 +48,7 @@
       rows = r;
     } catch (e) { host.innerHTML = '<div class="empty">نمودار حرفه‌ای ناموجود</div>'; return false; }
     const LW = window.LightweightCharts;
-    const st = { tf: 'D', rng: 180, ind: new Set(['MA20']), tool: null, pend: null, draws: [], cmp: null, cmpRows: null };
+    const st = { tf: 'D', rng: 180, ind: new Set(['MA20']), tool: null, pend: null, draws: [], cmp: null, cmpRows: null, bt: null };
     try { const sv = JSON.parse(localStorage.getItem('pc_set') || 'null'); if (sv) { st.tf = sv.tf || 'D'; st.ind = new Set(sv.ind || []); } } catch (e) {}
     const saveSet = () => { try { localStorage.setItem('pc_set', JSON.stringify({ tf: st.tf, ind: [...st.ind] })); } catch (e) {} };
     const dkey = 'draw_' + sym;
@@ -56,7 +56,7 @@
     if (opts.store) opts.store.get(dkey).then(v => { if (v) { try { st.draws = JSON.parse(v); draw(); } catch (e) {} } });
     const persist = () => { const s = JSON.stringify(st.draws); opts.store ? opts.store.set(dkey, s) : localStorage.setItem('cs_' + dkey, s); };
 
-    host.innerHTML = `<div class="pc-bar" id="pcTf"></div><div class="pc-bar" id="pcInd"></div><div class="pc-bar" id="pcTool"></div><div class="pc-bar" id="pcCmp"></div>
+    host.innerHTML = `<div class="pc-bar" id="pcTf"></div><div class="pc-bar" id="pcInd"></div><div class="pc-bar" id="pcTool"></div><div class="pc-bar" id="pcCmp"></div><div class="pc-bar" id="pcBt"></div><div class="micro" id="pcBtRes"></div>
       <div class="pc-main" id="pcMain"></div><div class="pc-sub" id="pcRsi" hidden></div><div class="pc-sub" id="pcMacd" hidden></div><div class="micro mut" id="pcHint"></div>`;
     const q = s => host.querySelector(s);
     const chart = mk(LW, q('#pcMain'), 300);
@@ -73,6 +73,7 @@
       bar('#pcInd', [['MA20', 'MA20'], ['EMA50', 'EMA50'], ['MA200', 'MA200'], ['BB', 'بولینگر'], ['VWAP', 'VWAP'], ['RSI', 'RSI'], ['MACD', 'MACD']], 0, k => st.ind.has(k));
       bar('#pcTool', [['h', 'خط افقی'], ['t', 'خط روند'], ['f', 'فیبوناچی'], ['x', 'پاک‌کردن']], 0, k => k === st.tool);
       bar('#pcCmp', [['-', 'مقایسه:'], ['SPX', 'S&P'], ['NDX', 'نزدک'], ['GOLD', 'طلا'], ['BTC', 'بیت‌کوین'], ['DXY', 'دلار'], ['no', '✕']], 0, k => k === st.cmp);
+      bar('#pcBt', [['-', 'بک‌تست:'], ['sma', 'SMA50/200'], ['ema', 'EMA20/50'], ['rsi', 'RSI 30/70'], ['macd', 'MACD'], ['bb', 'بولینگر'], ['brk', 'شکست۵۵'], ['no', '✕']], 0, k => k === st.bt);
       q('#pcHint').textContent = st.tool === 'h' ? 'روی نمودار بزن تا خط افقی بیفتد' : st.tool === 't' || st.tool === 'f' ? (st.pend ? 'نقطه‌ی دوم را بزن' : 'نقطه‌ی اول را بزن') : '';
     }
     function lineS(arr, color, w) { const s = chart.addLineSeries({ color, lineWidth: w || 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); s.setData(arr); overlays.push(s); return s; }
@@ -111,7 +112,43 @@
       }
       const n = Math.min(st.tf === 'D' ? st.rng : st.tf === 'W' ? Math.ceil(st.rng / 5) : Math.ceil(st.rng / 21), data.length);
       chart.timeScale().setVisibleLogicalRange({ from: data.length - n - 1, to: data.length + 3 });
-      draw();
+      draw(); showBt();
+    }
+
+    function runBt(kind) {
+      const D = rows, c = D.map(r => r[4]), n = c.length, hi = D.map(r => r[2]), lo = D.map(r => r[3]);
+      const pos = new Array(n).fill(0); let cur = 0;
+      const a = kind === 'sma' ? [sma(c, 50), sma(c, 200)] : kind === 'ema' ? [ema(c, 20), ema(c, 50)] : null;
+      let m = null, sg = null, R = null, B = null;
+      if (kind === 'macd') { const e12 = ema(c, 12), e26 = ema(c, 26); m = c.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null); const mv = m.filter(v => v != null), s0 = ema(mv, 9); let k = 0; sg = m.map(v => v == null ? null : s0[k++]); }
+      if (kind === 'rsi') R = rsi(c); if (kind === 'bb') B = bands(c);
+      for (let i = 1; i < n; i++) {
+        if (a) { if (a[0][i] != null && a[1][i] != null) cur = a[0][i] > a[1][i] ? 1 : 0; }
+        else if (kind === 'macd') { if (m[i] != null && sg[i] != null) cur = m[i] > sg[i] ? 1 : 0; }
+        else if (kind === 'rsi') { if (R[i] != null) { if (R[i] < 30) cur = 1; else if (R[i] > 70) cur = 0; } }
+        else if (kind === 'bb') { if (B[i]) { if (c[i] < B[i][0]) cur = 1; else if (c[i] > B[i][1]) cur = 0; } }
+        else if (kind === 'brk') { if (i >= 55) { if (c[i] > Math.max(...hi.slice(i - 55, i))) cur = 1; else if (c[i] < Math.min(...lo.slice(i - 20, i))) cur = 0; } }
+        pos[i] = cur;
+      }
+      const fee = 0.001; let eq = 1, peak = 1, mdd = 0, trades = [], ent = null; const curve = [1];
+      for (let i = 1; i < n; i++) {
+        const held = pos[i - 1], r = c[i] / c[i - 1] - 1;
+        if (held) eq *= 1 + r;
+        if (pos[i] !== pos[i - 1]) { eq *= 1 - fee; if (pos[i]) ent = { i, p: c[i] }; else if (ent) { trades.push({ a: ent.i, b: i, r: c[i] / ent.p - 1 - 2 * fee }); ent = null; } }
+        peak = Math.max(peak, eq); mdd = Math.min(mdd, eq / peak - 1); curve.push(eq);
+      }
+      if (ent) trades.push({ a: ent.i, b: n - 1, r: c[n - 1] / ent.p - 1 - 2 * fee, open: true });
+      const wins = trades.filter(t => t.r > 0).length;
+      return { pos, trades, ret: eq - 1, bh: c[n - 1] / c[0] - 1, mdd, win: trades.length ? wins / trades.length : null, days: n };
+    }
+    let btMarks = null;
+    function showBt() {
+      const el = q('#pcBtRes');
+      if (!st.bt) { el.innerHTML = ''; cs.setMarkers([]); return; }
+      const r = runBt(st.bt), f = v => v == null ? 'ناموجود' : (v * 100).toFixed(1) + '٪';
+      el.innerHTML = `<div class="mut">بازده استراتژی <b>${f(r.ret)}</b> · نگه‌داری <b>${f(r.bh)}</b> · افت‌ماکزیمم <b>${f(r.mdd)}</b> · معاملات <b>${r.trades.length}</b> · برد <b>${f(r.win)}</b> (روزانه، فقط خرید، کارمزد ۰٫۱٪، بدون تضمین آینده)</div>`;
+      const mk2 = []; r.trades.forEach(t => { mk2.push({ time: rows[t.a][0], position: 'belowBar', color: '#14F195', shape: 'arrowUp', text: 'B' }); if (!t.open) mk2.push({ time: rows[t.b][0], position: 'aboveBar', color: '#FF5C7A', shape: 'arrowDown', text: 'S' }); });
+      const tset = new Set(data.map(d => d[0])); cs.setMarkers(mk2.filter(m => tset.has(m.time)).sort((x, y) => x.time - y.time));
     }
     function draw() {
       drawObjs.forEach(o => { try { o.s ? chart.removeSeries(o.s) : cs.removePriceLine(o.l); } catch (e) {} }); drawObjs = [];
@@ -141,6 +178,7 @@
         if (k === 'no' || k === st.cmp) { st.cmp = null; st.cmpRows = null; render(); }
         else { fetch('ohlc/' + k + '.json').then(x => x.json()).then(r => { st.cmp = k; st.cmpRows = r; render(); ui(); }).catch(() => { q('#pcHint').textContent = 'داده‌ی مقایسه ناموجود'; }); }
       }
+      else if (par === 'pcBt') { if (k === '-') return; st.bt = (k === 'no' || k === st.bt) ? null : k; showBt(); }
       else if (par === 'pcTool') { if (k === 'x') { st.draws = []; st.tool = null; st.pend = null; persist(); draw(); } else { st.tool = st.tool === k ? null : k; st.pend = null; } }
       ui();
     });
