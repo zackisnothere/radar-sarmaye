@@ -434,6 +434,47 @@ def earnings(days=10, top=12):
     return out if ok else None
 
 
+DIV_SYMS = ["KO", "PEP", "JNJ", "PG", "MCD", "WMT", "XOM", "CVX", "ABBV", "MMM", "O", "T", "VZ", "IBM", "CAT", "HD", "JPM", "MSFT", "AAPL", "AVGO", "SCHD", "VYM", "JEPI", "SPYD"]
+
+
+def dividends():
+    """سود نقدی سهم‌های سودده: بازده، رشد ۵ ساله، سال‌های متوالی افزایش، آخرین پرداخت (Yahoo chart events)."""
+    out = []
+    for sym in DIV_SYMS:
+        try:
+            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=10y&interval=1mo&events=div", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            res = r.json()["chart"]["result"][0]
+            divs = sorted((res.get("events") or {}).get("dividends", {}).values(), key=lambda d: d["date"])
+            price = res["meta"].get("regularMarketPrice")
+            if len(divs) < 4 or not price:
+                continue
+            by_year = {}
+            for d in divs:
+                y = datetime.fromtimestamp(d["date"], timezone.utc).year
+                by_year[y] = by_year.get(y, 0) + d["amount"]
+            cur = datetime.now(timezone.utc).year
+            years = sorted(y for y in by_year if y < cur)
+            streak = 0
+            for a, b in zip(years[-2::-1], years[:0:-1]):
+                if by_year[b] > by_year[a] * 1.0001:
+                    streak += 1
+                else:
+                    break
+            ttm = sum(d["amount"] for d in divs[-4:]) if len(divs) >= 4 else None
+            n = len(divs[-12:])
+            freq = 4 if len(divs) >= 8 and (divs[-1]["date"] - divs[-5]["date"]) < 400 * 86400 else 12 if len(divs) >= 20 and (divs[-1]["date"] - divs[-13]["date"]) < 400 * 86400 else 1
+            ttm = sum(d["amount"] for d in divs[-freq:])
+            g5 = None
+            if len(years) >= 6 and by_year[years[-6]] > 0:
+                g5 = round(((by_year[years[-1]] / by_year[years[-6]]) ** 0.2 - 1) * 100, 1)
+            last = divs[-1]
+            out.append({"symbol": sym, "price": round(price, 2), "yield": round(100 * ttm / price, 2), "annual": round(ttm, 3), "g5": g5, "streak": streak,
+                        "last_amount": round(last["amount"], 4), "last_date": datetime.fromtimestamp(last["date"], timezone.utc).date().isoformat(), "freq": freq})
+        except Exception:
+            continue
+    return sorted(out, key=lambda x: -x["yield"]) or None
+
+
 SI_SYMS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AMD", "PLTR", "COIN", "MSTR", "GME", "AMC", "SMCI", "RIVN"]
 
 
@@ -935,7 +976,7 @@ def collect(state, insiders, health):
     cache = state.get("feeds") or {}
     if state.get("feeds_hour") != hour or not cache:
         for key, fn, hname in (("congress", congress, "Capitol Trades"), ("funds", funds, "Dataroma"),
-                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("cryptomap", cryptomap, "CoinGecko Map"), ("short_interest", short_interest, "Nasdaq SI"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("tgsent", tg_sentiment, "Telegram FA"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA"), ("gld", gld_holdings, "GLD"), ("onchain", onchain, "CoinMetrics"), ("dvol", dvol, "Deribit")):
+                               ("etf", crypto_etf, "Farside"), ("unlocks", unlocks, "DefiLlama"), ("macro", macro, "FRED"), ("earnings", earnings, "Nasdaq"), ("sectors", sectors, "Yahoo Sectors"), ("cryptomap", cryptomap, "CoinGecko Map"), ("short_interest", short_interest, "Nasdaq SI"), ("dividends", dividends, "Yahoo Dividends"), ("derivs", derivatives, "OKX"), ("social", stocktwits, "StockTwits"), ("tgsent", tg_sentiment, "Telegram FA"), ("fed", fed_press, "Fed"), ("universe", universe, "Yahoo Universe"), ("screener", screener, "TV Screener"), ("fundamentals", fundamentals, "SEC XBRL"), ("analysts", analysts, "Nasdaq Analysts"), ("cot", cot, "CFTC COT"), ("eia", eia_stocks, "EIA"), ("gld", gld_holdings, "GLD"), ("onchain", onchain, "CoinMetrics"), ("dvol", dvol, "Deribit")):
             v = _timed(fn)
             health[hname] = v is not None
             if v is not None:
@@ -948,7 +989,7 @@ def collect(state, insiders, health):
         state["feeds_hour"] = hour
     else:
         for hname in ("Capitol Trades", "Dataroma", "Farside", "DefiLlama", "FRED", "Nasdaq", "Yahoo Sectors", "CoinGecko Map", "Nasdaq SI", "OKX", "StockTwits", "Fed", "Yahoo Universe", "SEC XBRL", "Nasdaq Analysts", "CFTC COT", "EIA", "CoinMetrics", "Deribit"):
-            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "CoinGecko Map": "cryptomap", "Nasdaq SI": "short_interest", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts", "CFTC COT": "cot", "EIA": "eia", "GLD": "gld"}[hname]
+            k = {"Capitol Trades": "congress", "Dataroma": "funds", "Farside": "etf", "DefiLlama": "unlocks", "FRED": "macro", "Nasdaq": "earnings", "Yahoo Sectors": "sectors", "CoinGecko Map": "cryptomap", "Nasdaq SI": "short_interest", "Yahoo Dividends": "dividends", "OKX": "derivs", "StockTwits": "social", "Fed": "fed", "Yahoo Universe": "universe", "TV Screener": "screener", "SEC XBRL": "fundamentals", "Nasdaq Analysts": "analysts", "CFTC COT": "cot", "EIA": "eia", "GLD": "gld"}[hname]
             health[hname] = cache.get(k) is not None
     wh = _timed(whales)
     health["Whale Alert"] = wh is not None
@@ -979,6 +1020,7 @@ def collect(state, insiders, health):
         "sectors": cache.get("sectors"),
         "cryptomap": cache.get("cryptomap"),
         "short_interest": cache.get("short_interest") or [],
+        "dividends": cache.get("dividends") or [],
         "derivs": cache.get("derivs") or [],
         "social": cache.get("social") or [],
         "tgsent": cache.get("tgsent"),
