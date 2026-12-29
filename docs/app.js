@@ -405,7 +405,7 @@ function viewRadar() {
   keys.length = 0; ks.forEach(k => keys.push(k));
   let h = `<div class="between" style="margin:6px 2px 10px"><span class="h1">رادار</span>${provPill()}</div>`;
   h += `<div class="card" style="margin-bottom:10px"><div class="micro" style="margin-bottom:6px">هر نماد دلخواه (مثلاً NVDA یا SOL)</div><div class="row"><input id="tkq" dir="ltr" value="${esc(S.tkq)}" placeholder="AAPL" style="flex:1;background:var(--s3);color:var(--t1);border:0;border-radius:10px;padding:9px 12px;font-size:14px"><button class="chip brand" id="tkgo">تحلیل</button></div><div class="micro" style="margin-top:6px">ارز دیجیتال: قیمت و تغییرات زنده از CoinGecko؛ سهام: چارت و فاندامنتال در TradingView. امتیاز هاب فقط برای نمادهای رادار است.</div></div>${uniResCard()}${tkResCard()}`;
-  h += mmapCard(); h += scrCard();
+  h += mmapCard(); h += cmapCard(); h += scrCard();
   h += `<div class="seg" id="presetSeg" style="margin-bottom:8px;overflow-x:auto">${PRE.map(([k, l]) => `<button data-p="${k}" class="${S.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="sortSeg" style="margin-bottom:10px">${[['score', 'مرتب: امتیاز'], ['chg', 'تغییر'], ['whale', 'نهنگ']].map(([k, l]) => `<button data-s="${k}" class="${S.sortBy === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   h += `<div class="seg" id="radarSeg" style="margin-bottom:12px">${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -1235,6 +1235,34 @@ document.addEventListener('click', async e => {
   if (b.dataset.mm === 'close') { S.mmap.open = false; render(); return; }
   S.mmap.open = true; render();
   try { await uniLoad(); } catch (x) { toast('بارگذاری فهرست ناموفق بود'); }
+  render();
+});
+S.cmap = S.cmap || { open: false };
+function cmapCard() {
+  const m = S.cmap, head = `<div class="card" style="margin-bottom:10px">`;
+  if (!m.open) return head + `<div class="row"><div><b>بازار کریپتو</b><div class="micro">سهم هر ارز از کل، بیشترین رشد و افت، ارزهای خاص</div></div><button class="chip brand" data-cm="open">باز کن</button></div></div>`;
+  if (!S.cuni) return head + `<div class="between"><b>بازار کریپتو</b><button class="chip" data-cm="close">بستن</button></div><div class="micro" style="margin-top:6px">در حال بارگذاری فهرست…</div></div>`;
+  const rows = S.cuni.rows.filter(r => isNum(r[5]) && r[5] > 0);
+  const tot = rows.reduce((a, r) => a + r[5], 0);
+  const stable = new Set(['USDT', 'USDC', 'DAI', 'USDE', 'FDUSD', 'TUSD', 'USDS', 'PYUSD', 'USDD', 'BUSD', 'USD1']);
+  const sp = rows.filter(r => stable.has(String(r[0]).toUpperCase())).reduce((a, r) => a + r[5], 0);
+  const top = rows.slice().sort((a, b) => b[5] - a[5]).slice(0, 6);
+  const liq = rows.filter(r => isNum(r[3]) && r[5] >= 1e8 && isNum(r[6]) && r[6] >= 5e6 && !stable.has(String(r[0]).toUpperCase()));
+  const up = liq.slice().sort((a, b) => b[3] - a[3]).slice(0, 5), dn = liq.slice().sort((a, b) => a[3] - b[3]).slice(0, 5);
+  const adv = liq.filter(r => r[3] > 0).length;
+  const item = x => `<div class="row" style="padding:5px 0;border-top:1px solid var(--s3)" data-cgchart="${esc(x[8])}" data-sym="${esc(x[0])}" data-nm="${esc(x[1])}"><div><b dir="ltr">${esc(x[0])}</b> <span class="micro">${esc((x[1] || '').slice(0, 22))}</span></div><div dir="ltr" class="num ${x[3] >= 0 ? 'up' : 'down'}">${x[3] >= 0 ? '+' : ''}${faS(x[3])}٪</div></div>`;
+  let h = head + `<div class="between"><b>بازار کریپتو</b><button class="chip" data-cm="close">بستن</button></div>`;
+  h += `<div class="micro" style="margin:6px 0">ارزش کل ${scrMoney(tot)} · استیبل‌کوین‌ها ${faS(Math.round(sp / tot * 1000) / 10)}٪ · ارزهای پرمعامله: ${faS(adv)} از ${faS(liq.length)} صعودی</div>`;
+  h += `<div class="micro">سهم از کل (دامیننس)</div>` + top.map(r => { const w = r[5] / tot * 100; return `<div style="margin:4px 0"><div class="between micro"><span dir="ltr">${esc(r[0])}</span><span>${faS(Math.round(w * 10) / 10)}٪</span></div><div style="height:6px;background:var(--s3);border-radius:4px"><div style="height:6px;width:${Math.min(w, 100)}%;background:var(--brand,#14f195);border-radius:4px"></div></div></div>`; }).join('');
+  h += `<div class="micro" style="margin-top:8px">بیشترین رشد ۲۴ساعته</div>${up.map(item).join('')}<div class="micro" style="margin-top:8px">بیشترین افت ۲۴ساعته</div>${dn.map(item).join('')}`;
+  h += `<div class="micro" style="margin-top:6px">فقط ارزهای با ارزش بازار بالای ۱۰۰ میلیون$ و حجم بالای ۵ میلیون$؛ سیگنال است نه توصیه.</div></div>`;
+  return h;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cm]'); if (!b) return;
+  if (b.dataset.cm === 'close') { S.cmap.open = false; render(); return; }
+  S.cmap.open = true; render();
+  try { if (!S.cuni) S.cuni = await (await fetch('universe/crypto.json')).json(); } catch (x) { toast('بارگذاری فهرست ناموفق بود'); }
   render();
 });
 function scrCard() {
