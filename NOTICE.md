@@ -1,2 +1,3 @@
 
 - TradingView Lightweight Charts (Apache-2.0) — https://github.com/tradingview/lightweight-charts — loaded from CDN in docs/chart.js
+- RS Rating 0-99 vs universe (IBD-style 3/6/12M weighted percentile), reimplemented from tradermonty/claude-trading-skills (MIT) method — https://github.com/tradermonty/claude-trading-skills
