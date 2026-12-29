@@ -1578,6 +1578,14 @@ async function ideaOpen(sym, nm, o = {}) {
         h += `<div class="card" style="margin-top:8px"><div class="micro" style="margin-bottom:4px">نمره‌ی A–F نسبت به همین صنعت (${faS(pool.length)} سهم با ارزش بالای ۳۰۰M)</div><div class="lnotes">${fs.map(([l, p]) => `<div class="ln"><span>${l}</span><span class="num" style="text-align:left"><b>${G(p)}</b> <span class="micro">${p == null ? '' : faS(p) + '٪'}</span></span></div>`).join('')}</div><div class="micro" style="margin-top:4px">رتبه‌ی صدکی نسبی است، نه معیار مطلق؛ رشد/کیفیت سود فعلاً در دسترس نیست.</div></div>`;
       }
     }
+    try {
+      const fx = (S.data.fundamentals || []).find(x => x.symbol === sym);
+      if (fx && (fx.rev_hist || []).length >= 3) {
+        const bars = (arr, col) => { const mx = Math.max(...arr.map(Math.abs), 1e-9), w = 100 / arr.length; return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:56px;display:block;direction:ltr">${arr.map((v, i) => { const hh = Math.abs(v) / mx * 18; return `<rect x="${(i * w + w * .15).toFixed(1)}" y="${v >= 0 ? (20 - hh).toFixed(1) : 20}" width="${(w * .7).toFixed(1)}" height="${Math.max(hh, .5).toFixed(1)}" fill="${v >= 0 ? col : '#ff5c7a'}" rx="1"/>`; }).join('')}<line x1="0" x2="100" y1="20" y2="20" stroke="#ffffff22" stroke-width=".3"/></svg>`; };
+        const yrs = fx.rev_hist.length, y0 = (+fx.fy || 0) - yrs + 1;
+        h += `<div class="card" style="margin-top:8px"><div class="micro" style="margin-bottom:4px">بنیادی ${faS(yrs)} سال اخیر (گزارش سالانه SEC، ${faS(y0)} تا ${faS(fx.fy)})</div><div class="micro">درآمد (میلیارد$): ${faS(fx.rev_hist[0])} ← ${faS(fx.rev_hist[yrs - 1])}</div>${bars(fx.rev_hist, '#14f195')}${fx.ni_hist && fx.ni_hist.length >= 3 ? `<div class="micro">سود خالص (میلیارد$): ${faS(fx.ni_hist[0])} ← ${faS(fx.ni_hist[fx.ni_hist.length - 1])}</div>${bars(fx.ni_hist, '#9945ff')}` : ''}</div>`;
+      }
+    } catch (e) {}
   } catch (e) {}
   h += `<div class="field" style="margin-top:10px"><label>یادداشت / ایده‌ی من${mine.ts ? ' · ذخیره: ' + esc(jdate(mine.ts.slice(0, 10), { month: 'short', day: 'numeric' })) : ''}</label><textarea id="ideaTxt" maxlength="600" placeholder="چرا این نماد؟ چه چیزی نظرم را عوض می‌کند؟">${esc(mine.text)}</textarea></div>
     <div class="btns" style="margin-top:10px"><button class="btn" data-act="sheet-close">بستن</button><button class="btn primary" data-act="idea-save" data-sym="${esc(sym)}">ذخیره‌ی ایده</button></div>
