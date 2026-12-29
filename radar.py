@@ -708,6 +708,18 @@ def build_data(state, prices, health):
         print("feeds", e)
         fd = {"congress": [], "funds": [], "crypto_flows": None, "unlocks": [], "macro": [], "earnings": [], "sectors": None, "cryptomap": None, "short_interest": [], "dividends": [], "derivs": [], "social": [], "tgsent": None, "fed": [], "universe": [], "screener": [], "fundamentals": [], "analysts": [], "cot": [], "eia": [], "gld": None, "onchain": [], "dvol": [], "signals": []}
     try:
+        # COT contrarian: صدک ≥۹۰ = ازدحام لانگ (احتیاط)، ≤۱۰ = ازدحام شورت (احتمال برگشت)
+        zones = state.setdefault("cot_zone", {})
+        for x in fd.get("cot") or []:
+            pc = x.get("pctile")
+            z = "crowded_long" if pc is not None and pc >= 90 else "crowded_short" if pc is not None and pc <= 10 else "mid"
+            x["signal"] = {"crowded_long": "ازدحام لانگ — احتیاط", "crowded_short": "ازدحام شورت — احتمال برگشت", "mid": "خنثی"}[z]
+            if z != "mid" and zones.get(x["name"]) != z:
+                notify(f"🧭 <b>COT — {x['name']}: {x['signal']}</b>\nخالص مدیران پول در صدک {fa(pc)} از ۳ سال اخیر (تا {x['date']}). شاخص contrarian: وقتی بازار یک‌طرفه شلوغ می‌شود، ریسک برگشت بیشتر است.\nسیگنال‌اند، نه توصیه خرید و فروش", big=True)
+            zones[x["name"]] = z
+    except Exception as e:
+        print("cot signal", e)
+    try:
         from analytics.models import quant
         fd["quant"] = quant.compute(fd.get("universe"), fd.get("fundamentals"), fd.get("analysts"), fd.get("screener"))
     except Exception as e:
