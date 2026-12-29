@@ -48,7 +48,7 @@
       rows = r;
     } catch (e) { host.innerHTML = '<div class="empty">نمودار حرفه‌ای ناموجود</div>'; return false; }
     const LW = window.LightweightCharts;
-    const st = { tf: 'D', rng: 180, ind: new Set(['MA20']), tool: null, pend: null, draws: [] };
+    const st = { tf: 'D', rng: 180, ind: new Set(['MA20']), tool: null, pend: null, draws: [], cmp: null, cmpRows: null };
     try { const sv = JSON.parse(localStorage.getItem('pc_set') || 'null'); if (sv) { st.tf = sv.tf || 'D'; st.ind = new Set(sv.ind || []); } } catch (e) {}
     const saveSet = () => { try { localStorage.setItem('pc_set', JSON.stringify({ tf: st.tf, ind: [...st.ind] })); } catch (e) {} };
     const dkey = 'draw_' + sym;
@@ -56,7 +56,7 @@
     if (opts.store) opts.store.get(dkey).then(v => { if (v) { try { st.draws = JSON.parse(v); draw(); } catch (e) {} } });
     const persist = () => { const s = JSON.stringify(st.draws); opts.store ? opts.store.set(dkey, s) : localStorage.setItem('cs_' + dkey, s); };
 
-    host.innerHTML = `<div class="pc-bar" id="pcTf"></div><div class="pc-bar" id="pcInd"></div><div class="pc-bar" id="pcTool"></div>
+    host.innerHTML = `<div class="pc-bar" id="pcTf"></div><div class="pc-bar" id="pcInd"></div><div class="pc-bar" id="pcTool"></div><div class="pc-bar" id="pcCmp"></div>
       <div class="pc-main" id="pcMain"></div><div class="pc-sub" id="pcRsi" hidden></div><div class="pc-sub" id="pcMacd" hidden></div><div class="micro mut" id="pcHint"></div>`;
     const q = s => host.querySelector(s);
     const chart = mk(LW, q('#pcMain'), 300);
@@ -72,6 +72,7 @@
       bar('#pcTf', [['D', 'روزانه'], ['W', 'هفتگی'], ['M', 'ماهانه'], ['r90', '۳م'], ['r180', '۶م'], ['r365', '۱س'], ['r9999', 'همه']], 0, k => k === st.tf || k === 'r' + st.rng);
       bar('#pcInd', [['MA20', 'MA20'], ['EMA50', 'EMA50'], ['MA200', 'MA200'], ['BB', 'بولینگر'], ['VWAP', 'VWAP'], ['RSI', 'RSI'], ['MACD', 'MACD']], 0, k => st.ind.has(k));
       bar('#pcTool', [['h', 'خط افقی'], ['t', 'خط روند'], ['f', 'فیبوناچی'], ['x', 'پاک‌کردن']], 0, k => k === st.tool);
+      bar('#pcCmp', [['-', 'مقایسه:'], ['SPX', 'S&P'], ['NDX', 'نزدک'], ['GOLD', 'طلا'], ['BTC', 'بیت‌کوین'], ['DXY', 'دلار'], ['no', '✕']], 0, k => k === st.cmp);
       q('#pcHint').textContent = st.tool === 'h' ? 'روی نمودار بزن تا خط افقی بیفتد' : st.tool === 't' || st.tool === 'f' ? (st.pend ? 'نقطه‌ی دوم را بزن' : 'نقطه‌ی اول را بزن') : '';
     }
     function lineS(arr, color, w) { const s = chart.addLineSeries({ color, lineWidth: w || 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); s.setData(arr); overlays.push(s); return s; }
@@ -88,6 +89,13 @@
       if (st.ind.has('MA200')) lineS(series(sma(c, 200)), '#FF8A4B', 2);
       if (st.ind.has('BB')) { const b = bands(c); [0, 1, 2].forEach(j => lineS(b.map((v, i) => v ? { time: data[i][0], value: v[j] } : null).filter(Boolean), j === 1 ? 'rgba(153,69,255,.6)' : 'rgba(153,69,255,.9)', 1)); }
       if (st.ind.has('VWAP')) { let pv = 0, vv = 0; const w = data.map(r => { pv += (r[2] + r[3] + r[4]) / 3 * r[5]; vv += r[5]; return vv ? pv / vv : null; }); lineS(series(w), '#4BC0FF'); }
+      if (st.cmp && st.cmpRows) {
+        const cd = resample(st.cmpRows, st.tf), mp = new Map(cd.map(r => [Math.floor(r[0] / 86400), r[4]]));
+        const n0 = Math.min(st.tf === 'D' ? st.rng : st.tf === 'W' ? Math.ceil(st.rng / 5) : Math.ceil(st.rng / 21), data.length);
+        const pts = data.slice(data.length - n0).map(r => [r[0], r[4], mp.get(Math.floor(r[0] / 86400))]).filter(x => x[2] != null);
+        if (pts.length > 2) { const b = pts[0][2], a = pts[0][1]; const s2 = chart.addLineSeries({ color: '#F5C24B', lineWidth: 2, priceScaleId: 'left', priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, priceFormat: { type: 'custom', formatter: v => v.toFixed(1) + '%' } });
+          s2.setData(pts.map(x => ({ time: x[0], value: (x[2] / b - 1) * 100 }))); overlays.push(s2); chart.applyOptions({ leftPriceScale: { visible: true, borderColor: C.gr } }); }
+      } else chart.applyOptions({ leftPriceScale: { visible: false } });
       if (rsiC) { rsiC.remove(); rsiC = null; } if (macdC) { macdC.remove(); macdC = null; }
       q('#pcRsi').hidden = !st.ind.has('RSI'); q('#pcMacd').hidden = !st.ind.has('MACD');
       if (st.ind.has('RSI')) {
@@ -128,6 +136,11 @@
       const b = e.target.closest('.pc-b'); if (!b) return; const k = b.dataset.k, par = b.parentElement.id;
       if (par === 'pcTf') { if (k[0] === 'r') st.rng = +k.slice(1); else st.tf = k; saveSet(); render(); }
       else if (par === 'pcInd') { st.ind.has(k) ? st.ind.delete(k) : st.ind.add(k); saveSet(); render(); }
+      else if (par === 'pcCmp') {
+        if (k === '-') return;
+        if (k === 'no' || k === st.cmp) { st.cmp = null; st.cmpRows = null; render(); }
+        else { fetch('ohlc/' + k + '.json').then(x => x.json()).then(r => { st.cmp = k; st.cmpRows = r; render(); ui(); }).catch(() => { q('#pcHint').textContent = 'داده‌ی مقایسه ناموجود'; }); }
+      }
       else if (par === 'pcTool') { if (k === 'x') { st.draws = []; st.tool = null; st.pend = null; persist(); draw(); } else { st.tool = st.tool === k ? null : k; st.pend = null; } }
       ui();
     });
