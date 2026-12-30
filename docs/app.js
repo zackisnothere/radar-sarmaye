@@ -744,6 +744,12 @@ Object.assign(SITES_FORUM, {
   'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Bitcoin Treasuries', 'https://bitcointreasuries.net'], ['Rootdata', 'https://www.rootdata.com']]),
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['OECD Data', 'https://data.oecd.org'], ['World Bank Data', 'https://data.worldbank.org'], ['Baker Hughes Rig Count', 'https://rigcount.bakerhughes.com']])
 });
+/* A7 forum batch 7 (2026-12-30) */
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['Stockanalysis Screener', 'https://stockanalysis.com/stocks/screener/'], ['Portfolio Visualizer', 'https://www.portfoliovisualizer.com'], ['Fed Beige Book', 'https://www.federalreserve.gov/monetarypolicy/beigebook/'], ['Shorts Squeeze', 'https://shortsqueeze.com']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Mempool Research', 'https://mempool.space/graphs'], ['Growthepie (L2 data)', 'https://www.growthepie.xyz'], ['Rated (ETH staking)', 'https://www.rated.network']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['LME', 'https://www.lme.com/en/metals'], ['USGS Mineral Summaries', 'https://www.usgs.gov/centers/national-minerals-information-center'], ['JODI Oil', 'https://www.jodidata.org']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const PRO_USE = [
   ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
