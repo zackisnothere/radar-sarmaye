@@ -480,6 +480,17 @@ function viewFolio() {
     ${F.rows.length ? `<div class="alloc">${F.rows.map((r, i) => `<i style="width:${(r.w * 100).toFixed(2)}%;background:${PAL[i % PAL.length]}"></i>`).join('')}</div>
     <div class="legend">${F.rows.map((r, i) => `<span><b style="background:${PAL[i % PAL.length]}"></b>${tk(r.sym)} ${fa(Math.round(r.w * 100))}٪</span>`).join('')}</div>` : ''}
   </div>`;
+  // toman-adjusted return: USD return x dollar move since baseline rate
+  if (F.cost > 0 && F.total > 0) {
+    const mk = isNum(S.data.iran && S.data.iran.usd) ? S.data.iran.usd : rate, r0 = S.rate0;
+    if (isNum(mk) && isNum(r0) && r0 > 0) {
+      const ru = F.total / F.cost - 1, rd = mk / r0 - 1, rt = (1 + ru) * (1 + rd) - 1;
+      h += `<div class="card" style="margin-top:10px"><div class="between"><span class="lbl">بازده تومانی سبد</span><span>${pct(rt * 100)}</span></div>
+        <div class="grid3" style="margin-top:8px"><div class="kv"><div class="k">بازده دلاری</div><div class="v">${pct(ru * 100)}</div></div><div class="kv"><div class="k">تغییر دلار از نرخ مبنا</div><div class="v">${pct(rd * 100)}</div></div><div class="kv"><div class="k">نرخ مبنا</div><div class="v num">${nfmt(r0)}</div></div></div>
+        <div class="micro" style="margin-top:6px">بازده تومانی = (۱ + بازده دلاری) × (۱ + تغییر دلار) − ۱. نرخ مبنا اولین نرخی است که ثبت کرده‌ای؛ با «نرخ دلار» می‌توانی عوض کنی. نرخ فعلی: دلار آزاد بازار.</div>
+        <button class="btn small" data-act="rate0" style="margin-top:8px;width:100%">ثبت نرخ فعلی به‌عنوان نرخ مبنا</button></div>`;
+    }
+  }
   const warns = [];
   const big = F.rows.find(r => r.w > 0.4);
   if (big) warns.push(`تمرکز بالا: ${esc((big.a && big.a.name) || big.sym)} ${fa(Math.round(big.w * 100))}٪ سبد است (بیش از ۴۰٪).`);
@@ -1135,9 +1146,10 @@ async function act(name, el) {
     }
     case 'h-del': { const id = $('[data-act="h-save"]').dataset.id; S.holdings = S.holdings.filter(h => h.id !== id); saveFolio(); closeSheet(); H.note('warning'); render(); break; }
     case 'rate': sheetRate(); break;
+    case 'rate0': { const m = S.data.iran && S.data.iran.usd; const v = isNum(m) ? m : S.rate; if (isNum(v)) { S.rate0 = v; Store.set('toman_rate0', String(v)); H.note('success'); render(); } break; }
     case 'gate': { const id = el.dataset.id; S.gate = S.gate || {}; S.gate[id] = !S.gate[id]; render(); break; }
     case 'rate-mkt': $('#rateIn').value = el.dataset.v; break;
-    case 'rate-save': { const v = numIn($('#rateIn').value); if (!isNum(v) || v <= 0) { toast('نرخ معتبر نیست'); return; } S.rate = v; Store.set('toman_rate', String(v)); closeSheet(); H.note('success'); render(); break; }
+    case 'rate-save': { const v = numIn($('#rateIn').value); if (!isNum(v) || v <= 0) { toast('نرخ معتبر نیست'); return; } S.rate = v; Store.set('toman_rate', String(v)); if (!isNum(S.rate0)) { S.rate0 = v; Store.set('toman_rate0', String(v)); } closeSheet(); H.note('success'); render(); break; }
     case 'checklist': H.imp('light'); sheetChecklist(sym); break;
     case 'ck-go': { const s = el.dataset.sym; closeSheet(); setTimeout(() => sheetJournal(s), 340); break; }
     case 'alert-new': sheetAlert(sym); break;
@@ -1483,7 +1495,7 @@ async function boot() {
   // user data (CloudStorage)
   if (!inTG && hash.demo === '1') seedDemo();
   const [ho, jo, pa, ra, rv] = await Promise.all([Store.getJSON('holdings', []), Store.getJSON('journal', []), Store.getJSON('paper', null), Store.get('toman_rate'), Store.get('review_' + monthKey())]);
-  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.peak = numIn(await Store.get('peak')); S.review = rv || ''; S.wl = await Store.getJSON('watchlists', null);
+  S.holdings = ho || []; S.journal = jo || []; S.paper = pa || { cash: 10000, trades: [] }; S.rate = numIn(ra); S.peak = numIn(await Store.get('peak')); S.rate0 = numIn(await Store.get('toman_rate0')); S.review = rv || ''; S.wl = await Store.getJSON('watchlists', null);
   await refresh(false);
   if (!S.data) $(`#view-${S.tab}`).innerHTML = `<div class="card empty" style="margin-top:30px">داده‌ای دریافت نشد. اتصال اینترنت را بررسی کن و صفحه را پایین بکش.</div>`;
   render(); markSeen();
