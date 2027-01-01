@@ -123,7 +123,7 @@ def get_prices():
             continue
         try:
             r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{a['id']}",
-                             params={"range": "5d", "interval": "1d"}, headers=UA, timeout=20).json()
+                             params={"range": "1mo", "interval": "1d"}, headers=UA, timeout=20).json()
             m = r["chart"]["result"][0]["meta"]
             p, prev = m.get("regularMarketPrice"), m.get("chartPreviousClose")
             closes = [c for c in r["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c]
