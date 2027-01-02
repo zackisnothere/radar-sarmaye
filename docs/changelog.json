@@ -1,6 +1,10 @@
 [
  {
   "date": "۱۲ دی ۱۴۰۵",
+  "text": "۱۰ سایت حرفه‌ای تازه (AAII، NAAIM، Polymarket، Census، ECB و ...) به کتابخانه‌ی تب «بپرس» اضافه شد"
+ },
+ {
+  "date": "۱۲ دی ۱۴۰۵",
   "text": "۱۰ سایت حرفه‌ای تازه (Macrotrends، Damodaran، EIA، CFTC، FRED، Blockchair و ...) به کتابخانه‌ی تب «بپرس» اضافه شد"
  },
  {
@@ -154,9 +158,5 @@
  {
   "date": "۲۶ آذر ۱۴۰۵",
   "text": "لینک مستقیم هر تیکر به Unusual Whales و YCharts در صفحه‌ی دارایی اضافه شد"
- },
- {
-  "date": "۲۵ آذر ۱۴۰۵",
-  "text": "کتابخانه‌ی سایت‌های حرفه‌ای: ۱۳ سایت جدید پیشنهادی انجمن‌ها (Glassnode، Token Terminal، CME FedWatch، GDPNow و…) اضافه شد"
  }
 ]

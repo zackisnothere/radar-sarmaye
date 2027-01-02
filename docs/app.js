@@ -767,6 +767,12 @@ Object.assign(SITES_FORUM, {
   'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Blockchair', 'https://blockchair.com'], ['Bitcoin Magazine Pro (free charts)', 'https://www.bitcoinmagazinepro.com'], ['Tokenterminal Fees', 'https://tokenterminal.com']]),
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['EIA Open Data', 'https://www.eia.gov/opendata/'], ['CFTC COT Reports', 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm'], ['FRED', 'https://fred.stlouisfed.org']])
 });
+/* A7 forum batch 9 (2027-01-02) */
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['AAII Sentiment Survey', 'https://www.aaii.com/sentimentsurvey'], ['NAAIM Exposure Index', 'https://naaim.org/programs/naaim-exposure-index/'], ['Market Chameleon', 'https://marketchameleon.com'], ['ETF.com', 'https://www.etf.com'], ['Yardeni Research', 'https://yardeniquotes.com']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Polymarket', 'https://polymarket.com'], ['Kaiko Research', 'https://research.kaiko.com']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['St. Louis Fed Data', 'https://fred.stlouisfed.org/categories'], ['US Census Economic Indicators', 'https://www.census.gov/economic-indicators/'], ['ECB Data Portal', 'https://data.ecb.europa.eu']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const PRO_USE = [
   ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
