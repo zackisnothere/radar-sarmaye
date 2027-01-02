@@ -779,6 +779,12 @@ Object.assign(SITES_FORUM, {
   'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Crypto Fear & Greed', 'https://alternative.me/crypto/fear-and-greed-index/'], ['Bitcoin Halving Countdown', 'https://www.bitcoinblockhalf.com']]),
   'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['Fed H.4.1 Balance Sheet', 'https://www.federalreserve.gov/releases/h41/'], ['NY Fed Markets Data', 'https://www.newyorkfed.org/markets'], ['BLS Data', 'https://www.bls.gov/data/']])
 });
+/* A7 forum batch 11 (2027-01-02) */
+Object.assign(SITES_FORUM, {
+  'نمودار و داده‌ی بازار': SITES_FORUM['نمودار و داده‌ی بازار'].concat([['Stock Events (IPO Calendar)', 'https://stockanalysis.com/ipos/calendar/'],['Nasdaq Dividend History', 'https://www.nasdaq.com/market-activity/dividends'],['SEC 13F Filings Search', 'https://www.sec.gov/edgar/search/'],['TradingEconomics Calendar', 'https://tradingeconomics.com/calendar'],['Finviz Maps', 'https://finviz.com/map.ashx']]),
+  'کریپتو و آن‌چین': SITES_FORUM['کریپتو و آن‌چین'].concat([['Dune Analytics Dashboards', 'https://dune.com/browse/dashboards'],['Lookintobitcoin Charts', 'https://www.lookintobitcoin.com/charts/']]),
+  'کلان، نفت و طلا': SITES_FORUM['کلان، نفت و طلا'].concat([['Fed Discount Window Rates', 'https://www.frbdiscountwindow.org'],['Gold Price History (LBMA)', 'https://www.lbma.org.uk/prices-and-data/precious-metal-prices'],['OPEC Monthly Report', 'https://www.opec.org/monthly-oil-market-report.html']])
+});
 SITES.forEach(x => { (SITES_FORUM[x.g] || []).forEach(e => { if (!x.s.some(y => y[0] === e[0])) x.s.push(e); }); });
 const PRO_USE = [
   ['TradingView', 'نمودار و اندیکاتور؛ تحلیل تکنیکال و هشدار قیمت'], ['Koyfin', 'داشبورد حرفه‌ای مالی؛ مقایسه شرکت‌ها و ماکرو'], ['Finviz', 'اسکرینر سریع و نقشه‌ی حرارتی بازار'],
